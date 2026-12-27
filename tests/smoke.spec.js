@@ -83,3 +83,13 @@ test('安全响应头和缓存', async ({ request }) => {
   }
   expect((await request.get(asset)).headers()['cache-control']).toContain('immutable');
 });
+
+test('正式网址可以被搜索引擎收录，预览网址不可以', async ({ request }) => {
+  const robots = async (host) => {
+    const response = await request.get('/', { headers: { host } });
+    expect(response.status(), host).toBe(200);
+    return response.headers()['x-robots-tag'];
+  };
+  expect(await robots('haiphong.alanzhu.dev')).toBeUndefined();
+  expect(await robots('some-branch.haiphong.alanzhu.dev')).toBe('noindex');
+});
