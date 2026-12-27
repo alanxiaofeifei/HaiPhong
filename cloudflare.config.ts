@@ -7,7 +7,9 @@ export default defineConfig({
     name: 'haiphong-guide',
     entrypoint,
     compatibilityDate: '2026-12-27',
-    domains: ['haiphong.alanzhu.dev'],
+    // 每个 PR 的预览网址是 <分支名>.haiphong.alanzhu.dev。
+    // 不用 workers.dev 做预览：那种网址会带上账号名，而 PR 是公开的。
+    domains: [{ hostname: 'haiphong.alanzhu.dev', production: true, previews: true }],
     assets: {
       htmlHandling: 'auto-trailing-slash',
       notFoundHandling: 'single-page-application',

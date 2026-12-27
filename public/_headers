@@ -6,3 +6,7 @@
 # 文件名带内容哈希，内容变了文件名也会变，可以长期缓存
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 预览网址（<分支名>.haiphong.alanzhu.dev）不让搜索引擎收录。正式网址不匹配这一条
+https://:preview.haiphong.alanzhu.dev/*
+  X-Robots-Tag: noindex

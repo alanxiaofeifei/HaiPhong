@@ -28,19 +28,27 @@
 
 ## 部署
 
-合并到 `main` 后，由 Cloudflare Workers Builds 自动部署：
+由 Cloudflare Workers Builds 自动完成。合并到 `main` 后更新正式网站，推送到其他分支会生成预览：
 
-| 设置 | 值 |
-| --- | --- |
-| 生产分支 | `main` |
-| Build command | `npm run build` |
-| Deploy command | `npx cf deploy --prebuilt` |
+| 设置 | 正式 | 预览 |
+| --- | --- | --- |
+| 分支 | `main` | 其他分支 |
+| Build command | `npm run build` | 留空 |
+| Deploy command | `npx cf deploy --prebuilt` | `npx cf previews deploy` |
 
 部署不会等 GitHub Actions，所以检查通过后才能合并。
 
 2026-12-27 首次用 `cf` 部署时，因为旧版是用接口直接上传的，`cf` 拒绝覆盖，所以临时加过一次 `--force`，之后已改回上面的命令。以后再遇到这个提示，先查清是谁改了线上，再决定要不要覆盖。
 
 **线上已验证（2026-12-27，提交 `2e273a3`）：** 首页、图片和脚本都有三个安全响应头；脚本长期缓存；不再加载 Google 字体；四种语言、手机和电脑、深浅色下，卡片、筛选、地图气泡和切换语言正常。
+
+### 预览网址
+
+- 网址是 `<分支名>.haiphong.alanzhu.dev`，分支名里的 `/` 换成 `-`。Cloudflare 会把它贴在 PR 里。
+- 由 `cloudflare.config.ts` 的 `domains` 打开，部署到正式网站后生效。线上验证结果写在 [PR 9](https://github.com/alanxiaofeifei/HaiPhong/pull/9) 的说明里。
+- 任何人都能打开，但不让搜索引擎收录。规则在 `public/_headers`，有自动测试。
+- 预览命令不能加 `--prebuilt`。它只接受预览模式的构建结果，而预览没有单独的构建步骤。
+- 每个预览创建时会复制一份预览设置。之后再改设置，已有的预览不会跟着变，要单独改。
 
 ## 还没做
 
