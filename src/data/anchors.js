@@ -1,0 +1,118 @@
+export const ANCHORS = [
+  {
+    id: 'dorm',
+    lat: 20.9201102,
+    lng: 106.6773051,
+    color: '#9E1B24',
+    shortCode: 'A1',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=20.9201102,106.6773051',
+    plusCode: 'WMCG+2W',
+    phone: '+84 987 676 678',
+    address: 'Số 8 Phố Lê Hoàn (Nhà nghỉ Tuân Tươi, TDP Bạch Đằng 2, gần dốc Núi Đèo), Phòng 301, Phường Thủy Nguyên, Hải Phòng',
+    deliveryText: 'Số 8 Phố Lê Hoàn (Nhà nghỉ Tuân Tươi, TDP Bạch Đằng 2, gần dốc Núi Đèo), Phòng 301 - Gửi lễ tân giúp mình | Alan P301-Nhà nghỉ Tuân Tươi(Gửi lễ tân)',
+    label: {
+      'zh-CN': '俊鲜宿舍 301（Alan）',
+      'zh-TW': '俊鮮宿舍 301（Alan）',
+      vi: 'Nhà nghỉ Tuân Tươi P301',
+      en: 'Tuân Tươi Dorm P301',
+    },
+    shortLabel: {
+      'zh-CN': '俊鲜宿舍',
+      'zh-TW': '俊鮮宿舍',
+      vi: 'Tuân Tươi',
+      en: 'Alan Dorm',
+    },
+    roleNote: {
+      'zh-CN': '主要居住地 · Núi Đèo 坡道旁，步行 3–5 分钟即达白藤街银行与商圈',
+      'zh-TW': '主要居住地 · Núi Đèo 坡道旁，步行 3–5 分鐘即達白藤街銀行與商圈',
+      vi: 'Nơi ở chính · Sát dốc Núi Đèo, đi bộ 3–5 phút ra phố Bạch Đằng & chợ',
+      en: 'Primary residence · Steps from Núi Đèo slope & Bạch Đằng main strip',
+    },
+    mapNote: {
+      'zh-CN': '提示：Google Maps 旧地标 “TUẤN TƯƠI” 显示未更新/歇业，导航或叫车请直接使用坐标定位。',
+      'zh-TW': '提醒：Google Maps 舊地標「TUẤN TƯƠI」顯示歇業/未更新，導航或叫車請直接使用座標定位。',
+      vi: 'Lưu ý: Ghim cũ "TUẤN TƯƠI" trên Maps chưa cập nhật, nên mở trực tiếp theo tọa độ.',
+      en: 'Note: The legacy "TUẤN TƯƠI" pin on Google Maps reads closed; always route by coordinates.',
+    },
+  },
+  {
+    id: 'haophuc',
+    lat: 20.9031883,
+    lng: 106.6834714,
+    color: '#1E5B53',
+    shortCode: 'A2',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=20.9031883,106.6834714',
+    plusCode: 'WM3M+79',
+    phone: '+84 928 089 333',
+    address: 'Hào Phúc Hotel, Lô 103–104 Thôn Bấc Vang, Dương Quan, Phường Thủy Nguyên, Hải Phòng',
+    deliveryText: 'Hào Phúc Hotel, Lô 103-104 Thôn Bấc Vang, Dương Quan, Phường Thủy Nguyên, Hải Phòng',
+    label: {
+      'zh-CN': '豪福酒店（高管驻地）',
+      'zh-TW': '豪福飯店（主管駐地）',
+      vi: 'Hào Phúc Hotel (Bấc Vang)',
+      en: 'Hào Phúc Hotel',
+    },
+    shortLabel: {
+      'zh-CN': '豪福酒店',
+      'zh-TW': '豪福飯店',
+      vi: 'Hào Phúc',
+      en: 'Hào Phúc',
+    },
+    roleNote: {
+      'zh-CN': '4.9★ (25) · 距宿舍步行 34 分钟 (2.5 km) / 驾车 6 分钟 · 紧邻 VSIP 9C 街与啤酒花园',
+      'zh-TW': '4.9★ (25) · 距宿舍步行 34 分鐘 (2.5 km) / 開車 6 分鐘 · 緊鄰 VSIP 9C 街與啤酒花園',
+      vi: '4.9★ (25) · Cách KTX 34 phút đi bộ (2,5 km) / 6 phút lái xe · Sát đường 9C VSIP',
+      en: '4.9★ (25) · 34 min walk (2.5 km) / 6 min drive from dorm · Next to VSIP Road 9C',
+    },
+    mapNote: {
+      'zh-CN': '酒店官网 haophuchotel.com，入住时间 14:00，适合招待到访同事或高层小聚。',
+      'zh-TW': '飯店官網 haophuchotel.com，入住時間 14:00，適合招待來訪主管或同事小聚。',
+      vi: 'Website haophuchotel.com · Nhận phòng 14:00 · Gần các quán ăn tiếp khách quanh VSIP.',
+      en: 'haophuchotel.com · Check-in 2:00 PM · Convenient base for visiting executives.',
+    },
+  },
+  {
+    id: 'vsip',
+    lat: 20.9099854,
+    lng: 106.7226552,
+    color: '#925E12',
+    shortCode: 'A3',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=20.9099854,106.7226552',
+    plusCode: 'WP5F+X3',
+    phone: '',
+    address: 'No. 143–145, Road 10, VSIP HaiPhong, Nam Trieu Ward, HaiPhong City, Viet Nam',
+    deliveryText: 'Số 143-145 Đường số 10, KCN VSIP Hải Phòng, Phường Nam Triệu, Hải Phòng',
+    label: {
+      'zh-CN': '公司（VSIP 10号路）',
+      'zh-TW': '公司（VSIP 10號路）',
+      vi: 'Công ty (Đường 10 VSIP)',
+      en: 'Office (VSIP Road 10)',
+    },
+    shortLabel: {
+      'zh-CN': '公司 VSIP',
+      'zh-TW': '公司 VSIP',
+      vi: 'VSIP Đ.10',
+      en: 'VSIP HQ',
+    },
+    roleNote: {
+      'zh-CN': '距宿舍 7.1 km / 驾车 13 分钟 · 距豪福酒店 4.9 km / 驾车 9 分钟（西门商圈 25 分钟步行可达）',
+      'zh-TW': '距宿舍 7.1 km / 開車 13 分鐘 · 距豪福飯店 4.9 km / 開車 9 分鐘（西門商圈步行 25 分鐘可達）',
+      vi: 'Cách KTX 7,1 km / 13 phút lái xe · Cách Hào Phúc 4,9 km / 9 phút (Cổng Tây gần hơn)',
+      en: '7.1 km / 13 min drive from dorm · 4.9 km / 9 min from Hào Phúc (West Gate is walkable)',
+    },
+    mapNote: {
+      'zh-CN': '厂区内部 10 号路以制造工厂为主，周末餐饮与购物建议往 VSIP 西门（Phố Mới）或 Núi Đèo 方向。',
+      'zh-TW': '園區內 10 號路以製造工廠為主，週末餐飲與採買建議往 VSIP 西門（Phố Mới）或 Núi Đèo 方向。',
+      vi: 'Đường 10 trong KCN chủ yếu là nhà máy; ăn uống & mua sắm nên ra Cổng Tây VSIP hoặc Núi Đèo.',
+      en: 'Road 10 is industrial; head to VSIP West Gate (Phố Mới) or Núi Đèo for dining & retail.',
+    },
+  },
+];
+
+export const ANCHOR_BY_ID = Object.fromEntries(ANCHORS.map((a) => [a.id, a]));
+
+export const VSIP_WEST_GATE = {
+  lat: 20.9054714,
+  lng: 106.6731406,
+  address: '297 Phố Mới, Thủy Nguyên, Hải Phòng',
+};

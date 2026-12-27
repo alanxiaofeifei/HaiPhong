@@ -1,0 +1,18 @@
+{
+  "name": "haiphong-thuy-nguyen-guide",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Curated 4-language living, dining, shopping & banking guide for Thủy Nguyên, Hải Phòng",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

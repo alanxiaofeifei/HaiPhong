@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="海防市水原市（Thủy Nguyên, Hải Phòng）个人生活指南：以俊鲜宿舍为圆心的半小时步行圈，严选越菜烧烤、中韩料理、商超卖场、银联取现零坑银行、豪福酒店与 VSIP 周边及周末攻略。"
+    />
+    <meta property="og:title" content="海防水原生活指南 · Thủy Nguyên Guide" />
+    <meta
+      property="og:description"
+      content="四语实时切换 · 30 分钟步行圈 · 40 处严选实测地点 · 2026 越南银行与银联取现避坑表"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://haiphong.alanzhu.dev" />
+    <meta property="og:image" content="https://haiphong.alanzhu.dev/images/hero_haiphong_thuynguyen.webp" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>海防水原生活指南 · Thủy Nguyên Guide</title>
+    <script>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'dark' || saved === 'light') {
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', saved);
+        }
+        const savedLang = localStorage.getItem('guide-lang');
+        if (savedLang && ['zh-CN', 'zh-TW', 'vi', 'en'].includes(savedLang)) {
+          document.documentElement.lang = savedLang;
+        }
+      } catch {
+        /* ignore storage access errors */
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
