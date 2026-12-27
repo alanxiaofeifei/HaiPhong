@@ -4,9 +4,9 @@
 
 ## 当前目标
 
-阶段 0：修好基础问题，让后续开发有数据检查、自动测试和正规部署。下一个阶段是迁到 Astro。
+阶段 0 已合并。下一个阶段是迁到 Astro。
 
-## 已完成（分支 `claude/trusting-planck-mqxq1h`，等待合并，尚未部署）
+## 阶段 0：已完成（[PR 6](https://github.com/alanxiaofeifei/HaiPhong/pull/6)，2026-12-27 合并）
 
 - 去掉 Google 字体，改用系统字体。首屏不再请求任何外部网站。
 - 首屏以外的图片延迟加载；地图快滚到时才下载地图库。
@@ -26,18 +26,28 @@
 
 本地构建，390 × 844 屏幕，打开后等 2 秒。首屏 JS 还包含四种语言的全部内容，阶段 1 按语言拆开后目标是 30 KB 以内。
 
+## 部署
+
+合并到 `main` 后，由 Cloudflare Workers Builds 自动部署：
+
+| 设置 | 值 |
+| --- | --- |
+| 生产分支 | `main` |
+| Build command | `npm run build` |
+| Deploy command | `npx cf deploy --prebuilt` |
+
+部署不会等 GitHub Actions，所以检查通过后才能合并。第一次自动部署的线上验证结果写在触发它的 PR 里。
+
 ## 还没做
 
-- 线上仍是旧版。合并并部署后，要确认 <https://haiphong.alanzhu.dev/> 和图片都带有三个安全响应头。旧版没有，因为上次是直接调用接口上传，`_headers` 没有生效。
 - 45 个地点都还没有核实日期和来源。每周五的更新任务逐步补上。
 - 没有测试 Safari 和 Firefox。
 - 不存在的网址现在返回 200，阶段 1 改成 404。
 
 ## 等 Alan 处理
 
-1. 在 Cloudflare 的 GitHub 授权里加上本仓库，才能自动部署和生成 PR 预览地址。
-2. 看 `docs/IMAGE_SOURCES.md` 的待定表，决定哪些图补拍或申请授权。
+看 `docs/IMAGE_SOURCES.md` 的待定表，决定哪些图补拍或申请授权。
 
 ## 下一步
 
-合并阶段 0 的 PR，然后从 [阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) 开始。
+从 [阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) 开始。
