@@ -4,7 +4,7 @@
 
 ## 当前目标
 
-阶段 0 已合并。下一个阶段是迁到 Astro。
+阶段 0 已合并。从 2026-12-27 起，后续开发和维护由 ChatGPT 接手。先做 [Issue 10](https://github.com/alanxiaofeifei/HaiPhong/issues/10)（Google 地图显示店名），再做阶段 1（迁到 Astro）。
 
 ## 阶段 0：已完成（[PR 6](https://github.com/alanxiaofeifei/HaiPhong/pull/6)，2026-12-27 合并）
 
@@ -12,7 +12,7 @@
 - 首屏以外的图片延迟加载；地图快滚到时才下载地图库。
 - 修复三个问题：切换语言后页头不再跟随滚动；点筛选或换出发地后，地图总是慢一步；浅色模式下星级看不清。
 - 部署改用官方命令 `cf`。原来的配置用 `cf` 部署会失败，已按官方格式重写，部署演练通过。
-- 新增数据检查、体积上限、26 项浏览器测试和 GitHub Actions。
+- 新增数据检查、体积上限、浏览器测试（现在 28 项）和 GitHub Actions。
 - 图片：裁掉三张实拍里的杂物；健身房和法棍摊的价目表、菜单移到详情；换掉四处配错的图（两家健身房、台球厅、北岸新区）；插画统一标“示意图”。
 
 ## 前后对比
@@ -42,6 +42,10 @@
 
 **线上已验证（2026-12-27，提交 `2e273a3`）：** 首页、图片和脚本都有三个安全响应头；脚本长期缓存；不再加载 Google 字体；四种语言、手机和电脑、深浅色下，卡片、筛选、地图气泡和切换语言正常。
 
+### 回滚
+
+线上出问题时，先请 Alan 在 Cloudflare 控制台回滚：Workers & Pages → `haiphong-guide` → Deployments → 上一个正常版本右侧的 ⋯ → Rollback。再开 PR 修复或还原，否则下一次合并会把问题带回来。
+
 ### 预览网址
 
 - 网址是 `<分支名>.haiphong.alanzhu.dev`，分支名里的 `/` 换成 `-`。Cloudflare 会把它贴在 PR 里。
@@ -53,6 +57,7 @@
 ## 还没做
 
 - 45 个地点都还没有核实日期和来源。每周五的更新任务逐步补上。
+- “Maps 导航”打开 Google 地图后显示经纬度，不显示店名。原因和改法见 [Issue 10](https://github.com/alanxiaofeifei/HaiPhong/issues/10)。
 - 没有测试 Safari 和 Firefox。
 - 不存在的网址现在返回 200，阶段 1 改成 404。
 
@@ -62,4 +67,4 @@
 
 ## 下一步
 
-从 [阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) 开始。
+从 [Issue 10](https://github.com/alanxiaofeifei/HaiPhong/issues/10) 开始，之后按 `docs/PLAN.md` 的顺序做。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。

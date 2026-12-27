@@ -1,10 +1,11 @@
 # 阶段计划
 
-按顺序做，每个阶段一个或多个 PR。范围和验收以对应的 Issue 为准，这里只写方向。
+按顺序做，每个阶段一个 PR。范围和验收以对应的 Issue 为准，这里只写方向。
 
 | 阶段 | 内容 | 前提 |
 | --- | --- | --- |
 | 0 | 基础修复、数据检查、自动检查、图片清理 | 已完成，见 `docs/STATUS.md` |
+| [先修](https://github.com/alanxiaofeifei/HaiPhong/issues/10) | Google 地图显示店名，不显示经纬度 | 无 |
 | [1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) | 迁到 Astro | 阶段 0 已合并 |
 | [2](https://github.com/alanxiaofeifei/HaiPhong/issues/2) | 风格和动效与 alanzhu.dev 统一 | 阶段 1 |
 | [3](https://github.com/alanxiaofeifei/HaiPhong/issues/3) | 便签与路线 | 阶段 2 |
@@ -18,6 +19,7 @@
 - 筛选条件写进网址参数，发到 Zalo、微信或 LINE 后打开是同样的结果。
 - 数据文件和 CSS 直接搬，区块逐个迁移，每一步都能运行。
 - 图片用 Astro 生成多种尺寸。
+- 接入 Cloudflare 的做法已经试通，要避开的坑写在 [Issue 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1)。
 - 旧访客保存的收藏（`hp-guide-favorites`）和语言（`guide-lang`）要继续有效。
 
 ## 阶段 2：风格与动效
@@ -32,6 +34,7 @@
 | 次要文字 | `#5c6862` | `#b1bfb5` |
 | 分隔线 | `#d9dfda` | `#3a4a40` |
 | 强调色（替换现在的酒红） | `#34614c` | `#a7d4b5` |
+| 灯火橙 | `#f0a63c` | `#ffb84d` |
 
 - 动效曲线：`cubic-bezier(0.22, 1, 0.36, 1)` 和 `cubic-bezier(0.16, 1, 0.3, 1)`。
 - 灯火橙是唯一的暖色，只用于提醒和选中状态。
@@ -51,9 +54,9 @@
 ## 阶段 4：留言板
 
 - 类型：建议、纠错、推荐新店、夸一下。最多 500 字，昵称选填。
-- 用 Turnstile 防机器人，再加频率限制。页面写明“只有管理员能看到”。
+- 用 Turnstile 防机器人，[必须在服务器端验证](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)，再加频率限制。页面写明“只有管理员能看到”。
 - 不记录 IP 原文；需要限流时存每天更换的哈希。
-- 后台 `/admin/` 由 Cloudflare Access 保护，Worker 也要自己验证 Access 令牌，不能只靠网址规则。
+- 后台 `/admin/` 由 Cloudflare Access 保护，Worker 也要自己[验证 Access 令牌](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)，不能只靠网址规则。
 - 给 ChatGPT 的只读接口：需要单独的令牌，不返回昵称和设备信息，电话和邮箱自动打码，只返回还没处理的留言。
 - 后台有“复制本周留言”按钮。自动读取不通时，Alan 手动贴给 ChatGPT。
 
@@ -67,5 +70,5 @@
   - 没有登录就只能认设备，清除 Cookie 可以绕过，所以还要有全站上限。
   - 宿舍共用 Wi‑Fi 会显示同一个 IP，所以不能只按 IP 限制。
 - 请求设 `store: false`。不记录提问内容，只记次数。页面提示：问题会发给 OpenAI，不要填个人信息。
-- OpenAI 支持越南和台湾，不支持中国大陆和香港。用 `placement` 把 Worker 固定在新加坡或东京，避免从香港出口被拒。用中国手机卡漫游的访客可能被拒，提示改连宿舍 Wi‑Fi。
+- OpenAI 支持越南和台湾，不支持中国大陆和香港。用 [`placement`](https://developers.cloudflare.com/workers/configuration/placement/) 把 Worker 固定在新加坡（`aws:ap-southeast-1`）或东京（`aws:ap-northeast-1`），避免从香港出口被拒。用中国手机卡漫游的访客可能被拒，提示改连宿舍 Wi‑Fi。
 - 每次提问和留言都是不可信内容，只放进用户消息，不拼进系统提示词。
