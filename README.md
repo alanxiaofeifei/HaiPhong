@@ -4,7 +4,8 @@ A photo-first, 4-language (`zh-CN` / `zh-TW` / `vi` / `en`) local living, dining
 
 - **Live Site**: https://haiphong.alanzhu.dev
 - **Repository**: https://github.com/alanxiaofeifei/HaiPhong
-- **Architecture Handoff**: See [HANDOFF.md](./HANDOFF.md) (prepared for Claude Opus 5.6 review)
+- **Contributing (people and AI agents)**: start with [AGENTS.md](./AGENTS.md), then [docs/STATUS.md](./docs/STATUS.md)
+- **Architecture and plan**: [docs/PROJECT.md](./docs/PROJECT.md), [docs/PLAN.md](./docs/PLAN.md)
 
 ## Highlights (v2)
 
@@ -18,16 +19,17 @@ A photo-first, 4-language (`zh-CN` / `zh-TW` / `vi` / `en`) local living, dining
 ## Local Development
 
 ```bash
-npm install
-npm run dev     # Vite dev server
-npm run build   # Outputs production bundle to dist/
-npm run preview # Preview built bundle locally
+npm ci             # Node 22.19 or newer
+npm run dev        # Dev server
+npm run check      # Data check, build, size limits and browser tests
+npm run preview    # Preview the built site locally
+npm run deploy     # Run all checks, then deploy to Cloudflare (sign in first: npx cf auth login)
 ```
 
 ## Architecture & Deployment
 
 - **Vite** + **Vanilla ES Modules** + **Vanilla CSS** (`light-dark()`, CSS `subgrid`, container queries, native `<dialog closedby="any">`, `popover` drawer, View Transitions, Scroll-Driven Animations) + **Leaflet**.
-- Deployed to **Cloudflare Workers Static Assets** via `cloudflare.config.ts` and `public/_headers` (edge security headers).
+- Deployed to **Cloudflare Workers Static Assets** with the `cf` CLI, via `cloudflare.config.ts` and `public/_headers` (security headers and long-term caching for hashed files).
 - Custom domain: `haiphong.alanzhu.dev`.
 
 > Note: Opening hours, ratings, and bank ATM tariffs reflect December 2026 verification and may change—always confirm the live ATM screen prompt and local store status before visiting.

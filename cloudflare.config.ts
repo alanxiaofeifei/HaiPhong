@@ -1,22 +1,20 @@
-import { defineConfig } from 'cf/config';
+import { bindings, defineConfig } from 'cf/config';
+import * as entrypoint from './worker/index.mjs' with { type: 'cf-worker' };
 
+// 静态文件目录不在这里设置：它就是 Vite 的构建结果（含 public/）。
 export default defineConfig({
   worker: {
     name: 'haiphong-guide',
-    main: './worker/index.mjs',
+    entrypoint,
     compatibilityDate: '2026-12-27',
+    domains: ['haiphong.alanzhu.dev'],
     assets: {
-      directory: './dist',
-      binding: 'ASSETS',
-      notFoundHandling: 'single-page-application',
       htmlHandling: 'auto-trailing-slash',
+      notFoundHandling: 'single-page-application',
     },
-    routes: [
-      {
-        pattern: 'haiphong.alanzhu.dev',
-        customDomain: true,
-      },
-    ],
+    env: {
+      ASSETS: bindings.assets(),
+    },
     observability: {
       enabled: true,
       headSamplingRate: 1,

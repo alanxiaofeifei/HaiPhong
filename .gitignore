@@ -1,8 +1,11 @@
 node_modules/
 dist/
+.cloudflare/
 .DS_Store
 .wrangler/
 .cf/
 *.local
 .env
 .env.*
+test-results/
+playwright-report/
