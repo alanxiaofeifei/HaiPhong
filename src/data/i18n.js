@@ -37,7 +37,7 @@ export const UI = {
     deliveryNamePlaceholder: '如 小王',
     deliveryReceptionNote: 'Gửi lễ tân giúp mình（请交前台代收）',
     deliveryCopyBtn: '复制越语地址',
-    deliveryOpenMap: '坐标导航',
+    deliveryOpenMap: '地图导航',
     copiedToast: '已复制到剪贴板',
 
     anchorEyebrow: '切换出发地（自动重算距离与 2 km 步行圈）',
@@ -202,7 +202,7 @@ export const UI = {
     deliveryNamePlaceholder: '例 小王',
     deliveryReceptionNote: 'Gửi lễ tân giúp mình（請交櫃檯代收）',
     deliveryCopyBtn: '複製越文地址',
-    deliveryOpenMap: '座標導航',
+    deliveryOpenMap: '地圖導航',
     copiedToast: '已複製到剪貼簿',
 
     anchorEyebrow: '切換出發地（自動重算距離與 2 km 步行圈）',
@@ -367,7 +367,7 @@ export const UI = {
     deliveryNamePlaceholder: 'VD: Minh',
     deliveryReceptionNote: 'Gửi lễ tân giúp mình',
     deliveryCopyBtn: 'Sao chép địa chỉ',
-    deliveryOpenMap: 'Mở tọa độ',
+    deliveryOpenMap: 'Mở bản đồ',
     copiedToast: 'Đã sao chép',
 
     anchorEyebrow: 'Điểm xuất phát (tự tính lại khoảng cách & vòng 2 km)',
@@ -532,7 +532,7 @@ export const UI = {
     deliveryNamePlaceholder: 'e.g. Alex',
     deliveryReceptionNote: 'Gửi lễ tân giúp mình (leave at reception)',
     deliveryCopyBtn: 'Copy VN Address',
-    deliveryOpenMap: 'Coordinates',
+    deliveryOpenMap: 'Open map',
     copiedToast: 'Copied to clipboard',
 
     anchorEyebrow: 'Active Origin (recalculates distances & 2 km walk ring)',

@@ -107,7 +107,6 @@ export const anchorSchema = z.strictObject({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   shortCode: text,
   image: imagePath.optional(),
-  mapsUrl: httpsUrl,
   plusCode: text,
   phone: z.string(),
   address: text,
