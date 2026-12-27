@@ -5,7 +5,7 @@
 - 纯静态网站：Vite + 原生 JavaScript + 原生 CSS，地图用 Leaflet 和 OpenStreetMap。
 - `src/data/` 是全部内容，`src/data/schema.js` 是数据规则，`src/main.js` 负责界面。
 - 部署在 Cloudflare Workers（名称 `haiphong-guide`），配置见 `cloudflare.config.ts`，用官方命令行 `cf`。
-- `worker/index.mjs` 现在只转发静态文件。留言板和 AI 问答的接口以后加在这里。
+- `worker/index.mjs` 现在只转发静态文件。迁到 Astro 时删掉，不要把接口加在这里，原因见 [阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1)。
 
 ## 目标结构
 
@@ -14,6 +14,7 @@
 | 页面 | Astro，全部预先生成 | 每种语言、每家店都有独立网址；只下载当前语言；自带数据检查和多尺寸图片 |
 | 便签、AI 面板 | Preact，点开才加载 | 这两处状态多，用原生 JavaScript 难维护；Preact 体积小 |
 | 筛选、地图、轮播 | 保留现有原生 JavaScript | 已经能用，拆成小文件搬过去即可 |
+| 留言和 AI 的接口 | Astro 端点，放在 `src/pages/api/` | 和页面一起构建、部署，不用另外维护一个 Worker |
 | 数据规则 | Zod，沿用 `src/data/schema.js` | 不用写两遍 |
 | 留言和次数统计 | Cloudflare D1 | 和网站在同一平台，免费额度够用 |
 | 管理后台登录 | Cloudflare Access | 不用自己写登录 |
@@ -34,6 +35,7 @@
 | 2026-12-27 | AI 每个访客每天最多 100 次 |
 | 2026-12-27 | 只用授权明确的图片。菜单和价目表放进详情，不当封面 |
 | 2026-12-27 | 地图图片不做离线缓存：OpenStreetMap 的使用政策不允许批量下载 |
+| 2026-12-27 | 后续开发和维护由 ChatGPT 负责，按 `docs/PLAN.md` 的顺序做。合并由 Alan 决定 |
 
 ## 费用上限
 
