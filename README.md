@@ -1,17 +1,19 @@
-# 海防水原生活指南 · Thủy Nguyên Living Guide
+# 海防水原生活指南 · Thủy Nguyên Shared Living Guide
 
-A Michelin Guide–inspired, 4-language (`zh-CN` / `zh-TW` / `vi` / `en`) local living, dining, grocery, and banking/ATM guide built around **Tuân Tươi Dorm (俊鲜宿舍 301)** in **Thủy Nguyên, Hải Phòng, Vietnam**, supplemented with **Hào Phúc Hotel** and **VSIP Hai Phong**.
+A photo-first, 4-language (`zh-CN` / `zh-TW` / `vi` / `en`) local living, dining, fitness, and banking/ATM guide built for colleagues at **Tuân Tươi Residence (`俊鲜宿舍`)**, **Hào Phúc Hotel (`豪福酒店`)**, and **Yageo · Chilisin · Pulse (`奇力新公司`)** in **Thủy Nguyên, Hải Phòng, Vietnam**.
 
 - **Live Site**: https://haiphong.alanzhu.dev
 - **Repository**: https://github.com/alanxiaofeifei/HaiPhong
+- **Architecture Handoff**: See [HANDOFF.md](./HANDOFF.md) (prepared for Claude Opus 5.6 review)
 
-## Highlights
+## Highlights (v2)
 
+- **Shared & Privacy-Sanitized**: Free of personal room numbers, individual names, or executive labels. Includes a **client-side Delivery Address Builder** for GrabFood / ShopeeFood (runs locally in your browser, never stored or uploaded).
 - **4 Languages, Instant Switch**: Simplified Chinese (`简体`), authentic Taiwanese Traditional Chinese (`繁體`), Vietnamese (`VN`), and English (`EN`).
-- **Dynamic Origin & 30-Minute Walking Radius**: Switch between **Dorm (A1)**, **Hào Phúc Hotel (A2)**, and **Company VSIP Road 10 (A3)** to recalculate distances, filter by walking ring (`≤5 min`, `≤30 min`, `Hào Phúc / VSIP`, `Future E-Bike / Grab`), and redraw the `2.0 km` walking circle on the interactive **Leaflet** map.
-- **40 Verified Real Venues**: Exact coordinates, ratings, opening hours, phone numbers, Vietnamese addresses ready to copy for GrabFood/drivers, and editorial inspector notes (excluding permanently closed places like Massage An Trang).
-- **2026 Audited Banking & UnionPay ATM Fee Matrix**: Side-by-side comparison of **UnionPay debit (62-prefix)** vs **Foreign Visa/Mastercard** fees, including 2025–2026 fee hike alerts (**ACB 4.4% / min 100k₫**, **TPBank silent ~3.3%**, **Agribank 56 Phố Mới temporarily closed**).
-- **Everyday Utilities**: One-tap delivery/courier address copy, 3-second Weekend Food Picker, VND quick converter (VND / CNY / TWD / USD), look-alike banknote trap cards, and light/dark editorial themes.
+- **Photo-First Experience & Real Field Gallery**: 9 colleague-shot field photos (including **Gym Anh Tú CS2** pricing board with payment QR blurred, **Jollibee 151 Bạch Đằng**, **The Pizza Company**, **Lan Chi Mart**, **KFC**, **Bánh Mì Sài Gòn**, **Đền Phò Mã**, bilingual rice-roll/soup menu, and **Yageo · Pulse · Chilisin** campus) + 6 editorial category visuals across all **45 verified places**.
+- **Modern Motion & Interactions**: Scroll progress indicator, scroll-driven section reveals, `document.startViewTransition()` filter/anchor transitions, swipeable scroll-snap photo carousel, full-resolution photo lightbox, slot-machine Weekend Food Picker, and `localStorage` Favorites (`♥ 我的收藏`).
+- **3 Dynamic Anchors & OpenStreetMap**: Switch between **Tuân Tươi (`A1`)**, **Hào Phúc Hotel (`A2`)**, and **Yageo · Chilisin · Pulse (`A3`)** to recalculate distances and redraw the `2.0 km` (~30-min walk) ring on **Leaflet + OpenStreetMap**.
+- **2026 Audited Banking & UnionPay ATM Fee Matrix**: Compares **UnionPay debit (62-prefix)** vs **Foreign Visa/Mastercard** fees, with alerts for **ACB (4.4% / min 100k₫)**, **TPBank (~3.3% silent charge)**, and **Agribank 56 Phố Mới (temp. closed)**.
 
 ## Local Development
 
@@ -24,9 +26,8 @@ npm run preview # Preview built bundle locally
 
 ## Architecture & Deployment
 
-- Built with **Vite**, **Vanilla ES Modules**, **Vanilla CSS** (design tokens, CSS `subgrid`, container queries, native `<dialog closedby="any">`, `popover` mobile nav, `light-dark()`), and **Leaflet**.
-- Configured for **Cloudflare Workers Static Assets** via `cloudflare.config.ts` and `worker/index.mjs` (adds security headers `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
-- Custom domain: `haiphong.alanzhu.dev` (`alanzhu.dev` zone).
-- Visual assets are bespoke WebP illustrations stored in `public/images/`.
+- **Vite** + **Vanilla ES Modules** + **Vanilla CSS** (`light-dark()`, CSS `subgrid`, container queries, native `<dialog closedby="any">`, `popover` drawer, View Transitions, Scroll-Driven Animations) + **Leaflet**.
+- Deployed to **Cloudflare Workers Static Assets** via `cloudflare.config.ts` and `public/_headers` (edge security headers).
+- Custom domain: `haiphong.alanzhu.dev`.
 
 > Note: Opening hours, ratings, and bank ATM tariffs reflect December 2026 verification and may change—always confirm the live ATM screen prompt and local store status before visiting.

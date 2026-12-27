@@ -10,22 +10,29 @@ import { LANGUAGES, UI } from './data/i18n.js';
 import { CATEGORY_META, PLACES } from './data/places.js';
 import { BANKS, FX_RATES } from './data/banks.js';
 import { ITINERARIES } from './data/itineraries.js';
+import { GALLERY_ITEMS } from './data/gallery.js';
 
 const REPO_URL = 'https://github.com/alanxiaofeifei/HaiPhong';
+const FAV_STORAGE_KEY = 'hp-guide-favorites';
 
 const state = {
   lang: readInitialLang(),
   anchor: 'dorm',
-  radius: 'all', // all | walk5 | walk30 | haophuc_vsip | excursion
+  radius: 'all', // all | walk10 | walk30 | haophuc_vsip | excursion
   category: 'all',
+  savedOnly: false,
   search: '',
-  bankCardType: 'unionpay', // unionpay | visa
+  bankCardType: 'unionpay',
   pickerMood: 'any',
   pickerRange: 'walk30',
   pickedPlaceId: null,
   highlightedPlaceId: null,
   calcAmount: 200000,
   calcCurrency: 'VND',
+  deliveryAnchor: 'dorm',
+  deliveryRoom: '',
+  deliveryName: '',
+  favorites: readFavorites(),
 };
 
 let mapInstance = null;
@@ -33,6 +40,10 @@ let mapLayerGroup = null;
 let mapMarkersById = new Map();
 let navResizeObserver = null;
 let toastTimer = null;
+let revealObserver = null;
+let reelCleanup = null;
+let shuffleTimer = null;
+let headerScrollBound = false;
 
 const placeById = Object.fromEntries(PLACES.map((p) => [p.id, p]));
 const categoryColorById = Object.fromEntries(CATEGORY_META.map((c) => [c.id, c.color]));
@@ -42,11 +53,45 @@ function readInitialLang() {
     const saved = localStorage.getItem('guide-lang');
     if (saved && UI[saved]) return saved;
   } catch {
-    /* ignore storage errors */
+    /* ignore */
   }
   const htmlLang = document.documentElement.lang;
   if (UI[htmlLang]) return htmlLang;
   return 'zh-CN';
+}
+
+function readFavorites() {
+  try {
+    const raw = localStorage.getItem(FAV_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...state.favorites]));
+  } catch {
+    /* ignore */
+  }
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function withViewTransition(updateFn) {
+  if (document.startViewTransition && !prefersReducedMotion()) {
+    try {
+      document.startViewTransition(updateFn);
+      return;
+    } catch {
+      /* fall through */
+    }
+  }
+  updateFn();
 }
 
 function t(key, vars = {}) {
@@ -136,23 +181,40 @@ function computeDistanceInfo(place, anchorId = state.anchor) {
   };
 }
 
+function getRatingSummary(place) {
+  if (typeof place.rating === 'number') {
+    return `${place.rating.toFixed(1)}★ (${place.reviews})`;
+  }
+  return t('colleaguePickTag');
+}
+
+function getDeliveryOutput() {
+  const anchor = ANCHOR_BY_ID[state.deliveryAnchor] || ANCHOR_BY_ID.dorm;
+  const room = state.deliveryRoom.trim();
+  const name = state.deliveryName.trim();
+  const parts = [anchor.baseDeliveryAddress];
+  if (room) parts.push(`Phòng ${room}`);
+  if (name) parts.push(name);
+  parts.push('Gửi lễ tân giúp mình');
+  return parts.join(' · ');
+}
+
 function getFilteredPlaces() {
   const q = state.search.trim().toLowerCase();
   return PLACES.filter((place) => {
-    if (state.category !== 'all' && place.category !== state.category) {
-      return false;
-    }
+    if (state.savedOnly && !state.favorites.has(place.id)) return false;
+    if (state.category !== 'all' && place.category !== state.category) return false;
     if (state.radius !== 'all') {
       if (state.anchor === 'dorm') {
-        if (state.radius === 'walk5' && place.zone !== 'walk5') return false;
-        if (state.radius === 'walk30' && place.zone !== 'walk5' && place.zone !== 'walk30') {
+        if (state.radius === 'walk10' && place.zone !== 'walk10') return false;
+        if (state.radius === 'walk30' && place.zone !== 'walk10' && place.zone !== 'walk30') {
           return false;
         }
         if (state.radius === 'haophuc_vsip' && place.zone !== 'haophuc_vsip') return false;
         if (state.radius === 'excursion' && place.zone !== 'excursion') return false;
       } else {
         const dist = computeDistanceInfo(place, state.anchor);
-        if (state.radius === 'walk5' && (dist.mode !== 'walk' || dist.minutes > 5)) return false;
+        if (state.radius === 'walk10' && (dist.mode !== 'walk' || dist.minutes > 10)) return false;
         if (state.radius === 'walk30' && (dist.mode !== 'walk' || dist.minutes > 30)) return false;
         if (state.radius === 'haophuc_vsip' && place.zone !== 'haophuc_vsip') return false;
         if (state.radius === 'excursion' && place.zone !== 'excursion') return false;
@@ -176,10 +238,77 @@ function getFilteredPlaces() {
   }).sort((a, b) => {
     const da = computeDistanceInfo(a, state.anchor);
     const db = computeDistanceInfo(b, state.anchor);
+    if (Boolean(b.isRealPhoto) !== Boolean(a.isRealPhoto)) {
+      return Number(Boolean(b.isRealPhoto)) - Number(Boolean(a.isRealPhoto));
+    }
     if (da.mode !== db.mode) return da.mode === 'walk' ? -1 : 1;
     if (b.tier !== a.tier) return b.tier - a.tier;
     return da.minutes - db.minutes;
   });
+}
+
+function getPickerCandidates() {
+  return PLACES.filter((place) => {
+    if (state.pickerMood === 'any') {
+      if (place.category !== 'dining' && place.category !== 'chinese_intl' && place.category !== 'cafe') {
+        return false;
+      }
+    } else if (!place.moods?.includes(state.pickerMood)) {
+      return false;
+    }
+    if (state.pickerRange === 'walk10' && place.zone !== 'walk10') return false;
+    if (
+      state.pickerRange === 'walk30' &&
+      place.zone !== 'walk10' &&
+      place.zone !== 'walk30'
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function pickRandomPlace() {
+  const candidates = getPickerCandidates();
+  if (!candidates.length) {
+    state.pickedPlaceId = null;
+    return;
+  }
+  const pool =
+    candidates.length > 1
+      ? candidates.filter((c) => c.id !== state.pickedPlaceId)
+      : candidates;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  state.pickedPlaceId = pick.id;
+}
+
+function spinPickerWithAnimation() {
+  clearInterval(shuffleTimer);
+  const candidates = getPickerCandidates();
+  if (!candidates.length) {
+    state.pickedPlaceId = null;
+    renderPickerResult();
+    return;
+  }
+  if (prefersReducedMotion() || candidates.length === 1) {
+    pickRandomPlace();
+    renderPickerResult();
+    return;
+  }
+  let ticks = 0;
+  const maxTicks = 5;
+  shuffleTimer = setInterval(() => {
+    ticks += 1;
+    const temp = candidates[Math.floor(Math.random() * candidates.length)];
+    state.pickedPlaceId = temp.id;
+    renderPickerResult(ticks < maxTicks);
+    if (ticks >= maxTicks) {
+      clearInterval(shuffleTimer);
+      shuffleTimer = null;
+      pickRandomPlace();
+      renderPickerResult(false);
+    }
+  }, 80);
 }
 
 function getTierInfo(tier) {
@@ -258,37 +387,6 @@ async function copyText(text) {
   }
 }
 
-function pickRandomPlace() {
-  const candidates = PLACES.filter((place) => {
-    if (state.pickerMood === 'any') {
-      if (place.category !== 'dining' && place.category !== 'chinese_intl' && place.category !== 'cafe') {
-        return false;
-      }
-    } else if (!place.moods?.includes(state.pickerMood)) {
-      return false;
-    }
-    if (state.pickerRange === 'walk5' && place.zone !== 'walk5') return false;
-    if (
-      state.pickerRange === 'walk30' &&
-      place.zone !== 'walk5' &&
-      place.zone !== 'walk30'
-    ) {
-      return false;
-    }
-    return true;
-  });
-  if (!candidates.length) {
-    state.pickedPlaceId = null;
-    return;
-  }
-  const pool =
-    candidates.length > 1
-      ? candidates.filter((c) => c.id !== state.pickedPlaceId)
-      : candidates;
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  state.pickedPlaceId = pick.id;
-}
-
 function formatPaymentLabel(key) {
   if (key === 'cash') return t('payCash');
   if (key === 'vietqr') return t('payVietqr');
@@ -317,17 +415,23 @@ function computeFxValues() {
   };
 }
 
+function heartSvg(filled) {
+  return filled
+    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+}
+
 function renderShell() {
   const meta = LANGUAGES.find((l) => l.code === state.lang) || LANGUAGES[0];
   document.documentElement.lang = meta.htmlLang;
   document.title = meta.title;
 
-  const dorm = ANCHOR_BY_ID.dorm;
-  const walk30Count = PLACES.filter((p) => p.zone === 'walk5' || p.zone === 'walk30').length;
-  const activeAnchor = ANCHOR_BY_ID[state.anchor] || dorm;
+  const activeAnchor = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
+  const deliveryAnchorObj = ANCHOR_BY_ID[state.deliveryAnchor] || ANCHOR_BY_ID.dorm;
 
   const app = document.getElementById('app');
   app.innerHTML = `
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">${esc(t('skipToContent'))}</a>
 
     <header class="site-header" id="site-header">
@@ -342,6 +446,7 @@ function renderShell() {
 
         <nav class="site-nav" id="primary-nav" popover aria-label="Primary navigation">
           <ul class="site-nav-list">
+            <li><a class="site-nav-link" href="#photo-reel">${esc(t('navReel'))}</a></li>
             <li><a class="site-nav-link" href="#directory">${esc(t('navDirectory'))}</a></li>
             <li><a class="site-nav-link" href="#map-section">${esc(t('navMap'))}</a></li>
             <li><a class="site-nav-link" href="#banking">${esc(t('navBanking'))}</a></li>
@@ -379,7 +484,7 @@ function renderShell() {
     </header>
 
     <main id="main-content">
-      <!-- Hero -->
+      <!-- Hero with Visual Mosaic -->
       <section class="hero" id="top">
         <div class="container">
           <div class="hero-grid">
@@ -397,8 +502,8 @@ function renderShell() {
                   <span class="stat-label">${esc(t('heroStatPlaces'))}</span>
                 </div>
                 <div class="stat-item">
-                  <span class="stat-value mono">${walk30Count}</span>
-                  <span class="stat-label">${esc(t('heroStatWalk'))}</span>
+                  <span class="stat-value mono">${GALLERY_ITEMS.length}</span>
+                  <span class="stat-label">${esc(t('heroStatPhotos'))}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-value mono">${BANKS.length}</span>
@@ -411,42 +516,135 @@ function renderShell() {
               </div>
             </div>
 
-            <figure class="hero-visual">
-              <img
-                src="/images/hero_haiphong_thuynguyen.webp"
-                alt="Editorial illustration of Thủy Nguyên Hải Phòng morning street life, cafés, and walking routes"
-                width="1280"
-                height="720"
-                fetchpriority="high"
-              />
-              <figcaption class="hero-visual-caption">
-                <span>Núi Đèo · Thủy Nguyên · Hải Phòng</span>
-                <span class="mono">20.9201° N, 106.6773° E</span>
-              </figcaption>
-            </figure>
+            <div class="hero-mosaic" aria-label="Thủy Nguyên featured highlights">
+              <button type="button" class="mosaic-tile mosaic-tile-main" data-open-lightbox="/images/hero_haiphong_thuynguyen.webp" data-lightbox-title="Núi Đèo · Thủy Nguyên" data-lightbox-caption="Hải Phòng morning street scene">
+                <img src="/images/hero_haiphong_thuynguyen.webp" alt="Thủy Nguyên Hải Phòng morning street life" width="1280" height="720" fetchpriority="high" />
+                <span class="mosaic-caption">Núi Đèo · Thủy Nguyên</span>
+              </button>
+              <button type="button" class="mosaic-tile" data-open-place="jollibee-bach-dang">
+                <img src="/images/photo_jollibee.webp" alt="Jollibee fried chicken meal at 151 Bạch Đằng" width="1100" height="1100" />
+                <span class="mosaic-caption">Jollibee · 4.8★</span>
+              </button>
+              <button type="button" class="mosaic-tile" data-open-lightbox="/images/photo_yageo_chilisin.webp" data-lightbox-title="${esc(loc(ANCHOR_BY_ID.vsip.label))}" data-lightbox-caption="${esc(ANCHOR_BY_ID.vsip.address)}">
+                <img src="/images/photo_yageo_chilisin.webp" alt="Yageo Pulse Chilisin Hải Phòng campus" width="1200" height="669" />
+                <span class="mosaic-caption">Yageo · Chilisin</span>
+              </button>
+            </div>
           </div>
 
+          <!-- Generic Colleague Delivery Address Helper -->
           <div class="delivery-strip">
-            <div class="delivery-meta">
-              <span class="delivery-eyebrow">${esc(t('deliveryEyebrow'))}</span>
-              <span class="delivery-address">${esc(dorm.deliveryText)}</span>
-              <span class="delivery-hint">${esc(t('deliveryHint'))}</span>
+            <span class="section-eyebrow" style="margin:0">${esc(t('deliveryEyebrow'))}</span>
+            <div class="delivery-form">
+              <div class="field">
+                <label for="delivery-anchor">${esc(t('deliveryPlaceLabel'))}</label>
+                <select id="delivery-anchor">
+                  <option value="dorm" ${state.deliveryAnchor === 'dorm' ? 'selected' : ''}>${esc(loc(ANCHOR_BY_ID.dorm.label))}</option>
+                  <option value="haophuc" ${state.deliveryAnchor === 'haophuc' ? 'selected' : ''}>${esc(loc(ANCHOR_BY_ID.haophuc.label))}</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="delivery-room">${esc(t('deliveryRoomLabel'))}</label>
+                <input id="delivery-room" type="text" maxlength="20" placeholder="${esc(t('deliveryRoomPlaceholder'))}" value="${esc(state.deliveryRoom)}" />
+              </div>
+              <div class="field">
+                <label for="delivery-name">${esc(t('deliveryNameLabel'))}</label>
+                <input id="delivery-name" type="text" maxlength="32" placeholder="${esc(t('deliveryNamePlaceholder'))}" value="${esc(state.deliveryName)}" />
+              </div>
             </div>
-            <div class="delivery-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="copy-dorm-addr">${esc(t('deliveryCopyBtn'))}</button>
-              <a class="btn btn-secondary btn-sm" href="${esc(dorm.mapsUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('deliveryOpenMap'))}</a>
+            <div class="delivery-output-row">
+              <span class="delivery-address" id="delivery-preview">${esc(getDeliveryOutput())}</span>
+              <div class="delivery-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="copy-delivery-addr">${esc(t('deliveryCopyBtn'))}</button>
+                <a class="btn btn-secondary btn-sm" id="delivery-map-link" href="${esc(deliveryAnchorObj.mapsUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('deliveryOpenMap'))}</a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- Swipeable Real Photo Reel Carousel (MWG carousel pattern) -->
+      <section class="reel-section reveal" id="photo-reel">
+        <div class="container">
+          <div class="carousel" role="region" aria-roledescription="carousel" aria-label="${esc(t('reelTitle'))}">
+            <div class="reel-head-row">
+              <div style="display:grid;gap:.35rem;max-inline-size:42rem">
+                <p class="section-eyebrow">${esc(t('reelEyebrow'))}</p>
+                <h2 class="section-title">${esc(t('reelTitle'))}</h2>
+                <p class="section-subtitle">${esc(t('reelSubtitle'))}</p>
+              </div>
+              <div class="carousel-controls">
+                <button type="button" class="icon-btn" id="reel-prev" aria-label="${esc(t('reelPrev'))}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="reel-next" aria-label="${esc(t('reelNext'))}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="carousel-track" id="reel-track" tabindex="0" role="group" aria-label="${esc(t('reelTitle'))}">
+              ${GALLERY_ITEMS.map(
+                (item, idx) => `
+                <article
+                  class="reel-slide"
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label="${esc(t('reelSlideOf', { i: idx + 1, n: GALLERY_ITEMS.length }))}"
+                  data-slide-index="${idx}"
+                >
+                  <button
+                    type="button"
+                    class="reel-photo-btn"
+                    data-open-lightbox="${esc(item.image)}"
+                    data-lightbox-title="${esc(loc(item.title))}"
+                    data-lightbox-caption="${esc(loc(item.caption))}"
+                    aria-label="${esc(t('reelZoomPhoto'))}: ${esc(loc(item.title))}"
+                  >
+                    <img src="${esc(item.image)}" alt="${esc(loc(item.title))}" decoding="async" />
+                    <span class="reel-badge">${esc(loc(item.badge))}</span>
+                  </button>
+                  <div class="reel-body">
+                    <div>
+                      <h3 class="reel-title">${esc(loc(item.title))}</h3>
+                      <p class="reel-caption">${esc(loc(item.caption))}</p>
+                    </div>
+                    <div class="reel-footer">
+                      ${
+                        item.placeId
+                          ? `<button type="button" class="step-btn" style="font-size:.76rem" data-open-place="${esc(item.placeId)}">${esc(t('reelOpenDetail'))} →</button>`
+                          : `<button type="button" class="step-btn" style="font-size:.76rem" data-open-lightbox="${esc(item.image)}" data-lightbox-title="${esc(loc(item.title))}" data-lightbox-caption="${esc(loc(item.caption))}">${esc(t('reelZoomPhoto'))} ↗</button>`
+                      }
+                    </div>
+                  </div>
+                </article>`,
+              ).join('')}
+            </div>
+
+            <p class="sr-only" id="reel-status" role="status" aria-live="polite"></p>
+            <nav class="carousel-markers" id="reel-markers" aria-label="Choose a photo slide">
+              ${GALLERY_ITEMS.map(
+                (item, idx) => `
+                <button
+                  type="button"
+                  class="carousel-marker"
+                  data-goto-slide="${idx}"
+                  aria-current="${idx === 0 ? 'true' : 'false'}"
+                  aria-label="${esc(t('reelSlideOf', { i: idx + 1, n: GALLERY_ITEMS.length }))}: ${esc(loc(item.title))}"
+                ></button>`,
+              ).join('')}
+            </nav>
+          </div>
+        </div>
+      </section>
+
       <!-- Anchors, Radius & Instant Picker -->
-      <section class="control-band" id="weekend-picker">
+      <section class="control-band reveal" id="weekend-picker">
         <div class="container control-grid">
           <div class="anchor-panel">
             <div>
               <p class="section-eyebrow">${esc(t('anchorEyebrow'))}</p>
-              <h2 class="section-title" style="font-size:clamp(1.3rem,2.4vw,1.65rem);margin-top:.2rem">${esc(t('anchorHeading'))}</h2>
+              <h2 class="section-title" style="font-size:clamp(1.25rem,2.3vw,1.6rem);margin-top:.18rem">${esc(t('anchorHeading'))}</h2>
             </div>
 
             <div class="anchor-cards" id="anchor-cards">
@@ -473,7 +671,7 @@ function renderShell() {
               <span class="radius-label">${esc(t('radiusLabel'))}:</span>
               ${[
                 ['all', t('radiusAll')],
-                ['walk5', t('radiusWalk5')],
+                ['walk10', t('radiusWalk10')],
                 ['walk30', t('radiusWalk30')],
                 ['haophuc_vsip', t('radiusHaophuc')],
                 ['excursion', t('radiusExcursion')],
@@ -488,6 +686,12 @@ function renderShell() {
                   >${esc(label)}</button>`,
                 )
                 .join('')}
+              <button
+                type="button"
+                class="chip-btn"
+                id="saved-only-btn"
+                aria-pressed="${state.savedOnly}"
+              >♥ ${esc(t('savedOnly'))} (<span id="saved-count">${state.favorites.size}</span>)</button>
             </div>
           </div>
 
@@ -508,7 +712,7 @@ function renderShell() {
               <div class="field">
                 <label for="picker-range">${esc(t('pickerRangeLabel'))}</label>
                 <select id="picker-range">
-                  <option value="walk5" ${state.pickerRange === 'walk5' ? 'selected' : ''}>${esc(t('pickerRangeWalk5'))}</option>
+                  <option value="walk10" ${state.pickerRange === 'walk10' ? 'selected' : ''}>${esc(t('pickerRangeWalk10'))}</option>
                   <option value="walk30" ${state.pickerRange === 'walk30' ? 'selected' : ''}>${esc(t('pickerRangeWalk30'))}</option>
                   <option value="any" ${state.pickerRange === 'any' ? 'selected' : ''}>${esc(t('pickerRangeAny'))}</option>
                 </select>
@@ -524,7 +728,7 @@ function renderShell() {
         </div>
       </section>
 
-      <!-- Curated Directory -->
+      <!-- Visual-First Directory -->
       <section class="section" id="directory">
         <div class="container">
           <div class="directory-toolbar">
@@ -551,7 +755,7 @@ function renderShell() {
       </section>
 
       <!-- Interactive Map -->
-      <section class="section" id="map-section">
+      <section class="section reveal" id="map-section">
         <div class="container">
           <div class="section-header">
             <p class="section-eyebrow">${esc(t('mapEyebrow'))}</p>
@@ -574,7 +778,7 @@ function renderShell() {
       </section>
 
       <!-- Banking & UnionPay Matrix -->
-      <section class="section" id="banking">
+      <section class="section reveal" id="banking">
         <div class="container">
           <div class="section-header">
             <p class="section-eyebrow">${esc(t('bankEyebrow'))}</p>
@@ -594,7 +798,7 @@ function renderShell() {
             <figure class="bank-visual">
               <img
                 src="/images/banking_lifestyle_guide.webp"
-                alt="Illustration of Vietnamese Dong banknotes, bank card, and coastal café table"
+                alt="Vietnamese Dong banknotes, bank card, and café table"
                 width="960"
                 height="720"
               />
@@ -643,7 +847,7 @@ function renderShell() {
                 </div>
               </div>
               <div class="calc-outputs" id="calc-outputs"></div>
-              <p style="font-size:.78rem;color:var(--text-subtle)">${esc(t('calcTipLabel'))}</p>
+              <p style="font-size:.76rem;color:var(--text-subtle)">${esc(t('calcTipLabel'))}</p>
             </div>
 
             <div class="tool-card">
@@ -664,15 +868,15 @@ function renderShell() {
                   <span>${esc(t('billTrap2'))}</span>
                 </div>
               </div>
-              <h3 style="margin-top:.35rem">${esc(t('vietqrTitle'))}</h3>
-              <p style="font-size:.84rem;color:var(--text-muted)">${esc(t('vietqrBody'))}</p>
+              <h3 style="margin-top:.3rem">${esc(t('vietqrTitle'))}</h3>
+              <p style="font-size:.82rem;color:var(--text-muted)">${esc(t('vietqrBody'))}</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Weekend Itineraries -->
-      <section class="section" id="weekends">
+      <section class="section reveal" id="weekends">
         <div class="container">
           <div class="section-header">
             <p class="section-eyebrow">${esc(t('weekendEyebrow'))}</p>
@@ -733,9 +937,14 @@ function renderShell() {
       </div>
     </footer>
 
-    <!-- Native modal dialog (no role="dialog" or aria-modal per Modern Web Guidance) -->
+    <!-- Native modal dialog: Place Details -->
     <dialog class="place-dialog" id="place-dialog" closedby="any" aria-labelledby="dialog-title">
       <div id="place-dialog-content"></div>
+    </dialog>
+
+    <!-- Native modal dialog: Full Photo Lightbox -->
+    <dialog class="lightbox-dialog" id="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">
+      <div class="lightbox-inner" id="lightbox-content"></div>
     </dialog>
 
     <div class="toast" id="app-toast" aria-live="polite"></div>
@@ -749,6 +958,8 @@ function renderShell() {
   renderFxOutputs();
   bindEvents();
   setupResponsiveNav();
+  setupPhotoCarousel();
+  setupScrollEnhancements();
   initOrUpdateMap();
 }
 
@@ -770,7 +981,7 @@ function renderCategoryTabs() {
   }).join('');
 }
 
-function renderPickerResult() {
+function renderPickerResult(shuffling = false) {
   const slot = document.getElementById('picker-result-slot');
   if (!slot) return;
   if (!state.pickedPlaceId) {
@@ -784,18 +995,20 @@ function renderPickerResult() {
   const tier = getTierInfo(place.tier);
   const dist = computeDistanceInfo(place, state.anchor);
   slot.innerHTML = `
-    <div class="picker-result">
-      <div class="picker-result-head">
-        <span class="picker-result-title">${esc(loc(place.displayName))}</span>
-        <span class="tier-pill ${tier.cls}">${tier.stars}</span>
-      </div>
-      <div class="picker-result-meta">
-        ${esc(place.rating.toFixed(1))}★ (${place.reviews}) · ${esc(dist.label)} · ${esc(loc(place.priceRangeVnd))}
-      </div>
-      <div class="picker-result-meta">${esc(loc(place.summary))}</div>
-      <div class="picker-result-actions">
-        <button type="button" class="btn btn-secondary btn-sm" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-locate-place="${esc(place.id)}">${esc(t('btnLocate'))}</button>
+    <div class="picker-result${shuffling ? ' is-shuffling' : ''}">
+      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" />
+      <div class="picker-result-info">
+        <div class="picker-result-head">
+          <span class="picker-result-title">${esc(loc(place.displayName))}</span>
+          <span class="tier-pill ${tier.cls}">${tier.stars}</span>
+        </div>
+        <div class="picker-result-meta">
+          ${esc(getRatingSummary(place))} · ${esc(dist.label)} · ${esc(loc(place.priceRangeVnd))}
+        </div>
+        <div class="picker-result-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-locate-place="${esc(place.id)}">${esc(t('btnLocate'))}</button>
+        </div>
       </div>
     </div>`;
 }
@@ -815,14 +1028,17 @@ function renderPlacesGrid() {
         <button type="button" class="btn btn-secondary btn-sm" id="reset-filters-btn">${esc(t('resetFilters'))}</button>
       </div>`;
     document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
-      state.radius = 'all';
-      state.category = 'all';
-      state.search = '';
-      const input = document.getElementById('directory-search');
-      if (input) input.value = '';
-      renderCategoryTabs();
-      updateRadiusChips();
-      renderPlacesGrid();
+      withViewTransition(() => {
+        state.radius = 'all';
+        state.category = 'all';
+        state.savedOnly = false;
+        state.search = '';
+        const input = document.getElementById('directory-search');
+        if (input) input.value = '';
+        renderCategoryTabs();
+        updateRadiusChips();
+        renderPlacesGrid();
+      });
       initOrUpdateMap();
     });
     return;
@@ -832,41 +1048,54 @@ function renderPlacesGrid() {
     .map((p) => {
       const tier = getTierInfo(p.tier);
       const dist = computeDistanceInfo(p, state.anchor);
-      const tags = p.tags?.[state.lang] || p.tags?.en || [];
+      const tags = (p.tags?.[state.lang] || p.tags?.en || []).slice(0, 3);
       const hi = state.highlightedPlaceId === p.id ? ' is-highlighted' : '';
+      const isFav = state.favorites.has(p.id);
       return `
-        <article class="place-card${hi}" data-place-card="${esc(p.id)}">
-          <div class="card-top">
-            <span class="tier-pill ${tier.cls}">${tier.stars} · ${esc(tier.label)}</span>
-            <span class="distance-pill${dist.verified ? ' is-verified' : ''}">
-              ${esc(dist.label)}${dist.verified ? ` · ${esc(t('verifiedTag'))}` : ''}
-            </span>
+        <article
+          class="place-card${hi}"
+          style="view-transition-name: place-${esc(p.id)}"
+          data-place-card="${esc(p.id)}"
+        >
+          <div class="card-media">
+            <button
+              type="button"
+              class="card-media-btn"
+              data-open-place="${esc(p.id)}"
+              aria-label="${esc(t('btnDetails'))}: ${esc(loc(p.displayName))}"
+            >
+              <img src="${esc(p.image)}" alt="${esc(loc(p.displayName))}" decoding="async" />
+            </button>
+            <span class="media-tier ${tier.cls}">${tier.stars}</span>
+            <span class="media-distance">${esc(dist.label)}</span>
+            ${p.isRealPhoto ? `<span class="media-real-badge">${esc(t('realPhotoTag'))}</span>` : ''}
+            <button
+              type="button"
+              class="fav-btn"
+              data-toggle-fav="${esc(p.id)}"
+              aria-pressed="${isFav}"
+              aria-label="${esc(isFav ? t('unsavePlace') : t('savePlace'))}: ${esc(loc(p.displayName))}"
+            >${heartSvg(isFav)}</button>
           </div>
 
           <div class="card-head">
             <h3 class="card-title">${esc(loc(p.displayName))}</h3>
-            <span class="card-vn-name">${esc(p.name)}</span>
-            <span class="card-rating">${p.rating.toFixed(1)}★ <span style="color:var(--text-subtle);font-weight:500">(${p.reviews})</span> · <span style="color:var(--text-muted);font-weight:500">${esc(loc(p.priceRangeVnd))}</span></span>
+            <span class="card-rating">
+              ${esc(getRatingSummary(p))}
+              <span style="color:var(--text-subtle);font-weight:500">· ${esc(loc(p.priceRangeVnd))}</span>
+            </span>
           </div>
 
           <div class="card-body">
             <p class="card-summary">${esc(loc(p.summary))}</p>
-            <div class="card-meta-line">
-              <span>${esc(p.hours)}</span>
-            </div>
             <div class="tag-row">
               ${tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')}
             </div>
           </div>
 
           <div class="card-footer">
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))}</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-locate-place="${esc(p.id)}">${esc(t('btnLocate'))}</button>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" data-copy-addr="${esc(p.address)}" aria-label="${esc(t('btnCopyAddr'))}">
-              ${esc(t('btnCopyAddr'))}
-            </button>
+            <button type="button" class="btn btn-primary btn-sm" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))}</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-locate-place="${esc(p.id)}">${esc(t('btnLocate'))}</button>
           </div>
         </article>`;
     })
@@ -929,6 +1158,25 @@ function renderFxOutputs() {
     .join('');
 }
 
+function openLightbox(src, title, caption) {
+  const dialog = document.getElementById('lightbox-dialog');
+  const content = document.getElementById('lightbox-content');
+  if (!dialog || !content || !src) return;
+  content.innerHTML = `
+    <div class="lightbox-top">
+      <h2 id="lightbox-title" style="font-size:1.05rem;color:#FAF8F4">${esc(title || '')}</h2>
+      <button type="button" class="icon-btn" style="background:#24211E;color:#FAF8F4;border-color:rgba(255,255,255,0.22)" data-close-lightbox aria-label="${esc(t('dialogClose'))}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img src="${esc(src)}" alt="${esc(title || '')}" />
+    </div>
+    ${caption ? `<p class="lightbox-caption">${esc(caption)}</p>` : ''}
+  `;
+  if (!dialog.open) dialog.showModal();
+}
+
 function openPlaceDialog(placeId) {
   const place = placeById[placeId];
   const dialog = document.getElementById('place-dialog');
@@ -939,27 +1187,45 @@ function openPlaceDialog(placeId) {
   const dist = computeDistanceInfo(place, state.anchor);
   const activeAnchor = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
   const payments = (place.payment || []).map(formatPaymentLabel).join(' · ');
+  const isFav = state.favorites.has(place.id);
 
   content.innerHTML = `
+    <button
+      type="button"
+      class="dialog-hero-media"
+      data-open-lightbox="${esc(place.image)}"
+      data-lightbox-title="${esc(loc(place.displayName))}"
+      data-lightbox-caption="${esc(loc(place.mustTry))}"
+      aria-label="${esc(t('viewFullPhoto'))}"
+    >
+      <img src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" />
+      <span class="dialog-zoom-chip">${esc(t('viewFullPhoto'))} ↗</span>
+    </button>
+
     <div class="dialog-header">
-      <div style="display:grid;gap:.3rem">
-        <span class="tier-pill ${tier.cls}" style="width:fit-content">${tier.stars} · ${esc(tier.label)}</span>
-        <h2 id="dialog-title" style="font-size:1.35rem">${esc(loc(place.displayName))}</h2>
-        <span style="font-size:.82rem;color:var(--text-subtle)">
-          ${esc(t('dialogReviews', { r: place.rating.toFixed(1), c: place.reviews }))} · ${esc(t('fromAnchor', { anchor: loc(activeAnchor.shortLabel) }))} ${esc(dist.label)}
+      <div style="display:grid;gap:.25rem">
+        <span class="tier-pill ${tier.cls}" style="width:fit-content">${tier.stars} · ${esc(tier.label)}${place.isRealPhoto ? ` · ${esc(t('realPhotoTag'))}` : ''}</span>
+        <h2 id="dialog-title" style="font-size:1.3rem">${esc(loc(place.displayName))}</h2>
+        <span style="font-size:.8rem;color:var(--text-subtle)">
+          ${esc(getRatingSummary(place))} · ${esc(t('fromAnchor', { anchor: loc(activeAnchor.shortLabel) }))} ${esc(dist.label)}
         </span>
       </div>
-      <button type="button" class="icon-btn" data-close-dialog aria-label="${esc(t('dialogClose'))}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
+      <div style="display:flex;gap:.4rem;align-items:center">
+        <button type="button" class="icon-btn" data-toggle-fav="${esc(place.id)}" aria-pressed="${isFav}" aria-label="${esc(isFav ? t('unsavePlace') : t('savePlace'))}">
+          ${heartSvg(isFav)}
+        </button>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="${esc(t('dialogClose'))}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="dialog-body">
-      <p style="color:var(--text-muted);font-size:.94rem">${esc(loc(place.summary))}</p>
+      <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
 
       <div class="inspector-box">
         <span class="fact-label" style="color:var(--accent)">${esc(t('dialogInspector'))}</span>
-        <p style="font-size:.88rem;color:var(--text)">${esc(loc(place.inspectorNote))}</p>
+        <p style="font-size:.86rem;color:var(--text)">${esc(loc(place.inspectorNote))}</p>
       </div>
 
       <div class="dialog-facts">
@@ -969,7 +1235,7 @@ function openPlaceDialog(placeId) {
         </div>
         <div class="fact-box is-wide">
           <span class="fact-label">${esc(t('dialogAddress'))}</span>
-          <span class="fact-value mono" style="font-size:.82rem">${esc(place.address)}</span>
+          <span class="fact-value mono" style="font-size:.8rem">${esc(place.address)}</span>
         </div>
         <div class="fact-box">
           <span class="fact-label">${esc(t('dialogHours'))}</span>
@@ -1006,11 +1272,9 @@ function initOrUpdateMap() {
   if (!el) return;
 
   if (!mapInstance || mapInstance._container !== el) {
-    if (mapInstance) {
-      mapInstance.remove();
-    }
-    const dorm = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
-    mapInstance = L.map(el, { scrollWheelZoom: false }).setView([dorm.lat, dorm.lng], 14);
+    if (mapInstance) mapInstance.remove();
+    const active = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
+    mapInstance = L.map(el, { scrollWheelZoom: false }).setView([active.lat, active.lng], 14);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       maxZoom: 19,
@@ -1023,7 +1287,6 @@ function initOrUpdateMap() {
 
   const activeAnchor = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
 
-  // 2.0 km walking circle around active anchor (~30 min outbound)
   L.circle([activeAnchor.lat, activeAnchor.lng], {
     radius: 2000,
     color: '#9E1B24',
@@ -1033,7 +1296,6 @@ function initOrUpdateMap() {
     fillOpacity: 0.05,
   }).addTo(mapLayerGroup);
 
-  // Anchor markers
   for (const a of ANCHORS) {
     const isCurrent = a.id === activeAnchor.id;
     const size = isCurrent ? 32 : 24;
@@ -1054,7 +1316,6 @@ function initOrUpdateMap() {
       </div>`);
   }
 
-  // Filtered place markers
   const visible = getFilteredPlaces();
   for (const p of visible) {
     const color = categoryColorById[p.category] || '#9E1B24';
@@ -1071,7 +1332,7 @@ function initOrUpdateMap() {
     marker.bindPopup(`
       <div class="map-popup">
         <span class="map-popup-title">${esc(loc(p.displayName))}</span>
-        <span class="map-popup-meta">${p.rating.toFixed(1)}★ (${p.reviews}) · ${esc(dist.label)}</span>
+        <span class="map-popup-meta">${esc(getRatingSummary(p))} · ${esc(dist.label)}</span>
         <button type="button" class="map-popup-link" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))} →</button>
       </div>`);
     mapMarkersById.set(p.id, marker);
@@ -1098,6 +1359,10 @@ function updateRadiusChips() {
   document.querySelectorAll('[data-radius]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.radius === state.radius));
   });
+  const favChip = document.getElementById('saved-only-btn');
+  if (favChip) favChip.setAttribute('aria-pressed', String(state.savedOnly));
+  const favCount = document.getElementById('saved-count');
+  if (favCount) favCount.textContent = String(state.favorites.size);
 }
 
 function updateAnchorCards() {
@@ -1109,21 +1374,162 @@ function updateAnchorCards() {
   if (alertEl) alertEl.textContent = loc(activeAnchor.mapNote);
 }
 
+function setupPhotoCarousel() {
+  if (reelCleanup) {
+    reelCleanup();
+    reelCleanup = null;
+  }
+  const track = document.getElementById('reel-track');
+  const prevBtn = document.getElementById('reel-prev');
+  const nextBtn = document.getElementById('reel-next');
+  const markersWrap = document.getElementById('reel-markers');
+  const statusEl = document.getElementById('reel-status');
+  if (!track || !markersWrap) return;
+
+  const slides = [...track.querySelectorAll('.reel-slide')];
+  const markers = [...markersWrap.querySelectorAll('.carousel-marker')];
+  let settledIndex = 0;
+  let rafId = null;
+  let debounceTimer = null;
+
+  const nearestIndex = () => {
+    const left = track.scrollLeft;
+    let best = 0;
+    let bestDist = Infinity;
+    slides.forEach((s, i) => {
+      const dist = Math.abs(s.offsetLeft - left - track.offsetLeft);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    return best;
+  };
+
+  const syncMarkers = (idx) => {
+    markers.forEach((m, i) => m.setAttribute('aria-current', String(i === idx)));
+  };
+
+  const goTo = (idx) => {
+    const count = slides.length;
+    const clamped = ((idx % count) + count) % count;
+    const target = slides[clamped];
+    if (!target) return;
+    syncMarkers(clamped);
+    track.scrollTo({
+      left: target.offsetLeft - track.offsetLeft,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
+  const onSettle = () => {
+    const idx = nearestIndex();
+    if (idx !== settledIndex) {
+      settledIndex = idx;
+      syncMarkers(idx);
+      if (statusEl) {
+        statusEl.textContent = t('reelSlideOf', { i: idx + 1, n: slides.length });
+      }
+    }
+  };
+
+  const onScroll = () => {
+    if (rafId == null) {
+      rafId = requestAnimationFrame(() => {
+        syncMarkers(nearestIndex());
+        rafId = null;
+      });
+    }
+    if (!('onscrollend' in window)) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(onSettle, 140);
+    }
+  };
+
+  const onPrev = () => goTo(nearestIndex() - 1);
+  const onNext = () => goTo(nearestIndex() + 1);
+  const onMarker = (e) => {
+    const btn = e.target.closest('[data-goto-slide]');
+    if (btn) goTo(Number(btn.dataset.gotoSlide));
+  };
+
+  track.addEventListener('scroll', onScroll, { passive: true });
+  if ('onscrollend' in window) track.addEventListener('scrollend', onSettle, { passive: true });
+  prevBtn?.addEventListener('click', onPrev);
+  nextBtn?.addEventListener('click', onNext);
+  markersWrap.addEventListener('click', onMarker);
+
+  reelCleanup = () => {
+    track.removeEventListener('scroll', onScroll);
+    if ('onscrollend' in window) track.removeEventListener('scrollend', onSettle);
+    prevBtn?.removeEventListener('click', onPrev);
+    nextBtn?.removeEventListener('click', onNext);
+    markersWrap.removeEventListener('click', onMarker);
+    cancelAnimationFrame(rafId);
+    clearTimeout(debounceTimer);
+  };
+}
+
+function setupScrollEnhancements() {
+  const header = document.getElementById('site-header');
+  const progress = document.getElementById('scroll-progress');
+
+  const supportsScrollTimeline =
+    window.CSS?.supports?.('animation-timeline: scroll()');
+  const supportsViewTimeline =
+    window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)');
+
+  const updateScrollUI = () => {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 12);
+    if (!supportsScrollTimeline && progress && !prefersReducedMotion()) {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progress.style.transform = `scaleX(${pct})`;
+    }
+  };
+
+  if (!headerScrollBound) {
+    window.addEventListener('scroll', updateScrollUI, { passive: true });
+    headerScrollBound = true;
+  }
+  updateScrollUI();
+
+  if (revealObserver) {
+    revealObserver.disconnect();
+    revealObserver = null;
+  }
+
+  if (!supportsViewTimeline && !prefersReducedMotion()) {
+    const items = document.querySelectorAll('.reveal');
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('io-revealed');
+            revealObserver?.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08 },
+    );
+    items.forEach((el) => {
+      el.classList.add('io-pending');
+      revealObserver.observe(el);
+    });
+  }
+}
+
 function setupResponsiveNav() {
   const header = document.getElementById('site-header');
   const nav = document.getElementById('primary-nav');
   if (!header || !nav) return;
 
-  if (navResizeObserver) {
-    navResizeObserver.disconnect();
-  }
+  if (navResizeObserver) navResizeObserver.disconnect();
 
   const updateLayout = () => {
     const isDesktop = header.getBoundingClientRect().width >= 960;
     if (isDesktop) {
-      if (nav.matches(':popover-open')) {
-        nav.hidePopover();
-      }
+      if (nav.matches(':popover-open')) nav.hidePopover();
       nav.removeAttribute('popover');
       nav.classList.add('is-inline');
       header.classList.add('is-wide');
@@ -1140,9 +1546,7 @@ function setupResponsiveNav() {
 
   nav.querySelectorAll('a').forEach((a) => {
     a.addEventListener('click', () => {
-      if (nav.hasAttribute('popover') && nav.matches(':popover-open')) {
-        nav.hidePopover();
-      }
+      if (nav.hasAttribute('popover') && nav.matches(':popover-open')) nav.hidePopover();
     });
   });
 
@@ -1152,6 +1556,30 @@ function setupResponsiveNav() {
       menuBtn.setAttribute('aria-expanded', String(e.newState === 'open'));
     });
   }
+}
+
+function bindDialogBackdropFallback(dialog) {
+  if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+  let downOnBackdrop = false;
+  dialog.addEventListener('pointerdown', (e) => {
+    downOnBackdrop = e.target === dialog;
+  });
+  dialog.addEventListener('pointerup', (e) => {
+    if (downOnBackdrop && e.target === dialog) dialog.close();
+    downOnBackdrop = false;
+  });
+}
+
+function toggleFavorite(placeId) {
+  const added = !state.favorites.has(placeId);
+  if (added) state.favorites.add(placeId);
+  else state.favorites.delete(placeId);
+  saveFavorites();
+  showToast(added ? t('savedToast') : t('unsavedToast'));
+  updateRadiusChips();
+  renderPlacesGrid();
+  const dialog = document.getElementById('place-dialog');
+  if (dialog?.open) openPlaceDialog(placeId);
 }
 
 function bindEvents() {
@@ -1170,21 +1598,41 @@ function bindEvents() {
     });
   });
 
-  // Theme toggle
   document.getElementById('theme-toggle')?.addEventListener('click', toggleColorScheme);
 
-  // Dorm delivery copy
-  document.getElementById('copy-dorm-addr')?.addEventListener('click', () => {
-    copyText(ANCHOR_BY_ID.dorm.deliveryText);
+  // Generic Delivery Address Builder
+  const syncDelivery = () => {
+    const preview = document.getElementById('delivery-preview');
+    const link = document.getElementById('delivery-map-link');
+    if (preview) preview.textContent = getDeliveryOutput();
+    const a = ANCHOR_BY_ID[state.deliveryAnchor] || ANCHOR_BY_ID.dorm;
+    if (link) link.href = a.mapsUrl;
+  };
+  document.getElementById('delivery-anchor')?.addEventListener('change', (e) => {
+    state.deliveryAnchor = e.target.value;
+    syncDelivery();
+  });
+  document.getElementById('delivery-room')?.addEventListener('input', (e) => {
+    state.deliveryRoom = e.target.value;
+    syncDelivery();
+  });
+  document.getElementById('delivery-name')?.addEventListener('input', (e) => {
+    state.deliveryName = e.target.value;
+    syncDelivery();
+  });
+  document.getElementById('copy-delivery-addr')?.addEventListener('click', () => {
+    copyText(getDeliveryOutput());
   });
 
   // Anchor selector
   document.querySelectorAll('[data-anchor]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.anchor = btn.dataset.anchor;
-      updateAnchorCards();
-      renderPickerResult();
-      renderPlacesGrid();
+      withViewTransition(() => {
+        state.anchor = btn.dataset.anchor;
+        updateAnchorCards();
+        renderPickerResult();
+        renderPlacesGrid();
+      });
       initOrUpdateMap();
       const a = ANCHOR_BY_ID[state.anchor];
       if (a && mapInstance) {
@@ -1196,14 +1644,26 @@ function bindEvents() {
   // Radius chips
   document.querySelectorAll('[data-radius]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.radius = btn.dataset.radius;
-      updateRadiusChips();
-      renderPlacesGrid();
+      withViewTransition(() => {
+        state.radius = btn.dataset.radius;
+        updateRadiusChips();
+        renderPlacesGrid();
+      });
       initOrUpdateMap();
     });
   });
 
-  // Picker controls
+  // Favorites filter toggle
+  document.getElementById('saved-only-btn')?.addEventListener('click', () => {
+    withViewTransition(() => {
+      state.savedOnly = !state.savedOnly;
+      updateRadiusChips();
+      renderPlacesGrid();
+    });
+    initOrUpdateMap();
+  });
+
+  // Picker controls with shuffle animation
   document.getElementById('picker-mood')?.addEventListener('change', (e) => {
     state.pickerMood = e.target.value;
     pickRandomPlace();
@@ -1214,18 +1674,17 @@ function bindEvents() {
     pickRandomPlace();
     renderPickerResult();
   });
-  document.getElementById('picker-roll-btn')?.addEventListener('click', () => {
-    pickRandomPlace();
-    renderPickerResult();
-  });
+  document.getElementById('picker-roll-btn')?.addEventListener('click', spinPickerWithAnimation);
 
-  // Category tabs (delegated)
+  // Category tabs
   document.getElementById('category-tabs')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category]');
     if (!btn) return;
-    state.category = btn.dataset.category;
-    renderCategoryTabs();
-    renderPlacesGrid();
+    withViewTransition(() => {
+      state.category = btn.dataset.category;
+      renderCategoryTabs();
+      renderPlacesGrid();
+    });
     initOrUpdateMap();
   });
 
@@ -1259,9 +1718,24 @@ function bindEvents() {
     renderFxOutputs();
   });
 
-  // Delegated click actions across cards, itineraries, banks, picker, and dialog
+  // Delegated clicks across app
   const app = document.getElementById('app');
   app.onclick = (e) => {
+    const favBtn = e.target.closest('[data-toggle-fav]');
+    if (favBtn) {
+      e.stopPropagation();
+      toggleFavorite(favBtn.dataset.toggleFav);
+      return;
+    }
+    const lbBtn = e.target.closest('[data-open-lightbox]');
+    if (lbBtn) {
+      openLightbox(
+        lbBtn.dataset.openLightbox,
+        lbBtn.dataset.lightboxTitle,
+        lbBtn.dataset.lightboxCaption,
+      );
+      return;
+    }
     const openBtn = e.target.closest('[data-open-place]');
     if (openBtn) {
       openPlaceDialog(openBtn.dataset.openPlace);
@@ -1277,26 +1751,17 @@ function bindEvents() {
       copyText(copyBtn.dataset.copyAddr);
       return;
     }
-    const closeBtn = e.target.closest('[data-close-dialog]');
-    if (closeBtn) {
+    if (e.target.closest('[data-close-dialog]')) {
       document.getElementById('place-dialog')?.close();
+      return;
+    }
+    if (e.target.closest('[data-close-lightbox]')) {
+      document.getElementById('lightbox-dialog')?.close();
     }
   };
 
-  // Safari fallback for closedby="any" backdrop clicks
-  const dialog = document.getElementById('place-dialog');
-  if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
-    let downOnBackdrop = false;
-    dialog.addEventListener('pointerdown', (e) => {
-      downOnBackdrop = e.target === dialog;
-    });
-    dialog.addEventListener('pointerup', (e) => {
-      if (downOnBackdrop && e.target === dialog) {
-        dialog.close();
-      }
-      downOnBackdrop = false;
-    });
-  }
+  bindDialogBackdropFallback(document.getElementById('place-dialog'));
+  bindDialogBackdropFallback(document.getElementById('lightbox-dialog'));
 }
 
 renderShell();
