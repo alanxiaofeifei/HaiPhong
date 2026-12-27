@@ -1,5 +1,15 @@
 # Engineering Handoff — Thủy Nguyên, Hải Phòng Living Guide (v2)
 
+> **Superseded (2026-12-27).** This is the v2 snapshot. Current rules and plans: [AGENTS.md](./AGENTS.md), [docs/STATUS.md](./docs/STATUS.md), [docs/PROJECT.md](./docs/PROJECT.md), [docs/PLAN.md](./docs/PLAN.md). The questions in section 7 are answered in PROJECT and PLAN.
+>
+> **Corrections to this document, checked on 2026-12-27:**
+>
+> - `src/main.js` was 1,767 lines, not ~1,050.
+> - The `public/_headers` rules were **not** active in production: `/` and the images had no security headers, because the site was uploaded through direct API calls. Deploying with `cf` applies them.
+> - The original `cloudflare.config.ts` could not be deployed with `cf` (no Build Output). It has been rewritten in the official format.
+> - The metrics left out Google Fonts. Its stylesheet alone was 394 KB over the wire, more than three times the JavaScript.
+> - Three bugs were missing: the header stopped reacting to scroll after a language switch; the map was always one filter change behind; tier stars were unreadable in light mode.
+
 > **Purpose**: Comprehensive architecture, data schema, bundle metrics, and modernization handoff prepared for **Anthropic Claude Opus 5.6** to review the development framework and recommend optimizations.
 
 ## 1. Product Overview & Audience

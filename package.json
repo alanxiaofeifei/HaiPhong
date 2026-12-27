@@ -6,13 +6,25 @@
   "description": "Curated 4-language living, dining, shopping & banking guide for Thủy Nguyên, Hải Phòng",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "validate": "node scripts/validate-data.mjs",
+    "build": "cf build",
+    "size": "node scripts/check-size.mjs",
+    "test": "playwright test",
+    "check": "npm run validate && npm run build && npm run size && npm test",
+    "preview": "vite preview",
+    "deploy": "npm run check && cf deploy --prebuilt"
   },
   "dependencies": {
     "leaflet": "^1.9.4"
   },
   "devDependencies": {
-    "vite": "^6.3.5"
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@playwright/test": "^1.66.1",
+    "cf": "^1.4.0",
+    "vite": "^8.4.6",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.19"
   }
 }

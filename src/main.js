@@ -1,6 +1,3 @@
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
@@ -11,6 +8,7 @@ import { CATEGORY_META, PLACES } from './data/places.js';
 import { BANKS, FX_RATES } from './data/banks.js';
 import { ITINERARIES } from './data/itineraries.js';
 import { GALLERY_ITEMS } from './data/gallery.js';
+import { IMAGES } from './data/images.js';
 
 const REPO_URL = 'https://github.com/alanxiaofeifei/HaiPhong';
 const FAV_STORAGE_KEY = 'hp-guide-favorites';
@@ -35,6 +33,9 @@ const state = {
   favorites: readFavorites(),
 };
 
+let L = null; // Leaflet，地图快滚到时才下载
+let leafletPromise = null;
+let mapObserver = null;
 let mapInstance = null;
 let mapLayerGroup = null;
 let mapMarkersById = new Map();
@@ -44,6 +45,8 @@ let revealObserver = null;
 let reelCleanup = null;
 let shuffleTimer = null;
 let headerScrollBound = false;
+
+const supportsScrollTimeline = window.CSS?.supports?.('animation-timeline: scroll()');
 
 const placeById = Object.fromEntries(PLACES.map((p) => [p.id, p]));
 const categoryColorById = Object.fromEntries(CATEGORY_META.map((c) => [c.id, c.color]));
@@ -238,9 +241,8 @@ function getFilteredPlaces() {
   }).sort((a, b) => {
     const da = computeDistanceInfo(a, state.anchor);
     const db = computeDistanceInfo(b, state.anchor);
-    if (Boolean(b.isRealPhoto) !== Boolean(a.isRealPhoto)) {
-      return Number(Boolean(b.isRealPhoto)) - Number(Boolean(a.isRealPhoto));
-    }
+    const photoFirst = Number(isRealPhoto(b.image)) - Number(isRealPhoto(a.image));
+    if (photoFirst) return photoFirst;
     if (da.mode !== db.mode) return da.mode === 'walk' ? -1 : 1;
     if (b.tier !== a.tier) return b.tier - a.tier;
     return da.minutes - db.minutes;
@@ -309,6 +311,23 @@ function spinPickerWithAnimation() {
       renderPickerResult(false);
     }
   }, 80);
+}
+
+function isRealPhoto(src) {
+  return IMAGES[src]?.kind === 'photo';
+}
+
+function imageTag(src) {
+  const kind = IMAGES[src]?.kind;
+  if (kind === 'photo') return t('realPhotoTag');
+  if (kind === 'official') return t('officialPhotoTag');
+  return t('illustrationTag');
+}
+
+function imageCredit(src) {
+  const credit = IMAGES[src]?.credit;
+  if (!credit) return '';
+  return `<a class="image-credit" href="${esc(credit.url)}" target="_blank" rel="noopener noreferrer">${esc(t('imageCredit'))}: ${esc(credit.author)} · ${esc(credit.license)}</a>`;
 }
 
 function getTierInfo(tier) {
@@ -517,9 +536,9 @@ function renderShell() {
             </div>
 
             <div class="hero-mosaic" aria-label="Thủy Nguyên featured highlights">
-              <button type="button" class="mosaic-tile mosaic-tile-main" data-open-lightbox="/images/hero_haiphong_thuynguyen.webp" data-lightbox-title="Núi Đèo · Thủy Nguyên" data-lightbox-caption="Hải Phòng morning street scene">
-                <img src="/images/hero_haiphong_thuynguyen.webp" alt="Thủy Nguyên Hải Phòng morning street life" width="1280" height="720" fetchpriority="high" />
-                <span class="mosaic-caption">Núi Đèo · Thủy Nguyên</span>
+              <button type="button" class="mosaic-tile mosaic-tile-main" data-open-lightbox="/images/hero_haiphong_thuynguyen.webp" data-lightbox-title="Thủy Nguyên · ${esc(t('illustrationTag'))}">
+                <img src="/images/hero_haiphong_thuynguyen.webp" alt="${esc(t('illustrationTag'))}: Thủy Nguyên" width="1280" height="720" fetchpriority="high" />
+                <span class="mosaic-caption">Thủy Nguyên · ${esc(t('illustrationTag'))}</span>
               </button>
               <button type="button" class="mosaic-tile" data-open-place="jollibee-bach-dang">
                 <img src="/images/photo_jollibee.webp" alt="Jollibee fried chicken meal at 151 Bạch Đằng" width="1100" height="1100" />
@@ -601,7 +620,7 @@ function renderShell() {
                     data-lightbox-caption="${esc(loc(item.caption))}"
                     aria-label="${esc(t('reelZoomPhoto'))}: ${esc(loc(item.title))}"
                   >
-                    <img src="${esc(item.image)}" alt="${esc(loc(item.title))}" decoding="async" />
+                    <img src="${esc(item.image)}" alt="${esc(loc(item.title))}" width="1200" height="900" loading="lazy" decoding="async" />
                     <span class="reel-badge">${esc(loc(item.badge))}</span>
                   </button>
                   <div class="reel-body">
@@ -801,6 +820,8 @@ function renderShell() {
                 alt="Vietnamese Dong banknotes, bank card, and café table"
                 width="960"
                 height="720"
+                loading="lazy"
+                decoding="async"
               />
             </figure>
           </div>
@@ -891,6 +912,8 @@ function renderShell() {
                   alt="Editorial spread of Vietnamese claypot rice, grilled skewers, and iced coffee"
                   width="960"
                   height="720"
+                  loading="lazy"
+                  decoding="async"
                 />
               </figure>
             </div>
@@ -960,7 +983,7 @@ function renderShell() {
   setupResponsiveNav();
   setupPhotoCarousel();
   setupScrollEnhancements();
-  initOrUpdateMap();
+  setupLazyMap();
 }
 
 function renderCategoryTabs() {
@@ -996,7 +1019,7 @@ function renderPickerResult(shuffling = false) {
   const dist = computeDistanceInfo(place, state.anchor);
   slot.innerHTML = `
     <div class="picker-result${shuffling ? ' is-shuffling' : ''}">
-      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" />
+      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" width="88" height="72" loading="lazy" decoding="async" />
       <div class="picker-result-info">
         <div class="picker-result-head">
           <span class="picker-result-title">${esc(loc(place.displayName))}</span>
@@ -1038,8 +1061,8 @@ function renderPlacesGrid() {
         renderCategoryTabs();
         updateRadiusChips();
         renderPlacesGrid();
+        updateMap();
       });
-      initOrUpdateMap();
     });
     return;
   }
@@ -1064,11 +1087,11 @@ function renderPlacesGrid() {
               data-open-place="${esc(p.id)}"
               aria-label="${esc(t('btnDetails'))}: ${esc(loc(p.displayName))}"
             >
-              <img src="${esc(p.image)}" alt="${esc(loc(p.displayName))}" decoding="async" />
+              <img src="${esc(p.image)}" alt="${esc(loc(p.displayName))}" width="800" height="500" loading="lazy" decoding="async" />
             </button>
             <span class="media-tier ${tier.cls}">${tier.stars}</span>
             <span class="media-distance">${esc(dist.label)}</span>
-            ${p.isRealPhoto ? `<span class="media-real-badge">${esc(t('realPhotoTag'))}</span>` : ''}
+            <span class="media-kind-badge${isRealPhoto(p.image) ? ' is-photo' : ''}">${esc(imageTag(p.image))}</span>
             <button
               type="button"
               class="fav-btn"
@@ -1172,9 +1195,26 @@ function openLightbox(src, title, caption) {
     <div class="lightbox-img-wrap">
       <img src="${esc(src)}" alt="${esc(title || '')}" />
     </div>
-    ${caption ? `<p class="lightbox-caption">${esc(caption)}</p>` : ''}
+    ${caption || IMAGES[src]?.credit ? `<p class="lightbox-caption">${esc(caption || '')} ${imageCredit(src)}</p>` : ''}
   `;
   if (!dialog.open) dialog.showModal();
+}
+
+function menuPhoto(place) {
+  if (!place.menuImage) return '';
+  const { src, type } = place.menuImage;
+  const label = t(type === 'prices' ? 'pricesPhoto' : 'menuPhoto');
+  return `
+      <button
+        type="button"
+        class="menu-photo-btn"
+        data-open-lightbox="${esc(src)}"
+        data-lightbox-title="${esc(`${label} · ${loc(place.displayName)}`)}"
+      >
+        <img src="${esc(src)}" alt="" width="96" height="72" loading="lazy" decoding="async" />
+        <span>${esc(label)}</span>
+        <span class="menu-photo-zoom">${esc(t('viewFullPhoto'))} ↗</span>
+      </button>`;
 }
 
 function openPlaceDialog(placeId) {
@@ -1204,7 +1244,7 @@ function openPlaceDialog(placeId) {
 
     <div class="dialog-header">
       <div style="display:grid;gap:.25rem">
-        <span class="tier-pill ${tier.cls}" style="width:fit-content">${tier.stars} · ${esc(tier.label)}${place.isRealPhoto ? ` · ${esc(t('realPhotoTag'))}` : ''}</span>
+        <span class="tier-pill ${tier.cls}" style="width:fit-content">${tier.stars} · ${esc(tier.label)} · ${esc(imageTag(place.image))}</span>
         <h2 id="dialog-title" style="font-size:1.3rem">${esc(loc(place.displayName))}</h2>
         <span style="font-size:.8rem;color:var(--text-subtle)">
           ${esc(getRatingSummary(place))} · ${esc(t('fromAnchor', { anchor: loc(activeAnchor.shortLabel) }))} ${esc(dist.label)}
@@ -1221,7 +1261,9 @@ function openPlaceDialog(placeId) {
     </div>
 
     <div class="dialog-body">
+      ${imageCredit(place.image)}
       <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
+      ${menuPhoto(place)}
 
       <div class="inspector-box">
         <span class="fact-label" style="color:var(--accent)">${esc(t('dialogInspector'))}</span>
@@ -1267,9 +1309,44 @@ function openPlaceDialog(placeId) {
   }
 }
 
-function initOrUpdateMap() {
+async function ensureMap() {
+  if (!L) {
+    leafletPromise ??= Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+    try {
+      const [mod] = await leafletPromise;
+      L = mod.default ?? mod;
+    } catch (err) {
+      leafletPromise = null; // 网络中断时允许下次重试
+      throw err;
+    }
+  }
+  // 已经画好就不再重画，重画会关掉刚打开的气泡
+  if (mapInstance?.getContainer() !== document.getElementById('leaflet-map')) updateMap();
+}
+
+function setupLazyMap() {
+  mapObserver?.disconnect();
+  mapObserver = null;
   const el = document.getElementById('leaflet-map');
   if (!el) return;
+  if (L) {
+    updateMap();
+    return;
+  }
+  mapObserver = new IntersectionObserver(
+    (entries, observer) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      ensureMap().then(() => observer.disconnect(), console.warn);
+    },
+    { rootMargin: '600px 0px' },
+  );
+  mapObserver.observe(el);
+}
+
+// 按当前筛选重画地图；Leaflet 还没下载时什么都不做
+function updateMap() {
+  const el = document.getElementById('leaflet-map');
+  if (!L || !el) return;
 
   if (!mapInstance || mapInstance._container !== el) {
     if (mapInstance) mapInstance.remove();
@@ -1346,12 +1423,11 @@ function focusPlaceOnMap(placeId) {
   if (!place) return;
   state.highlightedPlaceId = placeId;
   document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => {
-    if (!mapInstance) return;
+  const scrolled = new Promise((resolve) => setTimeout(resolve, 350));
+  Promise.all([ensureMap(), scrolled]).then(() => {
     mapInstance.setView([place.lat, place.lng], 16, { animate: true });
-    const marker = mapMarkersById.get(placeId);
-    if (marker) marker.openPopup();
-  }, 350);
+    mapMarkersById.get(placeId)?.openPopup();
+  }, console.warn);
   renderPlacesGrid();
 }
 
@@ -1470,23 +1546,20 @@ function setupPhotoCarousel() {
   };
 }
 
-function setupScrollEnhancements() {
-  const header = document.getElementById('site-header');
+// 监听只绑定一次，而切换语言会重建页头，所以每次都要重新取元素
+function updateScrollUI() {
+  document.getElementById('site-header')?.classList.toggle('is-scrolled', window.scrollY > 12);
+  if (supportsScrollTimeline || prefersReducedMotion()) return;
   const progress = document.getElementById('scroll-progress');
+  if (!progress) return;
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+  progress.style.transform = `scaleX(${pct})`;
+}
 
-  const supportsScrollTimeline =
-    window.CSS?.supports?.('animation-timeline: scroll()');
+function setupScrollEnhancements() {
   const supportsViewTimeline =
     window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)');
-
-  const updateScrollUI = () => {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 12);
-    if (!supportsScrollTimeline && progress && !prefersReducedMotion()) {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      progress.style.transform = `scaleX(${pct})`;
-    }
-  };
 
   if (!headerScrollBound) {
     window.addEventListener('scroll', updateScrollUI, { passive: true });
@@ -1632,12 +1705,12 @@ function bindEvents() {
         updateAnchorCards();
         renderPickerResult();
         renderPlacesGrid();
+        updateMap();
+        const a = ANCHOR_BY_ID[state.anchor];
+        if (a && mapInstance) {
+          mapInstance.setView([a.lat, a.lng], state.anchor === 'vsip' ? 13 : 14, { animate: true });
+        }
       });
-      initOrUpdateMap();
-      const a = ANCHOR_BY_ID[state.anchor];
-      if (a && mapInstance) {
-        mapInstance.setView([a.lat, a.lng], state.anchor === 'vsip' ? 13 : 14, { animate: true });
-      }
     });
   });
 
@@ -1648,8 +1721,8 @@ function bindEvents() {
         state.radius = btn.dataset.radius;
         updateRadiusChips();
         renderPlacesGrid();
+        updateMap();
       });
-      initOrUpdateMap();
     });
   });
 
@@ -1659,8 +1732,8 @@ function bindEvents() {
       state.savedOnly = !state.savedOnly;
       updateRadiusChips();
       renderPlacesGrid();
+      updateMap();
     });
-    initOrUpdateMap();
   });
 
   // Picker controls with shuffle animation
@@ -1684,15 +1757,15 @@ function bindEvents() {
       state.category = btn.dataset.category;
       renderCategoryTabs();
       renderPlacesGrid();
+      updateMap();
     });
-    initOrUpdateMap();
   });
 
   // Search
   document.getElementById('directory-search')?.addEventListener('input', (e) => {
     state.search = e.target.value;
     renderPlacesGrid();
-    initOrUpdateMap();
+    updateMap();
   });
 
   // Bank card network switcher

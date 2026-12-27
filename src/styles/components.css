@@ -1232,10 +1232,12 @@
 }
 
 .media-tier.tier-3 {
+  color: #FAF8F4;
   background: rgba(158, 27, 36, 0.92);
 }
 
 .media-tier.tier-2 {
+  color: #FAF8F4;
   background: rgba(30, 91, 83, 0.9);
 }
 
@@ -1254,18 +1256,22 @@
   pointer-events: none;
 }
 
-.media-real-badge {
+.media-kind-badge {
   position: absolute;
   inset-block-end: 0.55rem;
   inset-inline-start: 0.6rem;
   background: rgba(19, 18, 16, 0.78);
-  color: #FDE68A;
+  color: #F3EFE9;
   font-size: 0.66rem;
   font-weight: 700;
   padding: 0.16rem 0.48rem;
   border-radius: var(--radius-sm);
   backdrop-filter: blur(6px);
   pointer-events: none;
+}
+
+.media-kind-badge.is-photo {
+  color: #FDE68A;
 }
 
 .fav-btn {
@@ -1415,9 +1421,13 @@
   overflow: hidden;
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-md);
-  background: var(--surface-alt);
   position: relative;
   z-index: 1;
+}
+
+/* Leaflet 的样式后加载，下面的覆盖要靠更高的优先级 */
+.map-shell .map-frame {
+  background: var(--surface-alt);
 }
 
 .map-legend {
@@ -1470,14 +1480,14 @@
   box-shadow: 0 0 0 3px rgba(158, 27, 36, 0.28), 0 3px 10px rgba(0, 0, 0, 0.4);
 }
 
-.leaflet-popup-content-wrapper {
+.map-frame .leaflet-popup-content-wrapper {
   background: var(--surface);
   color: var(--text);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
 
-.leaflet-popup-tip {
+.map-frame .leaflet-popup-tip {
   background: var(--surface);
 }
 
@@ -1930,6 +1940,44 @@ dialog.lightbox-dialog[open] {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+
+.image-credit {
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+}
+
+.lightbox-caption .image-credit {
+  color: inherit;
+}
+
+.menu-photo-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.menu-photo-btn img {
+  inline-size: 6rem;
+  block-size: 4.5rem;
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: var(--radius-sm);
+}
+
+.menu-photo-zoom {
+  margin-inline-start: auto;
+  font-size: 0.76rem;
+  color: var(--accent);
 }
 
 .dialog-zoom-chip {

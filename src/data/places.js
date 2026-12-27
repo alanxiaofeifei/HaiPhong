@@ -129,8 +129,11 @@ export const PLACES = [
     "moods": [
       "viet"
     ],
-    "image": "/images/photo_banh_mi.webp",
-    "isRealPhoto": true,
+    "image": "/images/photo_banh_mi_cover.webp",
+    "menuImage": {
+      "src": "/images/photo_banh_mi.webp",
+      "type": "menu"
+    },
     "displayName": {
       "zh-CN": "西贡法棍 · Bánh Mì Sài Gòn（夜宵）",
       "zh-TW": "西貢法國麵包 · Bánh Mì Sài Gòn",
@@ -835,7 +838,6 @@ export const PLACES = [
       "bbq"
     ],
     "image": "/images/photo_jollibee.webp",
-    "isRealPhoto": true,
     "displayName": {
       "zh-CN": "Jollibee 快乐蜂炸鸡（白藤街 151）",
       "zh-TW": "Jollibee 快樂蜂炸雞（白藤街 151）",
@@ -908,7 +910,6 @@ export const PLACES = [
       "bbq"
     ],
     "image": "/images/photo_pizza_company.webp",
-    "isRealPhoto": true,
     "displayName": {
       "zh-CN": "The Pizza Company（新开披萨店）",
       "zh-TW": "The Pizza Company（新開披薩店）",
@@ -1237,8 +1238,7 @@ export const PLACES = [
         "Fast Food"
       ]
     },
-    "image": "/images/photo_kfc.webp",
-    "isRealPhoto": true
+    "image": "/images/photo_kfc.webp"
   },
   {
     "id": "house-of-luck-coffee",
@@ -1932,8 +1932,7 @@ export const PLACES = [
         "Next to KFC"
       ]
     },
-    "image": "/images/photo_lanchi_mart.webp",
-    "isRealPhoto": true
+    "image": "/images/photo_lanchi_mart.webp"
   },
   {
     "id": "dien-may-hc",
@@ -2167,8 +2166,11 @@ export const PLACES = [
       "vietqr"
     ],
     "moods": [],
-    "image": "/images/photo_gym_anh_tu.webp",
-    "isRealPhoto": true,
+    "image": "/images/stock_gym.webp",
+    "menuImage": {
+      "src": "/images/photo_gym_anh_tu.webp",
+      "type": "prices"
+    },
     "displayName": {
       "zh-CN": "Gym Anh Tú CS2（同仁常去健身房）",
       "zh-TW": "Gym Anh Tú CS2（同仁常去健身房）",
@@ -2241,7 +2243,6 @@ export const PLACES = [
     ],
     "moods": [],
     "image": "/images/photo_den_pho_ma.webp",
-    "isRealPhoto": true,
     "displayName": {
       "zh-CN": "Đền Phò Mã（陈朝显圣古庙）",
       "zh-TW": "Đền Phò Mã（陳朝顯聖古廟）",
@@ -2428,7 +2429,7 @@ export const PLACES = [
         "19-Min Walk"
       ]
     },
-    "image": "/images/cat_wellness_spa.webp"
+    "image": "/images/stock_gym_equipment.webp"
   },
   {
     "id": "kings-billiard",
@@ -2501,7 +2502,7 @@ export const PLACES = [
         "8-Min Walk"
       ]
     },
-    "image": "/images/cat_viet_bbq.webp"
+    "image": "/images/stock_pool_table.webp"
   },
   {
     "id": "bidv-bach-dang",
@@ -3221,6 +3222,6 @@ export const PLACES = [
         "Free Walk"
       ]
     },
-    "image": "/images/hero_haiphong_thuynguyen.webp"
+    "image": "/images/stock_hoang_van_thu_bridge.webp"
   }
 ];

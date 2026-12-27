@@ -1,0 +1,85 @@
+import { expect, test } from '@playwright/test';
+
+const LANGS = ['zh-CN', 'zh-TW', 'vi', 'en'];
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+// 收集报错和请求；地图图块换成本地图片，测试不访问外部网站
+async function open(page, lang) {
+  const seen = { errors: [], urls: [] };
+  page.on('pageerror', (e) => seen.errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && seen.errors.push(m.text()));
+  page.on('request', (r) => seen.urls.push(r.url()));
+  await page.route(/tile\.openstreetmap\.org/, (r) => r.fulfill({ contentType: 'image/png', body: PIXEL }));
+  if (lang) await page.addInitScript((l) => localStorage.setItem('guide-lang', l), lang);
+  await page.goto('/');
+  await expect(page.locator('.place-card')).toHaveCount(45);
+  return seen;
+}
+
+for (const lang of LANGS) {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`${lang} ${colorScheme}：无报错、无横向溢出、首屏不加载外部资源和地图库`, async ({ page, baseURL }) => {
+      await page.emulateMedia({ colorScheme });
+      const seen = await open(page, lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(seen.urls.filter((u) => u.startsWith('http') && !u.startsWith(baseURL))).toEqual([]);
+      expect(seen.urls.filter((u) => /leaflet/.test(u))).toEqual([]);
+      expect(seen.errors).toEqual([]);
+    });
+  }
+}
+
+test('切换语言后，页头仍跟随滚动变化', async ({ page }) => {
+  await open(page);
+  await page.locator('[data-lang="en"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.evaluate(() => scrollTo(0, 800));
+  await expect(page.locator('#site-header')).toHaveClass(/is-scrolled/);
+});
+
+test('地图滚到附近才加载，并与分类筛选一致', async ({ page }) => {
+  const seen = await open(page);
+  await page.locator('#map-section').scrollIntoViewIfNeeded();
+  const anchors = 3;
+  const markers = page.locator('.leaflet-marker-icon');
+  await expect(markers).toHaveCount(45 + anchors);
+  await page.locator('[data-category="cafe"]').click();
+  await expect(page.locator('.place-card')).toHaveCount(5);
+  await expect(markers).toHaveCount(5 + anchors);
+  expect(seen.errors).toEqual([]);
+});
+
+test('点“地图定位”会加载地图并打开店铺气泡', async ({ page }) => {
+  await open(page);
+  const card = page.locator('[data-place-card="jollibee-bach-dang"]');
+  await card.locator('[data-locate-place]').click();
+  const popup = page.locator('.leaflet-popup .map-popup-title');
+  await expect(popup).toContainText('Jollibee');
+  // 滚动途中地图不能再重画一次，否则气泡会消失
+  await page.waitForTimeout(1500);
+  await expect(popup).toContainText('Jollibee');
+});
+
+test('详情里能打开价目表，图片标明实拍或示意图', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('[data-place-card="jollibee-bach-dang"] .media-kind-badge')).toHaveText('实拍');
+  const gym = page.locator('[data-place-card="gym-anh-tu-cs2"]');
+  await expect(gym.locator('.media-kind-badge')).toHaveText('示意图');
+  await gym.locator('.card-footer [data-open-place]').click();
+  await page.locator('#place-dialog .menu-photo-btn').click();
+  await expect(page.locator('#lightbox-dialog img')).toHaveAttribute('src', '/images/photo_gym_anh_tu.webp');
+});
+
+test('安全响应头和缓存', async ({ request }) => {
+  const home = await request.get('/');
+  const asset = (await home.text()).match(/\/assets\/[^"]+\.js/)[0];
+  for (const path of ['/', '/images/photo_jollibee.webp', asset]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers['x-content-type-options'], path).toBe('nosniff');
+    expect(headers['x-frame-options'], path).toBe('SAMEORIGIN');
+    expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin');
+  }
+  expect((await request.get(asset)).headers()['cache-control']).toContain('immutable');
+});
