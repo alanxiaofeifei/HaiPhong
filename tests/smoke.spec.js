@@ -72,6 +72,24 @@ test('详情里能打开价目表，图片标明实拍或示意图', async ({ pa
   await expect(page.locator('#lightbox-dialog img')).toHaveAttribute('src', '/images/photo_gym_anh_tu.webp');
 });
 
+test('Google 地图导航带店名和地点编号，切换外卖地点时同步更新', async ({ page }) => {
+  await open(page);
+  const mapsParams = async (selector) => new URL(await page.locator(selector).getAttribute('href')).searchParams;
+
+  await page.locator('[data-place-card="fpt-long-chau-58"] .card-footer [data-open-place]').click();
+  const pharmacy = await mapsParams('#place-dialog .dialog-footer a');
+  expect(pharmacy.get('query')).toContain('FPT Long Châu & Phú Vinh');
+  expect(pharmacy.get('query_place_id')).toBe('ChIJ46OlqFp7SjERjWUdln28h9k');
+  await page.locator('#place-dialog [data-close-dialog]').click();
+
+  const dorm = await mapsParams('#delivery-map-link');
+  expect(dorm.get('query_place_id')).toBe('ChIJk59ejep7SjERmljpVnZJcBQ');
+  await page.locator('#delivery-anchor').selectOption('haophuc');
+  const hotel = await mapsParams('#delivery-map-link');
+  expect(hotel.get('query')).toContain('Khách sạn Hào Phúc');
+  expect(hotel.get('query_place_id')).toBe('ChIJE4M4DNF7SjERHCb74ir2Bl4');
+});
+
 test('安全响应头和缓存', async ({ request }) => {
   const home = await request.get('/');
   const asset = (await home.text()).match(/\/assets\/[^"]+\.js/)[0];
