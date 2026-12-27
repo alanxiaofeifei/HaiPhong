@@ -40,6 +40,7 @@
 
 - 所有给读者看的文字都要有四种语言。繁体用台湾说法，不是简体逐字转换。
 - 每次新增或更新一家店，填 `verifiedAt`（核实日期）和 `sources`（来源网址）。查不到就不改，不要猜。
+- 新增店铺时，用 [Google 的地点编号查找工具](https://developers.google.com/maps/documentation/places/web-service/place-id)查找并填写 `googlePlaceId`，查不到写 `null`，不要猜。
 - 价格、营业时间、手续费只写查到的事实。来源互相矛盾时，在 PR 里列出来让 Alan 决定。
 - 图片先在 `src/data/images.js` 登记来源。授权不明的不要放上网站。
 
