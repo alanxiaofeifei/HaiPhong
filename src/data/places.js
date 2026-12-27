@@ -39,6 +39,7 @@ export const CATEGORY_META = [
 export const PLACES = [
   {
     "id": "com-nieu-dong-cau",
+    "googlePlaceId": "ChIJBz6ExpZ7SjERKW5yec-zFQc",
     "name": "Cơm niêu Đồng Cau",
     "category": "dining",
     "zone": "walk10",
@@ -109,6 +110,7 @@ export const PLACES = [
   },
   {
     "id": "banh-mi-sai-gon",
+    "googlePlaceId": "ChIJ7UymhDh7SjERcTvDSIAAGN0",
     "name": "Bánh Mì Sài Gòn (28 Bạch Đằng)",
     "category": "dining",
     "zone": "walk10",
@@ -183,6 +185,7 @@ export const PLACES = [
   },
   {
     "id": "madame-thu",
+    "googlePlaceId": "ChIJla4vktN7SjERfCI-jhBDJZY",
     "name": "Madame Thu - Buffet Lẩu & Nướng",
     "category": "dining",
     "zone": "walk10",
@@ -253,6 +256,7 @@ export const PLACES = [
   },
   {
     "id": "khoi-bep",
+    "googlePlaceId": "ChIJyZdWXZx7SjERqAJdLr777U0",
     "name": "Khói Bếp",
     "category": "dining",
     "zone": "walk10",
@@ -324,14 +328,15 @@ export const PLACES = [
   },
   {
     "id": "lao-tru-bbq",
+    "googlePlaceId": "ChIJbypHXCd7SjERbwJNW8yUd28",
     "name": "Lão Trư BBQ Buffet Hải Sản",
     "category": "dining",
     "zone": "walk30",
     "tier": 3,
     "rating": 4.6,
     "reviews": 340,
-    "lat": 20.9167,
-    "lng": 106.6695,
+    "lat": 20.9175357,
+    "lng": 106.6697939,
     "verifiedWalkMinFromDorm": 16,
     "address": "Lô 19 N2 KĐT mới Gò Gai (WM99+2W), Thủy Nguyên, Hải Phòng",
     "hours": "10:30–14:30, 16:30–22:00",
@@ -394,6 +399,7 @@ export const PLACES = [
   },
   {
     "id": "tiem-nuong-thong-dong",
+    "googlePlaceId": "ChIJDd8YrSV7SjERUQQarJSXdXg",
     "name": "Tiệm nướng Thong Dong",
     "category": "dining",
     "zone": "walk30",
@@ -464,6 +470,7 @@ export const PLACES = [
   },
   {
     "id": "cang-tin-quan-doi",
+    "googlePlaceId": "ChIJf7N69YJ7SjERXlZcqmQB8G8",
     "name": "Căng Tin Quân Đội",
     "category": "dining",
     "zone": "walk30",
@@ -535,6 +542,7 @@ export const PLACES = [
   },
   {
     "id": "quan-tre",
+    "googlePlaceId": "ChIJFwYnCZ17SjERr9ilugHLVBQ",
     "name": "Nhà Hàng Quán Trễ",
     "category": "dining",
     "zone": "walk30",
@@ -605,6 +613,7 @@ export const PLACES = [
   },
   {
     "id": "bun-ca-cay-thang-bom",
+    "googlePlaceId": "ChIJw6m0Lt97SjERdc9fl9f8n_4",
     "name": "Bún Cá Cay Thằng Bờm",
     "category": "dining",
     "zone": "walk30",
@@ -675,6 +684,7 @@ export const PLACES = [
   },
   {
     "id": "pho-pham",
+    "googlePlaceId": "ChIJS7V5XgB7SjERNA2uC_lNqYg",
     "name": "Phở Phạm",
     "category": "dining",
     "zone": "walk30",
@@ -745,6 +755,7 @@ export const PLACES = [
   },
   {
     "id": "phu-thanh-chinese",
+    "googlePlaceId": "ChIJB4yMgDB7SjERimulN21mOKU",
     "name": "Nhà Hàng Phú Thành (富诚饭店)",
     "category": "chinese_intl",
     "zone": "walk10",
@@ -815,6 +826,7 @@ export const PLACES = [
   },
   {
     "id": "jollibee-bach-dang",
+    "googlePlaceId": "ChIJ5ZUaNet7SjER8pdcaVQOm4c",
     "name": "Jollibee Thủy Nguyên (151 Bạch Đằng)",
     "category": "chinese_intl",
     "zone": "walk10",
@@ -887,6 +899,7 @@ export const PLACES = [
   },
   {
     "id": "the-pizza-company",
+    "googlePlaceId": "ChIJW-JHcdh7SjERtDzQcIO0LCg",
     "name": "The Pizza Company Thủy Nguyên",
     "category": "chinese_intl",
     "zone": "walk10",
@@ -959,6 +972,7 @@ export const PLACES = [
   },
   {
     "id": "tuong-ngo-chinese",
+    "googlePlaceId": "ChIJg0thRwB7SjERNL9vwWt8vvg",
     "name": "Ẩm thực Trung Hoa Tương Ngộ",
     "category": "chinese_intl",
     "zone": "walk30",
@@ -1029,6 +1043,7 @@ export const PLACES = [
   },
   {
     "id": "sichuan-vsip",
+    "googlePlaceId": "ChIJSfJ5j9Z7SjERvusvJfKOjtM",
     "name": "四川饭店 (Sichuan Restaurant)",
     "category": "chinese_intl",
     "zone": "walk30",
@@ -1099,6 +1114,7 @@ export const PLACES = [
   },
   {
     "id": "nabo-korean-2",
+    "googlePlaceId": "ChIJZ2IlXQB7SjERNmEOpW8DhPM",
     "name": "Nabo - Món Hàn Sáng Tạo (CS2)",
     "category": "chinese_intl",
     "zone": "walk30",
@@ -1170,6 +1186,7 @@ export const PLACES = [
   },
   {
     "id": "kfc-thuy-nguyen",
+    "googlePlaceId": "ChIJc8UDBl57SjERqWEwS0stmlE",
     "name": "KFC Thủy Nguyên",
     "category": "chinese_intl",
     "zone": "walk30",
@@ -1242,6 +1259,7 @@ export const PLACES = [
   },
   {
     "id": "house-of-luck-coffee",
+    "googlePlaceId": "ChIJ0W3tETF7SjERS3sjYJd3v-w",
     "name": "House Of Luck Coffee",
     "category": "cafe",
     "zone": "walk30",
@@ -1312,6 +1330,7 @@ export const PLACES = [
   },
   {
     "id": "happy-house-cafe",
+    "googlePlaceId": "ChIJPxTaRG57SjERefYtJgX0Ed0",
     "name": "Happy House Cafe",
     "category": "cafe",
     "zone": "walk10",
@@ -1382,6 +1401,7 @@ export const PLACES = [
   },
   {
     "id": "nguyen-coffee",
+    "googlePlaceId": "ChIJxTOZUAt7SjERTguycb8l2tI",
     "name": "Nguyên Coffee",
     "category": "cafe",
     "zone": "walk10",
@@ -1452,6 +1472,7 @@ export const PLACES = [
   },
   {
     "id": "highlands-bach-dang",
+    "googlePlaceId": "ChIJCQ-kYpl7SjERmdhmYaYAKMQ",
     "name": "Highlands Coffee (1 Bạch Đằng)",
     "category": "cafe",
     "zone": "walk10",
@@ -1523,6 +1544,7 @@ export const PLACES = [
   },
   {
     "id": "coffee-nui-1",
+    "googlePlaceId": "ChIJPfWnH3l7SjERdAHAXLB-VwA",
     "name": "COFFEE NÚI 1",
     "category": "cafe",
     "zone": "walk10",
@@ -1593,6 +1615,7 @@ export const PLACES = [
   },
   {
     "id": "bach-hoa-xanh-nui-deo",
+    "googlePlaceId": "ChIJhUSLDgB7SjERl7ggWrxABpA",
     "name": "Bách Hóa Xanh Núi Đèo",
     "category": "grocery_mall",
     "zone": "walk10",
@@ -1662,6 +1685,7 @@ export const PLACES = [
   },
   {
     "id": "cho-nui-deo",
+    "googlePlaceId": "ChIJu3ap0H57SjER4cGFp0xFF8Y",
     "name": "Chợ Núi Đèo",
     "category": "grocery_mall",
     "zone": "walk10",
@@ -1730,6 +1754,7 @@ export const PLACES = [
   },
   {
     "id": "thuy-nguyen-mall",
+    "googlePlaceId": "ChIJ5aPVKXl7SjERqCDalCkJ0I4",
     "name": "Trung tâm Thương mại Thủy Nguyên",
     "category": "grocery_mall",
     "zone": "walk10",
@@ -1798,6 +1823,7 @@ export const PLACES = [
   },
   {
     "id": "winmart-14-pho-moi",
+    "googlePlaceId": "ChIJbTOXlcB7SjER5YIZlva_4do",
     "name": "WinMart+ (14 Phố Mới)",
     "category": "grocery_mall",
     "zone": "walk30",
@@ -1867,6 +1893,7 @@ export const PLACES = [
   },
   {
     "id": "lan-chi-dt359",
+    "googlePlaceId": "ChIJHY-tgJ57SjERZYU2n0XqBJo",
     "name": "Siêu Thị Lan Chi Thủy Nguyên (ĐT359)",
     "category": "grocery_mall",
     "zone": "walk30",
@@ -1936,6 +1963,7 @@ export const PLACES = [
   },
   {
     "id": "dien-may-hc",
+    "googlePlaceId": "ChIJ5ekjOA57SjERgJUN7z5rDj0",
     "name": "Siêu thị Điện máy HC",
     "category": "grocery_mall",
     "zone": "walk10",
@@ -2005,6 +2033,7 @@ export const PLACES = [
   },
   {
     "id": "bach-dang-retail",
+    "googlePlaceId": "ChIJ-X0744h7SjERnUn8s5BVhAM",
     "name": "Xiaomi Store & YODY (Bạch Đằng)",
     "category": "grocery_mall",
     "zone": "walk10",
@@ -2074,6 +2103,7 @@ export const PLACES = [
   },
   {
     "id": "fpt-long-chau-58",
+    "googlePlaceId": "ChIJ46OlqFp7SjERjWUdln28h9k",
     "name": "Nhà thuốc FPT Long Châu & Phú Vinh",
     "category": "leisure_health",
     "zone": "walk10",
@@ -2143,6 +2173,7 @@ export const PLACES = [
   },
   {
     "id": "gym-anh-tu-cs2",
+    "googlePlaceId": "ChIJGfRpSgB7SjERpfPUZ723Pr4",
     "name": "GYM ANH TÚ CS2 (Anh Tú Fitness Center)",
     "category": "leisure_health",
     "zone": "walk10",
@@ -2220,6 +2251,7 @@ export const PLACES = [
   },
   {
     "id": "den-pho-ma",
+    "googlePlaceId": "ChIJ7T4Hvnh7SjERDHEE76DWjTA",
     "name": "Đền Phò Mã (Đền Lại Thanh tướng quân)",
     "category": "leisure_health",
     "zone": "walk10",
@@ -2292,6 +2324,7 @@ export const PLACES = [
   },
   {
     "id": "massage-moc-huong",
+    "googlePlaceId": "ChIJbyVrywJ7SjERouhhecsygd4",
     "name": "Massage Mộc Hương",
     "category": "leisure_health",
     "zone": "walk30",
@@ -2360,6 +2393,7 @@ export const PLACES = [
   },
   {
     "id": "97-gym",
+    "googlePlaceId": "ChIJB3jCtNFxSjERTPNw9nOAuNQ",
     "name": "97 GYM",
     "category": "leisure_health",
     "zone": "walk30",
@@ -2433,14 +2467,15 @@ export const PLACES = [
   },
   {
     "id": "kings-billiard",
+    "googlePlaceId": "ChIJ7YGHZgJ7SjERLsrGcxZiP-U",
     "name": "King's Billiard Club",
     "category": "leisure_health",
     "zone": "walk10",
     "tier": 1,
     "rating": 4,
     "reviews": 2,
-    "lat": 20.9175,
-    "lng": 106.6815,
+    "lat": 20.9206011,
+    "lng": 106.6815592,
     "verifiedWalkMinFromDorm": 8,
     "address": "19 Đồng Dộc, Thủy Đường, Thủy Nguyên, Hải Phòng",
     "hours": "24/7",
@@ -2506,6 +2541,7 @@ export const PLACES = [
   },
   {
     "id": "bidv-bach-dang",
+    "googlePlaceId": "ChIJcY46wHh7SjERmE4iEfm9xsw",
     "name": "BIDV PGD Thủy Nguyên",
     "category": "bank",
     "zone": "walk10",
@@ -2578,6 +2614,7 @@ export const PLACES = [
   },
   {
     "id": "vpbank-dt359",
+    "googlePlaceId": "ChIJGw4MnQx7SjERN9tFVkvXuss",
     "name": "VPBank Thủy Nguyên (ĐT359)",
     "category": "bank",
     "zone": "walk30",
@@ -2650,6 +2687,7 @@ export const PLACES = [
   },
   {
     "id": "vietinbank-bach-dang",
+    "googlePlaceId": "ChIJyTuIrn57SjERF3gGY3YChR8",
     "name": "VietinBank PGD Thủy Nguyên",
     "category": "bank",
     "zone": "walk10",
@@ -2722,6 +2760,7 @@ export const PLACES = [
   },
   {
     "id": "techcombank-bach-dang",
+    "googlePlaceId": "ChIJUYVtR4V7SjERwWLQ_u3wIBk",
     "name": "Techcombank CN Thủy Nguyên",
     "category": "bank",
     "zone": "walk10",
@@ -2794,6 +2833,7 @@ export const PLACES = [
   },
   {
     "id": "sacombank-bach-dang",
+    "googlePlaceId": "ChIJnaoEKHl7SjERMnOLyD0KTcY",
     "name": "Sacombank PGD Thủy Nguyên",
     "category": "bank",
     "zone": "walk10",
@@ -2866,6 +2906,7 @@ export const PLACES = [
   },
   {
     "id": "vietcombank-quang-minh",
+    "googlePlaceId": "ChIJM6u0Dot7SjER8807s4a5wtM",
     "name": "Vietcombank Đông Hải Phòng",
     "category": "bank",
     "zone": "walk30",
@@ -2938,6 +2979,7 @@ export const PLACES = [
   },
   {
     "id": "huong-sen-vsip",
+    "googlePlaceId": "ChIJ1T9ALeB7SjERtBZBOBnJaF8",
     "name": "Nhà hàng Hương Sen",
     "category": "dining",
     "zone": "haophuc_vsip",
@@ -3009,6 +3051,7 @@ export const PLACES = [
   },
   {
     "id": "happy-beer-garden",
+    "googlePlaceId": "ChIJG2-j0Yt7SjERLIEbLUNedNY",
     "name": "Happy Beer Garden & The King Beer Garden",
     "category": "dining",
     "zone": "haophuc_vsip",
@@ -3080,6 +3123,7 @@ export const PLACES = [
   },
   {
     "id": "vincom-vu-yen",
+    "googlePlaceId": "ChIJKaknT417SjERAy4DnlVcT_4",
     "name": "Vincom Mega Mall Royal Island (Vũ Yên)",
     "category": "grocery_mall",
     "zone": "excursion",
@@ -3154,6 +3198,7 @@ export const PLACES = [
   },
   {
     "id": "bac-song-cam",
+    "googlePlaceId": "ChIJjfzSbgB7SjERLhJeztlU74Y",
     "name": "Trung tâm Chính trị - Hành chính Bắc Sông Cấm",
     "category": "leisure_health",
     "zone": "excursion",

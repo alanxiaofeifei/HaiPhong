@@ -1,6 +1,7 @@
 export const ANCHORS = [
   {
     id: 'dorm',
+    googlePlaceId: 'ChIJk59ejep7SjERmljpVnZJcBQ',
     lat: 20.9201102,
     lng: 106.6773051,
     color: '#9E1B24',
@@ -37,6 +38,7 @@ export const ANCHORS = [
   },
   {
     id: 'haophuc',
+    googlePlaceId: 'ChIJE4M4DNF7SjERHCb74ir2Bl4',
     lat: 20.9031883,
     lng: 106.6834714,
     color: '#1E5B53',
@@ -73,6 +75,7 @@ export const ANCHORS = [
   },
   {
     id: 'vsip',
+    googlePlaceId: 'ChIJFU29T017SjERrwQjFr0ladE',
     lat: 20.9099854,
     lng: 106.7226552,
     color: '#925E12',
