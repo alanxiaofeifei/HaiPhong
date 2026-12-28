@@ -107,8 +107,8 @@ export function setupLightbox() {
     const credit = page.credits[src];
     content.innerHTML = `
       <div class="lightbox-top">
-        <h2 id="lightbox-title" style="font-size:1.05rem;color:#FAF8F4">${esc(title)}</h2>
-        <button type="button" class="icon-btn" style="background:#24211E;color:#FAF8F4;border-color:rgba(255,255,255,0.22)" data-close-lightbox aria-label="${esc(t('dialogClose'))}">
+        <h2 id="lightbox-title" style="font-size:1.05rem;color:#fcfdfb">${esc(title)}</h2>
+        <button type="button" class="icon-btn" style="background:#1d2922;color:#fcfdfb;border-color:rgba(255,255,255,0.22)" data-close-lightbox aria-label="${esc(t('dialogClose'))}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>

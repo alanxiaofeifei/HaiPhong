@@ -1,6 +1,7 @@
 import { esc, rating } from '../lib/format.js';
 import { anchors, anchorById, categories, getFilteredPlaces, placeById, state, t, travel } from './model.js';
 import { placeLink } from './filters.js';
+import { prefersReducedMotion } from './ui.js';
 
 const categoryColorById = Object.fromEntries(categories.map((c) => [c.id, c.color]));
 
@@ -50,7 +51,17 @@ export function updateMap() {
   if (!mapInstance || mapInstance.getContainer() !== el) {
     if (mapInstance) mapInstance.remove();
     const active = anchorById.get(state.anchor);
-    mapInstance = L.map(el, { scrollWheelZoom: false }).setView([active.lat, active.lng], active.id === 'vsip' ? 13 : 14);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const animations = () => ({
+      zoomAnimation: !motion.matches, fadeAnimation: !motion.matches,
+      markerZoomAnimation: !motion.matches, inertia: !motion.matches,
+    });
+    mapInstance = L.map(el, { scrollWheelZoom: false, ...animations() })
+      .setView([active.lat, active.lng], active.id === 'vsip' ? 13 : 14);
+    motion.addEventListener('change', () => {
+      mapInstance.stop();
+      Object.assign(mapInstance.options, animations());
+    });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       maxZoom: 19,
@@ -65,10 +76,10 @@ export function updateMap() {
 
   L.circle([activeAnchor.lat, activeAnchor.lng], {
     radius: 2000,
-    color: '#9E1B24',
+    color: '#34614c',
     weight: 2,
     dashArray: '7 7',
-    fillColor: '#9E1B24',
+    fillColor: '#34614c',
     fillOpacity: 0.05,
   }).addTo(mapLayerGroup);
 
@@ -94,7 +105,7 @@ export function updateMap() {
 
   const visible = getFilteredPlaces();
   for (const p of visible) {
-    const color = categoryColorById[p.category] || '#9E1B24';
+    const color = categoryColorById[p.category] || '#34614c';
     const size = p.tier === 3 ? 22 : 18;
     const label = p.tier === 3 ? '3' : p.tier === 2 ? '2' : '1';
     const icon = L.divIcon({
@@ -122,10 +133,11 @@ export function focusPlaceOnMap(placeId) {
   if (!place) return;
   document.querySelector('.place-card.is-highlighted')?.classList.remove('is-highlighted');
   document.querySelector(`[data-place-card="${placeId}"]`)?.classList.add('is-highlighted');
-  document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const scrolled = new Promise((resolve) => setTimeout(resolve, 350));
+  const still = prefersReducedMotion();
+  document.getElementById('map-section')?.scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'start' });
+  const scrolled = still ? undefined : new Promise((resolve) => setTimeout(resolve, 350));
   Promise.all([ensureMap(), scrolled]).then(() => {
-    mapInstance.setView([place.lat, place.lng], 16, { animate: true });
+    mapInstance.setView([place.lat, place.lng], 16, { animate: !prefersReducedMotion() });
     mapMarkersById.get(placeId)?.openPopup();
   }, console.warn);
 }
@@ -133,6 +145,6 @@ export function focusPlaceOnMap(placeId) {
 export function centerOnAnchor() {
   const a = anchorById.get(state.anchor);
   if (a && mapInstance) {
-    mapInstance.setView([a.lat, a.lng], state.anchor === 'vsip' ? 13 : 14, { animate: true });
+    mapInstance.setView([a.lat, a.lng], state.anchor === 'vsip' ? 13 : 14, { animate: !prefersReducedMotion() });
   }
 }

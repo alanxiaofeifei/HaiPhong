@@ -2,37 +2,37 @@ export const CATEGORY_META = [
   {
     "id": "all",
     "labelKey": "catAll",
-    "color": "#9E1B24"
+    "color": "#34614c"
   },
   {
     "id": "dining",
     "labelKey": "catDining",
-    "color": "#9E1B24"
+    "color": "#34614c"
   },
   {
     "id": "chinese_intl",
     "labelKey": "catChinese",
-    "color": "#B45309"
+    "color": "#68547d"
   },
   {
     "id": "cafe",
     "labelKey": "catCafe",
-    "color": "#1E5B53"
+    "color": "#096778"
   },
   {
     "id": "grocery_mall",
     "labelKey": "catGrocery",
-    "color": "#334E68"
+    "color": "#344875"
   },
   {
     "id": "bank",
     "labelKey": "catBank",
-    "color": "#0F766E"
+    "color": "#596632"
   },
   {
     "id": "leisure_health",
     "labelKey": "catLeisure",
-    "color": "#6D4C41"
+    "color": "#4c6268"
   }
 ];
 

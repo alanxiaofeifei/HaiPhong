@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#9E1B24"/>
-  <circle cx="32" cy="32" r="23" fill="none" stroke="#FAF8F4" stroke-opacity="0.32" stroke-width="1.5"/>
-  <path d="M32 9l2.6 5.4L40 15l-4 3.8 1 5.5-5-2.7-5 2.7 1-5.5-4-3.8 5.4-.6L32 9z" fill="#FAF8F4"/>
-  <text x="32" y="45" text-anchor="middle" fill="#FAF8F4" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="19" letter-spacing="1">HP</text>
+  <rect width="64" height="64" rx="14" fill="#34614c"/>
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#fcfdfb" stroke-opacity="0.32" stroke-width="1.5"/>
+  <path d="M32 9l2.6 5.4L40 15l-4 3.8 1 5.5-5-2.7-5 2.7 1-5.5-4-3.8 5.4-.6L32 9z" fill="#fcfdfb"/>
+  <text x="32" y="45" text-anchor="middle" fill="#fcfdfb" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="19" letter-spacing="1">HP</text>
 </svg>

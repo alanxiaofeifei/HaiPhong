@@ -1,7 +1,7 @@
 :root {
   color-scheme: light dark;
 
-  /* Editorial Alabaster / Obsidian Theme Mapping */
+  /* 跟随系统或访客在指南中的选项。 */
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
   }
@@ -9,58 +9,49 @@
     color-scheme: light;
   }
 
-  /* Surfaces */
-  --bg: light-dark(#FAF8F4, #131210);
-  --surface: light-dark(#FFFFFF, #1B1917);
-  --surface-alt: light-dark(#F2EEE6, #24211E);
-  --surface-elevated: light-dark(#FFFFFF, #272320);
+  /* alanzhu.dev/styles.css 的纸色、墨色和强调色。 */
+  --bg: light-dark(#f6f7f4, #151d19);
+  --surface: light-dark(#fcfdfb, #1d2922);
+  --surface-alt: light-dark(#edf2ed, #233128);
+  --surface-elevated: var(--surface);
+  --text: light-dark(#212b28, #e2e9e4);
+  --text-muted: light-dark(#5c6862, #b1bfb5);
+  --text-subtle: var(--text-muted);
+  --border: light-dark(#d9dfda, #3a4a40);
+  --border-strong: light-dark(#b4bfb7, #557062);
+  --accent: light-dark(#34614c, #a7d4b5);
+  --accent-hover: light-dark(#234636, #c9e6d1);
+  --accent-soft: light-dark(#e2eee5, #2f4639);
+  --accent-ink: light-dark(#fcfdfb, #151d19);
+  --teal: light-dark(#225958, #a1d4cc);
+  --teal-soft: light-dark(#deece9, #233e3a);
 
-  /* Ink */
-  --text: light-dark(#1D1A16, #F3EFE9);
-  --text-muted: light-dark(#5C554C, #B7AEA2);
-  --text-subtle: light-dark(#766E63, #968D82);
-
-  /* Borders */
-  --border: light-dark(rgba(29, 26, 22, 0.12), rgba(243, 239, 233, 0.13));
-  --border-strong: light-dark(rgba(29, 26, 22, 0.24), rgba(243, 239, 233, 0.26));
-
-  /* Accents (Michelin Crimson & Botanical Teal) */
-  --accent: light-dark(#9E1B24, #E04F59);
-  --accent-hover: light-dark(#7F141C, #EC6871);
-  --accent-soft: light-dark(rgba(158, 27, 36, 0.09), rgba(224, 79, 89, 0.16));
-  --accent-ink: light-dark(#FFFFFF, #140D0E);
-
-  --teal: light-dark(#1E5B53, #4AB5A6);
-  --teal-soft: light-dark(rgba(30, 91, 83, 0.10), rgba(74, 181, 166, 0.16));
-
-  --amber: light-dark(#925E12, #E2A94B);
-  --amber-soft: light-dark(rgba(146, 94, 18, 0.11), rgba(226, 169, 75, 0.16));
-
-  --danger: light-dark(#B42318, #F97066);
-  --danger-soft: light-dark(rgba(180, 35, 24, 0.09), rgba(249, 112, 102, 0.15));
-
-  --success: light-dark(#166534, #4ADE80);
-  --success-soft: light-dark(rgba(22, 101, 52, 0.10), rgba(74, 222, 128, 0.14));
+  /* 灯火橙只做选中和警示背景，前景使用深色。 */
+  --lamp: light-dark(#f0a63c, #ffb84d);
+  --lamp-ink: #212b28;
+  --lamp-soft: light-dark(#faebce, #433820);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-dramatic: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Shadows */
   --shadow-sm: light-dark(
-    0 1px 2px rgba(29, 26, 22, 0.05),
+    0 1px 2px rgba(33, 43, 40, 0.05),
     0 1px 2px rgba(0, 0, 0, 0.35)
   );
   --shadow-md: light-dark(
-    0 8px 24px -8px rgba(29, 26, 22, 0.12),
+    0 8px 24px -8px rgba(33, 43, 40, 0.12),
     0 10px 28px -8px rgba(0, 0, 0, 0.55)
   );
   --shadow-lg: light-dark(
-    0 20px 48px -16px rgba(29, 26, 22, 0.22),
+    0 20px 48px -16px rgba(33, 43, 40, 0.22),
     0 24px 56px -16px rgba(0, 0, 0, 0.72)
   );
 
   /* Typography */
-  /* 只用系统字体。衬线首选都含越南语字符；Georgia 缺越南语，地名会一半换字体，所以不用。 */
+  /* 标题使用本站按语言生成的 Noto Serif SC，正文沿用系统字体。 */
   --font-latin-serif: ui-serif, Cambria, "Times New Roman";
   --font-latin-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
-  --font-serif: var(--font-latin-serif), "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  --font-serif: "Guide Serif", var(--font-latin-serif), "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
   --font-sans: var(--font-latin-sans), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -76,6 +67,6 @@
 
 /* 繁体中文优先使用台湾字形 */
 :root:lang(zh-TW) {
-  --font-serif: var(--font-latin-serif), "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", PMingLiU, serif;
+  --font-serif: "Guide Serif", var(--font-latin-serif), "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", PMingLiU, serif;
   --font-sans: var(--font-latin-sans), "PingFang TC", "Noto Sans CJK TC", "Source Han Sans TC", "Microsoft JhengHei", sans-serif;
 }

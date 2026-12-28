@@ -35,11 +35,15 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.18;
   letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
+}
+
+:lang(vi):is(h1, h2, h3, h4) {
+  line-height: 1.4;
 }
 
 p {
@@ -51,6 +55,11 @@ a {
   color: inherit;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.2em;
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 a:hover {
@@ -208,6 +217,11 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

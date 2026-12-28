@@ -30,6 +30,8 @@ npm run deploy     # Run all checks, then deploy to Cloudflare (sign in first: n
 
 - **Vite** + **Vanilla ES Modules** + **Vanilla CSS** (`light-dark()`, CSS `subgrid`, container queries, native `<dialog closedby="any">`, `popover` drawer, View Transitions, Scroll-Driven Animations) + **Leaflet**.
 - Vite renders `src/render/` at build time and bundles `src/client/` for the browser. Sharp creates responsive WebP variants from registered images.
+- `scripts/fonts.mjs` subsets Noto Serif SC 600 for each language, checks the WOFF2 files for missing characters and publishes the [OFL license](https://haiphong.alanzhu.dev/fonts/OFL.txt). Each subset must stay within 80 KB.
+- The headings and footer use local copies of the [brush](https://alanzhu.dev/ink/brush.svg), [painter](https://alanzhu.dev/ink/painter.js) and [scene](https://alanzhu.dev/ink/scene.js) from alanzhu.dev, with colors and motion adapted from [home.js](https://alanzhu.dev/ink/home.js) and [home.css](https://alanzhu.dev/ink/home.css). The scene loads near the footer and responds to changes in theme and reduced motion.
 - Deployed to **Cloudflare Workers Static Assets** with the `cf` CLI, via `cloudflare.config.ts` and `public/_headers` (security headers and long-term caching for hashed files).
 - Custom domain: `haiphong.alanzhu.dev`.
 
