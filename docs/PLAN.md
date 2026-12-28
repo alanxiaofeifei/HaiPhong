@@ -11,7 +11,7 @@
 | [3](https://github.com/alanxiaofeifei/HaiPhong/issues/3) | 便签与路线 | 阶段 2 |
 | [4](https://github.com/alanxiaofeifei/HaiPhong/issues/4) | 留言板 | 阶段 1，已准备 D1、Turnstile 和 Access 后再接入 |
 | [5](https://github.com/alanxiaofeifei/HaiPhong/issues/5) | AI 问答 | 阶段 1；Alan 填好 OpenAI 密钥 |
-| 之后 | 离线查看 | 阶段 1–5 后先开 Issue，范围和验收经确认再开发 |
+| 之后 | [离线查看](https://github.com/alanxiaofeifei/HaiPhong/issues/22) | 2026-12-28 范围与验收已确认，在等待阶段 4 和 5 的准备工作时先做 |
 | 单独排期 | [店铺多图](https://github.com/alanxiaofeifei/HaiPhong/issues/15) 和 [四语短评](https://github.com/alanxiaofeifei/HaiPhong/issues/16) | 网站保持公开，优先选获准转载的官网图和实拍 |
 | 最后 | [路线图片遮挡文字](https://github.com/alanxiaofeifei/HaiPhong/issues/14) | 手机和平板已复现 |
 

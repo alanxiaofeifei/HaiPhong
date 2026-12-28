@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址和风格与动效已上线。当前做 [阶段 3](https://github.com/alanxiaofeifei/HaiPhong/issues/3)，便签和路线仅在访客自己的浏览器保存。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线已上线。阶段 4 和 5 等待正式环境准备。维护者已同意先开发 [离线查看](https://github.com/alanxiaofeifei/HaiPhong/issues/22)。
+
+## 阶段 3　便签与路线（[PR 19](https://github.com/alanxiaofeifei/HaiPhong/pull/19)）
+
+- 已提交 `f418601`、`c949f7f`、`3427d24`、`4ccbe3a`。四张便签、清单、备注和多站路线只存本机。按需打开 Preact 面板，可备份恢复、调整顺序、分段导航并导出四语 PNG。
+- 本地 96 项测试通过。首屏 JS 最大 21.0 KB、CSS 最大 9.5 KB（gzip）。Chromium 退出重启后数据保留，Firefox 新配置可恢复备份。预览和正式站输入时没有发送请求，刷新后的请求也不带便签内容。
+- 已于 2026-12-28 合并到 `main`（`09e118f`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。刚发布时两次首页样式异常，重新打开后正常，跟踪见 [#21](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。390、768 和 1280 像素下目录、店铺页、收藏、返回正常。手机和电脑路线排序、四语图片下载正常。系统分享和微信长按用浏览器模拟，未测实体手机、Safari、微信客户端或 Google 地图 App。
 
 ## 阶段 2　风格与动效（[PR 18](https://github.com/alanxiaofeifei/HaiPhong/pull/18)）
 
@@ -82,7 +89,8 @@
 
 - 45 个地点都还没有核实日期和来源。每周五的更新任务逐步补上。
 - 手机和平板上周末路线的图片遮挡内容，已复现。按约定排在本轮开发的最后，见 [Issue 14](https://github.com/alanxiaofeifei/HaiPhong/issues/14)。
-- 没有测试 Safari 和 Firefox。
+- Safari 尚未测试。Firefox 已验证便签恢复，尚未做全站回归。
+- 320 像素宽时英语和越南语页头溢出，见 [Issue 20](https://github.com/alanxiaofeifei/HaiPhong/issues/20)。默认出发地的旧地标提醒待实地核对，见 [Issue 13](https://github.com/alanxiaofeifei/HaiPhong/issues/13)。
 - 多图和四语短评分开排期，分别见 [Issue 15](https://github.com/alanxiaofeifei/HaiPhong/issues/15) 和 [Issue 16](https://github.com/alanxiaofeifei/HaiPhong/issues/16)。
 
 ## 等 Alan 处理
@@ -91,4 +99,4 @@
 
 ## 下一步
 
-阶段 3 完成后，若 D1、Turnstile 与 Access 已就绪，接入留言板。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
+维护者准备好 D1、Turnstile 和 Access 后接入留言板。AI 需维护者在正式 Worker 添加专用密钥、小额预存并关闭自动充值。未准备好时先做其他已确认任务。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
