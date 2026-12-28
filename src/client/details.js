@@ -99,7 +99,7 @@ export function setupLightbox() {
   const dialog = document.getElementById('lightbox-dialog');
   const content = document.getElementById('lightbox-content');
   bindDialogBackdropFallback(dialog);
-  let opener, touch;
+  let touch;
   let photos = [];
   let current = 0;
 
@@ -119,9 +119,9 @@ export function setupLightbox() {
   }
 
   dialog.addEventListener('close', () => {
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    if (dialog.open) return;
     photos = [];
-    opener = touch = null;
+    touch = null;
   });
   dialog.addEventListener('keydown', (event) => {
     if (photos.length < 2 || event.metaKey || event.altKey || event.ctrlKey) return;
@@ -157,7 +157,6 @@ export function setupLightbox() {
     if (step && dialog.open) return show(current + Number(step.dataset.photoStep));
     const trigger = event.target.closest('[data-open-lightbox]');
     if (!trigger) return;
-    opener = trigger;
     const { openLightbox: src, lightboxTitle: title, lightboxCaption: caption } = trigger.dataset;
     const set = trigger.closest('#place-dialog-content')?.querySelector('[data-photo-set]');
     photos = set ? JSON.parse(set.dataset.photoSet) : [{ src, title, alt: title, caption, credit: page.credits[src] }];
@@ -176,6 +175,8 @@ export function setupLightbox() {
       </div>` : ''}
       <p class="lightbox-caption"></p>`;
     show(photos.findIndex((photo) => photo.src === src));
+    // 让原生对话框记住实际入口。异步 close 事件再聚焦会抢走用户刚移到摘要上的焦点。
+    trigger.focus({ preventScroll: true });
     dialog.showModal();
     dialog.scrollTop = 0;
   });

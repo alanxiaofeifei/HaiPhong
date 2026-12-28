@@ -1,6 +1,7 @@
 import { ANCHORS } from '../data/anchors.js';
 import { IMAGES } from '../data/images.js';
 import { distance } from '../lib/distance.js';
+import { reviews } from './reviews.js';
 import { esc, getMapsUrl, heartSvg, imageCredit, rating, tierInfo } from '../lib/format.js';
 
 function formatPaymentLabel(key, t) {
@@ -94,6 +95,7 @@ export function detail(ctx, place) {
       ${imageCredit(IMAGES[place.image].credit, t)}
       <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
       ${menuPhoto(place, t, loc, image)}
+      ${reviews(ctx, place)}
 
       <div class="inspector-box">
         <span class="fact-label" style="color:var(--accent)">${esc(t('dialogInspector'))}</span>
