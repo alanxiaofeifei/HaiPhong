@@ -43,7 +43,10 @@ for (const lang of Object.keys(UI)) {
     expect(requests).toEqual([]);
     for (const width of [960, 1200, 1280, 320]) {
       await page.setViewportSize({ width, height: 680 });
+      // resize 先于 ResizeObserver。等当前宽度的入口显示，再量菜单完成切换后的实际宽度。
+      await expect(page.locator(width < 960 ? '#menu-toggle' : '#feedback-open')).toBeVisible();
       const header = await page.locator('#site-header').evaluate(node => [node.scrollWidth, node.clientWidth]);
+      expect(header[1], lang + ' ' + width).toBe(width);
       expect(header[0], lang + ' ' + width).toBeLessThanOrEqual(header[1]);
     }
     const panel = await open(page);
