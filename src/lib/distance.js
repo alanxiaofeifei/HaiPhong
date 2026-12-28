@@ -1,5 +1,5 @@
 // 列表、推荐、地图和独立店铺页使用相同的距离和排序规则。
-function haversineMeters(a, b) {
+export function haversineMeters(a, b) {
   const toRad = (d) => (d * Math.PI) / 180;
   const h = Math.sin(toRad(b.lat - a.lat) / 2) ** 2 +
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(toRad(b.lng - a.lng) / 2) ** 2;

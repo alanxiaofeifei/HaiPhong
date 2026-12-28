@@ -170,3 +170,44 @@ html:has(#plan-panel[open]) { overflow: hidden; }
 .plan-files .plan-line { justify-content: start; }
 .plan-files .btn { min-height: 2.5rem; }
 .plan-files [role="status"] { color: var(--accent); }
+
+.plan-route {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.plan-route [role="status"] {
+  color: var(--accent);
+  text-align: end;
+}
+
+.plan-route .plan-line > span { flex-shrink: 0; }
+.plan-origin { font-size: 0.82rem; }
+.plan-origin select { flex: 1; }
+.plan-route li {
+  display: grid;
+  grid-template-columns: 1.9rem 1fr repeat(3, auto);
+  align-items: center;
+  padding: 0.25rem 0.1rem;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+}
+
+.plan-stop-name { overflow-wrap: anywhere; font-size: 0.84rem; }
+.plan-grip {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  align-self: stretch;
+  cursor: grab;
+  user-select: none;
+  color: var(--text-muted);
+}
+.plan-grip:active { cursor: grabbing; }
+.plan-route .plan-target { border-color: var(--accent); }
+.plan-route .plan-dragging { opacity: 0.65; }
+.plan-tool:disabled { cursor: default; opacity: 0.35; }
+.plan-estimate { color: var(--accent); font-size: 0.85rem; }
+.plan-route .btn { white-space: normal; text-align: center; }

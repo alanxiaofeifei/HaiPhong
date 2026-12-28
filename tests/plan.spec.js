@@ -71,7 +71,9 @@ test('真实备份可在新浏览器上下文恢复，损坏、缺字段和取�
     await title.fill('保留');
     const bad = JSON.parse(backup);
     delete bad.notes.sunday;
-    for (const value of ['invalid', JSON.stringify(bad)]) {
+    const unknown = JSON.parse(backup);
+    unknown.notes.today.route = { origin: 'dorm', ids: ['not-a-real-place'] };
+    for (const value of ['invalid', JSON.stringify(bad), JSON.stringify(unknown)]) {
       await load(Buffer.from(value));
       await expect(other.locator('.plan-files [role=status]')).toContainText('格式');
       await expect(title).toHaveValue('保留');

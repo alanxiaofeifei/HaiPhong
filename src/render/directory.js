@@ -70,6 +70,7 @@ function card({ t, loc, placeUrl, imageTag, image }, p) {
       <div class="card-footer">
         <a class="btn btn-primary btn-sm" href="${placeUrl(p.id)}" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))}</a>
         <button type="button" class="btn btn-secondary btn-sm" data-locate-place="${esc(p.id)}">${esc(t('btnLocate'))}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-plan="${esc(p.id)}" aria-haspopup="dialog">${esc(t('planAdd'))}</button>
       </div>
     </article>`;
 }

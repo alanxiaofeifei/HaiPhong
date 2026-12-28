@@ -1,11 +1,12 @@
 /** @jsxImportSource preact */
 import { render } from 'preact';
 import { useState, useRef } from 'preact/hooks';
-import { labels } from 'virtual:guide-plan';
+import { labels, points } from 'virtual:guide-plan';
 import { state, t } from '../model.js';
 import { bindDialogBackdropFallback } from '../ui.js';
 import { translator } from '../../lib/format.js';
 import { download, loadPlans, parseBackup, periods, persist } from './storage.js';
+import { Route } from './route.jsx';
 import './panel.css';
 
 const say = translator(labels[state.lang]);
@@ -45,9 +46,10 @@ function Checklist({ items, onEdit }) {
   </section>;
 }
 
-function Planner() {
-  const [snapshot, setSnapshot] = useState(loadPlans);
+function Planner({ initial, notice }) {
+  const [snapshot, setSnapshot] = useState(initial);
   const [message, setMessage] = useState('');
+  const [added, setAdded] = useState(notice);
   const input = useRef(null);
   const { data, warning } = snapshot;
   const { active, notes } = data;
@@ -55,6 +57,7 @@ function Planner() {
 
   function save(next) {
     setMessage('');
+    setAdded('');
     setSnapshot(persist(next, snapshot));
   }
   function edit(fields) {
@@ -77,6 +80,7 @@ function Planner() {
     }
     if (!window.confirm(say('planConfirm'))) return;
     const result = persist(imported, snapshot, true);
+    setAdded('');
     setSnapshot(result);
     setMessage(result.failed ? 'planSaveFailed' : 'planRecovered');
   }
@@ -100,6 +104,7 @@ function Planner() {
         <input type="text" id="plan-title" autocomplete="off" value={note.title}
           placeholder={periodLabel(active)} onInput={(e) => edit({ title: e.currentTarget.value })} />
       </label>
+      <Route key={'route-' + active} note={note} say={say} notice={added} onEdit={(route) => edit({ route })} />
       <Checklist key={active} items={note.items} onEdit={(items) => edit({ items })} />
       <label class="plan-group">{say('planMemo')}
         <textarea id="plan-memo" rows="3" autocomplete="off" value={note.memo} placeholder={say('planMemoHint')}
@@ -120,10 +125,26 @@ function Planner() {
 
 export function openPlan(trigger) {
   if (panel.open || !trigger.isConnected) return;
-  render(<Planner />, panel);
+  const id = trigger.dataset.plan;
+  let initial = loadPlans();
+  let notice = '';
+  if (id && Object.hasOwn(points, id) && !points[id].origin) {
+    const { data } = initial;
+    const { notes, active } = data;
+    const note = notes[active];
+    const ids = note.route?.ids ?? [];
+    const exists = ids.includes(id);
+    if (!exists) {
+      const route = { origin: ids.length ? note.route.origin : state.anchor, ids: [...ids, id] };
+      initial = persist({ ...data, notes: { ...notes, [active]: { ...note, route } } }, initial);
+    }
+    notice = say(exists ? 'planAlready' : 'planAdded', { day: periodLabel(active) });
+  }
+  render(<Planner initial={initial} notice={notice} />, panel);
   panel.addEventListener('close', () => {
     render(null, panel);
     trigger.focus({ preventScroll: true });
   }, { once: true });
   panel.showModal();
+  if (id) panel.querySelector('.plan-route')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }

@@ -1,12 +1,19 @@
 import * as z from 'zod/mini';
+import { points } from 'virtual:guide-plan';
 
 export const periods = ['today', 'saturday', 'sunday', 'weekend'];
 const key = 'hp-guide-plans';
 const period = z.enum(periods);
+const ids = (origin) => Object.keys(points).filter((id) => points[id].origin === origin);
+const route = z.strictObject({
+  origin: z.enum(ids(true)),
+  ids: z.array(z.enum(ids(false))).check(z.refine((list) => new Set(list).size === list.length)),
+});
 const note = z.strictObject({
   title: z.string(),
   items: z.array(z.strictObject({ text: z.string(), done: z.boolean() })),
   memo: z.string(),
+  route: z.optional(route),
 });
 
 // 备份与本地数据共用一个格式。四张便签必须齐全，不接受部分覆盖。
