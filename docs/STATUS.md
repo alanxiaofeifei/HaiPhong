@@ -1,10 +1,17 @@
 # 当前状态
 
-更新时间：2026-12-27
+更新时间：2026-12-28
 
 ## 当前目标
 
-阶段 0 已合并。从 2026-12-27 起，后续开发和维护由 ChatGPT 接手。先做 [Issue 10](https://github.com/alanxiaofeifei/HaiPhong/issues/10)（Google 地图显示店名），再做阶段 1（迁到 Astro）。
+阶段 0 和地图修复已上线。当前做 [阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1)，沿用 Vite，为每种语言和每家店生成独立网址。Astra 是开发时的模型选择。
+
+## Google 地图导航（[PR 12](https://github.com/alanxiaofeifei/HaiPhong/pull/12)）
+
+- 已提交 `bf43ff9`。45 家店和 3 个出发地的导航使用名称、地址和地点编号。修正两处图钉，新增外卖地点切换和店铺导航测试。本地 30 项通过，首屏 JS 压缩后 73.9 KB。
+- 已于 2026-12-28 合并到 `main`（`4f5393f`）。GitHub 检查通过，Cloudflare Workers Builds 已部署。
+- 线上已验证。390 和 1280 像素宽度下，四家指定店铺、外卖地址切换和出发地气泡链接正确。正式站脚本与预览相同，图片、脚本和首页的安全响应头正常。
+- Google 地图网页返回 HTTP 429，未能独立验证地点页名称。未代测手机 App。旧出发地提示另见 [Issue 13](https://github.com/alanxiaofeifei/HaiPhong/issues/13)。
 
 ## 阶段 0：已完成（[PR 6](https://github.com/alanxiaofeifei/HaiPhong/pull/6)，2026-12-27 合并）
 
@@ -12,7 +19,7 @@
 - 首屏以外的图片延迟加载；地图快滚到时才下载地图库。
 - 修复三个问题：切换语言后页头不再跟随滚动；点筛选或换出发地后，地图总是慢一步；浅色模式下星级看不清。
 - 部署改用官方命令 `cf`。原来的配置用 `cf` 部署会失败，已按官方格式重写，部署演练通过。
-- 新增数据检查、体积上限、浏览器测试（现在 28 项）和 GitHub Actions。
+- 新增数据检查、体积上限、浏览器测试（当时 28 项）和 GitHub Actions。
 - 图片：裁掉三张实拍里的杂物；健身房和法棍摊的价目表、菜单移到详情；换掉四处配错的图（两家健身房、台球厅、北岸新区）；插画统一标“示意图”。
 
 ## 前后对比
@@ -57,14 +64,14 @@
 ## 还没做
 
 - 45 个地点都还没有核实日期和来源。每周五的更新任务逐步补上。
-- “Maps 导航”打开 Google 地图后显示经纬度，不显示店名。原因和改法见 [Issue 10](https://github.com/alanxiaofeifei/HaiPhong/issues/10)。
+- 手机和平板上周末路线的图片遮挡内容，已复现。按约定排在本轮开发的最后，见 [Issue 14](https://github.com/alanxiaofeifei/HaiPhong/issues/14)。
 - 没有测试 Safari 和 Firefox。
 - 不存在的网址现在返回 200，阶段 1 改成 404。
 
 ## 等 Alan 处理
 
-看 `docs/IMAGE_SOURCES.md` 的待定表，决定哪些图补拍或申请授权。
+网站保持公开。图片优先选用允许转载的商家官网图和实拍，缺图清单见 `docs/IMAGE_SOURCES.md`。周五定时更新尚未创建，首次运行需在旁确认 GitHub 写入结果。
 
 ## 下一步
 
-从 [Issue 10](https://github.com/alanxiaofeifei/HaiPhong/issues/10) 开始，之后按 `docs/PLAN.md` 的顺序做。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
+阶段 1 合并并验证线上后，按 `docs/PLAN.md` 的顺序做。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
