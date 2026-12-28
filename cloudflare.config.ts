@@ -33,6 +33,7 @@ export default defineConfig(({ isPreview }) => ({
     observability: {
       enabled: true,
       headSamplingRate: 1,
+      issues: { enabled: false },
       logs: {
         enabled: true,
         persist: true,
