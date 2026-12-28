@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 const LANGS = ['zh-CN', 'zh-TW', 'vi', 'en'];
+const PICKUP_NOTE = {
+  'zh-CN': /入口.*上车点.*坐标/,
+  'zh-TW': /入口.*上車地點.*座標/,
+  vi: /lối vào.*điểm đón.*tọa độ/,
+  en: /entrance.*pickup point.*coordinates/,
+};
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 // 收集报错和请求；地图图块换成本地图片，测试不访问外部网站
@@ -22,6 +28,7 @@ for (const lang of LANGS) {
       await page.emulateMedia({ colorScheme });
       const seen = await open(page, lang);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('#anchor-alert')).toHaveText(PICKUP_NOTE[lang]);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
       expect(seen.urls.filter((u) => u.startsWith('http') && !u.startsWith(baseURL))).toEqual([]);
@@ -84,6 +91,11 @@ test('Google 地图导航带店名和地点编号，切换外卖地点时同步�
 
   const dorm = await mapsParams('#delivery-map-link');
   expect(dorm.get('query_place_id')).toBe('ChIJk59ejep7SjERmljpVnZJcBQ');
+  expect(dorm.get('query')).toMatch(/\p{L}/u);
+  await page.locator('#leaflet-map').scrollIntoViewIfNeeded();
+  await page.locator('.hp-marker-anchor').click();
+  const popup = await mapsParams('.leaflet-popup .map-popup-link');
+  expect(popup.toString()).toBe(dorm.toString());
   await page.locator('#delivery-anchor').selectOption('haophuc');
   const hotel = await mapsParams('#delivery-map-link');
   expect(hotel.get('query')).toContain('Khách sạn Hào Phúc');
