@@ -15,7 +15,8 @@
     "deploy": "npm run check && cf deploy --prebuilt"
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "preact": "11.3.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",

@@ -3,8 +3,8 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/ink.css';
 
-import { page, readFavorites, state } from './client/model.js';
-import { toggleColorScheme, updateThemeButton, copyText, setupScrollEnhancements, setupResponsiveNav, setupHarbour } from './client/ui.js';
+import { page, readFavorites, state, t } from './client/model.js';
+import { toggleColorScheme, updateThemeButton, copyText, setupScrollEnhancements, setupResponsiveNav, setupHarbour, showToast } from './client/ui.js';
 import { setupPhotoCarousel } from './client/carousel.js';
 import { setupPicker } from './client/picker.js';
 import { setupLazyMap, focusPlaceOnMap } from './client/map.js';
@@ -46,6 +46,13 @@ if (page.places) {
     setupLazyMap();
   }
   document.addEventListener('click', (event) => {
+    const plan = event.target.closest('[data-plan]');
+    if (plan) {
+      import('./client/plan/panel.jsx')
+        .then(({ openPlan }) => openPlan(plan))
+        .catch(() => showToast(t('planLoadFailed')));
+      return;
+    }
     const button = event.target.closest('[data-toggle-fav], [data-copy-addr], [data-locate-place]');
     if (!button) return;
     const { toggleFav, copyAddr, locatePlace } = button.dataset;

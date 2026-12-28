@@ -76,6 +76,16 @@ export function footer({ t }) {
     </footer>`;
 }
 
+export function planner({ t }) {
+  return `<button type="button" class="btn btn-primary" id="plan-open" data-plan aria-haspopup="dialog" aria-controls="plan-panel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M15 21v-6h6 M8 8h8 M8 12h4"/>
+      </svg>
+      ${esc(t('planLabel'))}
+    </button>
+    <dialog id="plan-panel" closedby="any" aria-label="${esc(t('planHeading'))}"></dialog>`;
+}
+
 export function lightbox() {
   return `
     <dialog class="lightbox-dialog" id="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">

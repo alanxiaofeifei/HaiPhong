@@ -33,7 +33,7 @@ export function context(lang, sources) {
 export function pageData({ lang, home, loc }, place) {
   const keys = [
     'switchToLight', 'switchToDark', 'savedToast', 'unsavedToast', 'savePlace', 'unsavePlace',
-    'copiedToast', 'dialogClose', 'imageCredit', 'fromAnchor', 'walkLabel', 'driveLabel', 'colleaguePickTag',
+    'copiedToast', 'dialogClose', 'imageCredit', 'fromAnchor', 'walkLabel', 'driveLabel', 'colleaguePickTag', 'planLoadFailed',
   ];
   if (!place) keys.push('btnDetails', 'btnLocate', 'btnDirections', 'resultCount', 'noResults', 'reelSlideOf');
   const labels = Object.fromEntries(keys.map((key) => [key, UI[lang][key]]));

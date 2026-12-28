@@ -104,6 +104,7 @@ export function detail({ t, loc, imageTag, home, image }, place) {
 
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary btn-sm" data-copy-addr="${esc(place.address)}">${esc(t('btnCopyAddr'))}</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-plan="${esc(place.id)}" aria-haspopup="dialog">${esc(t('planAdd'))}</button>
       <a class="btn btn-primary btn-sm" href="${esc(getMapsUrl(place))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
     </div>`;
 }

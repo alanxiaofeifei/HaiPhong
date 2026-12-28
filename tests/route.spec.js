@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test';
+import { PLACES } from '../src/data/places.js';
+import { ANCHORS } from '../src/data/anchors.js';
+import { navigationLegs } from '../src/client/plan/directions.js';
+
+test('长路线的地图链接没有漏站或跳站，按平台和 URL 长度分段', async ({ isMobile }) => {
+  const origin = { ...ANCHORS[0], name: ANCHORS[0].label.vi };
+  const legs = navigationLegs(origin, PLACES, isMobile);
+  const visits = [];
+  for (const { href, from, to } of legs) {
+    expect(href.length).toBeLessThanOrEqual(2048);
+    const url = new URL(href);
+    expect(url.origin + url.pathname).toBe('https://www.google.com/maps/dir/');
+    const query = url.searchParams;
+    expect(query.get('api')).toBe('1');
+    expect(query.get('travelmode')).toBe('walking');
+    expect(query.get('origin_place_id')).toBe(visits.at(-1) ?? origin.googlePlaceId);
+    expect(from).toBe(visits.length + 1);
+    const via = query.get('waypoint_place_ids')?.split('|') ?? [];
+    expect(via.length).toBeLessThanOrEqual(isMobile ? 3 : 9);
+    expect(query.get('waypoints')?.split('|') ?? []).toEqual(PLACES.slice(from - 1, to - 1).map((p) => p.name));
+    visits.push(...via, query.get('destination_place_id'));
+    expect(to).toBe(visits.length);
+  }
+  expect(visits).toEqual(PLACES.map((p) => p.googlePlaceId));
+});
+
+test('从卡片和两种详情加入同一条路线，键盘和拖动排序保持出发地与顺序', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route(/tile\.openstreetmap\.org/, (r) => r.fulfill({ status: 204 }));
+  const [a, b, c] = PLACES;
+  await page.goto('/?anchor=haophuc');
+  const panel = page.locator('#plan-panel');
+  const add = (p) => page.locator(`[data-place-card="${p.id}"] [data-plan]`);
+  const order = () => panel.locator('[data-stop]').evaluateAll((rows) => rows.map((el) => el.dataset.stop));
+  const up = (p) => panel.locator(`[data-stop="${p.id}"] [data-up]`);
+  await add(a).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('select')).toHaveValue('haophuc');
+  await expect(panel.locator('.plan-estimate')).toContainText(/直线估算.*步行约.*分钟/);
+  await page.locator('#plan-memo').fill('Private test note');
+  await page.keyboard.press('Escape');
+  await expect(add(a)).toBeFocused();
+  await add(a).click();
+  await expect(panel.locator('[data-stop]')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await page.locator(`[data-place-card="${b.id}"] .card-footer a`).click();
+  const detail = page.locator('#place-dialog[open]');
+  const addDetail = detail.locator('[data-plan]');
+  await addDetail.click();
+  await expect(panel.locator('[data-stop]')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(addDetail).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(detail).toHaveCount(0);
+  // 详情关闭后会异步后退，等原筛选网址和焦点都恢复再跳到独立页。
+  await expect(page).toHaveURL('/?anchor=haophuc');
+  await expect(page.locator(`[data-place-card="${b.id}"] .card-footer a`)).toBeFocused();
+  await page.goto(`/p/${c.id}/`);
+  await page.locator('.dialog-footer [data-plan]').click();
+  await expect.poll(order).toEqual([a.id, b.id, c.id]);
+  await up(c).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(order).toEqual([a.id, c.id, b.id]);
+  await expect(up(c)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect.poll(order).toEqual([c.id, a.id, b.id]);
+  await expect(panel.locator(`[data-stop="${c.id}"] [data-down]`)).toBeFocused();
+  const grips = panel.locator('.plan-grip');
+  await grips.first().dragTo(grips.last());
+  await expect.poll(order).toEqual([a.id, b.id, c.id]);
+  const href = await panel.locator('.plan-route a').getAttribute('href');
+  const q = new URL(href).searchParams;
+  expect(decodeURIComponent(href)).not.toContain('Private');
+  expect(q.get('origin_place_id')).toBe(ANCHORS.find((p) => p.id === 'haophuc').googlePlaceId);
+  expect(q.get('waypoint_place_ids')).toBe(a.googlePlaceId + '|' + b.googlePlaceId);
+  expect(q.get('destination_place_id')).toBe(c.googlePlaceId);
+  await panel.locator('select').selectOption('vsip');
+  await panel.locator('[data-remove-stop]').first().click();
+  await page.reload();
+  await page.locator('#plan-open').click();
+  await expect.poll(order).toEqual([b.id, c.id]);
+  await expect(panel.locator('select')).toHaveValue('vsip');
+  await page.locator('[data-period="sunday"]').click();
+  await expect(panel.locator('[data-stop]')).toHaveCount(0);
+});
