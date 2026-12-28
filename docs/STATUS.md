@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复和四语独立网址已上线。当前做 [阶段 2](https://github.com/alanxiaofeifei/HaiPhong/issues/2)，统一指南和 alanzhu.dev 的风格与动效。
+阶段 0、地图修复、四语独立网址和风格与动效已上线。当前做 [阶段 3](https://github.com/alanxiaofeifei/HaiPhong/issues/3)，便签和路线仅在访客自己的浏览器保存。
+
+## 阶段 2　风格与动效（[PR 18](https://github.com/alanxiaofeifei/HaiPhong/pull/18)）
+
+- 已提交 `d249430`、`f30b946`、`ccf0ab8`、`02f963b` 和 `7a17c14`。增加墨绿主题、分语言的 Noto Serif SC 标题字体、笔触和滚动显现。在页尾按需绘制山水与停泊的小船。
+- 本地 78 项测试通过，手机与电脑深浅色截图见 PR。全站 188 页首屏 JS 最大 20.8 KB，CSS 最大 9.4 KB（gzip），字体最大 71.8 KB。开启减少动态效果时静止。维护者同意保留 Cloudflare 自动加入的访问统计脚本。
+- 已于 2026-12-28 合并到 `main`（`9ce2336`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。390、768 和 1280 像素下，四语页面、筛选、返回、收藏、独立店铺页、图片和 404 正常。手机和电脑深浅色下，页尾绘制前后文档高度及页脚位置相同。未代测实体手机。
 
 ## 阶段 1　四语页面（[PR 17](https://github.com/alanxiaofeifei/HaiPhong/pull/17)）
 
@@ -84,4 +91,4 @@
 
 ## 下一步
 
-阶段 2 上线后开始便签与路线，提前提醒准备 D1、Turnstile 与 Access。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
+阶段 3 完成后，若 D1、Turnstile 与 Access 已就绪，接入留言板。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
