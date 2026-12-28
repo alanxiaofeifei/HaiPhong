@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。当前处理 [留言板与管理后台](https://github.com/alanxiaofeifei/HaiPhong/issues/4)，之后是 [站内 AI 问答](https://github.com/alanxiaofeifei/HaiPhong/issues/5)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。留言板已合并，当前处理 [正式部署的 Issues 开关冲突](https://github.com/alanxiaofeifei/HaiPhong/issues/36)。确认正式站正常后进入 [站内 AI 问答](https://github.com/alanxiaofeifei/HaiPhong/issues/5)。
+
+## 留言板和管理后台（[PR 35](https://github.com/alanxiaofeifei/HaiPhong/pull/35)）
+
+- 已提交 `72603dd`、`7552da0`、`2b1a48d`、`9e2d40f`、`365526d`。四语留言支持从店铺纠错，失败保留输入。Worker 验证 Turnstile 和后台 Access，按越南日期限流。周二只读接口和手动复制均会打码，说明见 [定时任务](AUTOMATIONS.md)。
+- 本地 12 项 Worker 与构建检查、192 项浏览器测试通过。手机与电脑预览均检查四语表单、店铺纠错、筛选、收藏、键盘返回与离线更新。后台操作使用模拟数据。离线更新的一次超时及复测见 [#29](https://github.com/alanxiaofeifei/HaiPhong/issues/29)。
+- 已于 2026-12-28 合并到 `main`（`b266d91`）。PR 和主分支的 GitHub 测试通过。已按第一份迁移在正式 D1 新增两张表和一个索引，已确认运行时密钥的名称和类型。
+- 该提交未部署成功。第一次上传因逐次请求日志开关不一致停止。维护者关闭后，普通重试发现 Issues 的显式关闭值与默认值冲突。没有强制上传。旧版四语首页和 Access 跳转正常，新版留言功能尚未在线上验证。实体手机、真人验证和实际登录未测。
 
 ## 关闭详情保留阅读位置（[PR 34](https://github.com/alanxiaofeifei/HaiPhong/pull/34)）
 
@@ -163,4 +170,4 @@
 
 ## 下一步
 
-维护者准备好 D1、Turnstile 和 Access 后接入留言板。AI 需维护者在正式 Worker 添加专用密钥、小额预存并关闭自动充值。未准备好时先做其他已确认任务。用来启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
+正式部署后核对留言接口、登录保护、D1 绑定和过期清理。后续接入 AI 前核对官方模型价格和支持地区。启动和恢复开发的提示词在 `docs/AUTOMATIONS.md`。
