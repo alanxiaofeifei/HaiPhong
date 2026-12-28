@@ -36,7 +36,7 @@ export function pageData({ lang, home, loc }, place) {
     'copiedToast', 'dialogClose', 'imageCredit', 'fromAnchor', 'walkLabel', 'driveLabel', 'colleaguePickTag', 'planLoadFailed',
     'offlineMenu', 'offlineReady', 'offlineEmpty', 'offlineFetch', 'offlineUpdate', 'offlineError', 'offlineQuota',
     'offlineConfirm', 'offlineRemoved', 'offlineEarlier', 'offlineUnsupported', 'offlineSaved', 'offlineDisconnected',
-    'offlineProgress', 'offlineDownload',
+    'offlineProgress', 'offlineDownload', 'feedbackLoad',
   ];
   keys.push('reelPrev', 'reelNext', 'reelSlideOf');
   if (!place) keys.push('btnDetails', 'btnLocate', 'btnDirections', 'resultCount', 'noResults');

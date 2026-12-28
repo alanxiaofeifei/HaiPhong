@@ -128,6 +128,7 @@ export function detail(ctx, place) {
           <span class="fact-value mono">${place.phone ? `<a href="tel:${esc(place.phone.replace(/\s+/g, ''))}">${esc(place.phone)}</a>` : '—'}</span>
         </div>
       </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-feedback="${esc(place.id)}" aria-haspopup="dialog">${esc(t('feedbackCorrect'))}</button>
     </div>
 
     <div class="dialog-footer">

@@ -48,6 +48,14 @@ if (page.places) {
     setupLazyMap();
   }
   document.addEventListener('click', (event) => {
+    const feedback = event.target.closest('[data-feedback]');
+    if (feedback) {
+      document.querySelector('#primary-nav:popover-open')?.hidePopover();
+      import('./client/feedback/form.js')
+        .then(({ openFeedback }) => openFeedback(feedback.dataset.feedback))
+        .catch(() => showToast(t('feedbackLoad')));
+      return;
+    }
     const plan = event.target.closest('[data-plan]');
     if (plan) {
       import('./client/plan/panel.jsx')

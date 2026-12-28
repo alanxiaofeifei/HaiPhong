@@ -114,6 +114,8 @@ Persistent 比普通模式费额度。运行时电脑不能休眠，App 不能�
 
 留言板上线后再建。时区为 `Asia/Ho_Chi_Minh`。用正式站的只读接口，不向自动任务提供管理后台的登录权限。
 
+本站的运行时密钥在 **Workers & Pages → haiphong-guide → Settings → Runtime variables and secrets → Production**。在页面顶部选择 **Add variable**，类型选 **Secret**。按页面提示保存后刷新，确认顶部列表显示已加密。下方 **Builds → Variables and secrets** 仅在构建时使用。预览环境不填正式密钥。
+
 - 在支持保密请求头的连接中设置 `GET https://haiphong.alanzhu.dev/api/feedback/pending`。请求头 `Authorization` 使用 Bearer 认证，由连接注入正式 Worker 的 `FEEDBACK_READ_TOKEN` 对应值。令牌不要写入网址、提示词、日志或仓库。连接不支持保密请求头时，直接采用后台复制方式。
 - 接口仅返回未处理的留言，按编号从新到旧，每页至多 50 条。`items` 中只有 `id`、`kind`、`content`、`place_id`、`created_at`（毫秒）。电话和邮箱替换为 `[…]`。不含昵称、设备或限流标识。
 - `next` 为下一页的游标。用同一连接查询 `?before=<next>`，直到 `next` 是 `null`。任何一页失败都不发布，401 表示凭据缺失或不正确。只读连接不能修改处理状态。

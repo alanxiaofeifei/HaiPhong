@@ -245,10 +245,10 @@
   gap: 0.15rem;
 }
 
-#offline-open { background-color: transparent; border: 0; align-items: center; gap: .4rem; }
-#offline-open:hover { color: var(--accent); }
+.nav-tool { background-color: transparent; border: 0; align-items: center; gap: .4rem; }
+.nav-tool:hover { color: var(--accent); }
 @media (min-width: 960px) and (max-width: 1199px) {
-  #offline-open span { display: none; }
+  .nav-tool span { display: none; }
 }
 .map-shell[hidden] { display: none; }
 #offline-banner { padding-block: .65rem; font-size: .9rem; background: var(--accent-soft); }
