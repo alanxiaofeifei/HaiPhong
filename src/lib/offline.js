@@ -6,7 +6,8 @@ export function packageType(path, home) {
   if (path === '/favicon.svg' || path === '/ink/brush.svg') return 'image/svg+xml';
   if (/^\/images\/[\w-]+-(192|384)w\.webp$/.test(path)) return 'image/webp';
   if (/^\/assets\/noto-serif-sc-(zh-cn|zh-tw|vi|en)-\w+\.woff2$/.test(path)) return 'font/woff2';
-  const code = /^\/assets\/(?:index|panel|offline|harbour|_virtual_guide-search-aliases)-[\w-]+\.(css|js)$/.exec(path);
+  // 便签和问答共用 Preact。便签离线也需要运行时，问答面板及接口仍只在线加载。
+  const code = /^\/assets\/(?:index|panel|jsxRuntime|offline|harbour|_virtual_guide-search-aliases)-[\w-]+\.(css|js)$/.exec(path);
   if (code) return code[1] === 'css' ? 'text/css' : 'text/javascript';
   return null;
 }

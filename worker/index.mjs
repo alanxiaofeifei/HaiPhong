@@ -1,5 +1,7 @@
 import { feedback, cleanup } from './feedback.mjs';
 import { admin, pending } from './admin.mjs';
+import { clearUsage } from './quota.mjs';
+import { ask } from './ask/handler.mjs';
 import { error } from './http.mjs';
 
 export default {
@@ -8,6 +10,7 @@ export default {
     const { pathname } = url;
     if (pathname.startsWith('/api/') || pathname === '/admin' || pathname.startsWith('/admin/')) {
       try {
+        if (pathname === '/api/ask') return await ask(request, env);
         if (pathname === '/admin' || pathname.startsWith('/admin/')) return await admin(request, env, url);
         if (pathname === '/api/feedback/pending') return await pending(request, env, url);
         if (pathname === '/api/feedback' || pathname === '/api/feedback/config') {
@@ -31,6 +34,9 @@ export default {
     });
   },
   async scheduled(event, env) {
-    if (env.DB) await cleanup(env.DB, event.scheduledTime);
+    if (env.DB) await Promise.all([
+      cleanup(env.DB, event.scheduledTime),
+      clearUsage(env.DB, event.scheduledTime),
+    ]);
   },
 };

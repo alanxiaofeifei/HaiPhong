@@ -26,7 +26,13 @@ export function header({ lang, home, t }, id, missing) {
             <li><a class="site-nav-link" href="${home}#map-section">${esc(t('navMap'))}</a></li>
             <li><a class="site-nav-link" href="${home}#banking">${esc(t('navBanking'))}</a></li>
             <li><a class="site-nav-link" href="${home}#weekends">${esc(t('navWeekends'))}</a></li>
-            ${missing ? '' : `<li><button type="button" id="feedback-open" data-feedback class="site-nav-link nav-tool"
+            ${missing ? '' : `<li><button type="button" id="ask-open" class="site-nav-link nav-tool"
+              aria-haspopup="dialog" title="${esc(t('askMenu'))}" aria-label="${esc(t('askMenu'))}">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                <path d="M8 3q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Zm7-2q.5 3.5 4 4-3.5.5-4 4-.5-3.5-4-4 3.5-.5 4-4Z"/>
+              </svg>
+              <span>${esc(t('askMenu'))}</span></button></li>
+            <li><button type="button" id="feedback-open" data-feedback class="site-nav-link nav-tool"
               aria-haspopup="dialog" title="${esc(t('feedbackMenu'))}" aria-label="${esc(t('feedbackMenu'))}">
               <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 3h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5l-5 3v-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 7h6M7 10h3"/>
