@@ -2,7 +2,7 @@ import { LANGUAGES } from '../data/i18n.js';
 import { PLACES } from '../data/places.js';
 import { esc } from '../lib/format.js';
 import { context, pageData, pathFor } from './context.js';
-import { header, footer, lightbox } from './layout.js';
+import { header, footer, lightbox, planner } from './layout.js';
 import { gallery, hero } from './photos.js';
 import { mapSection, picker, weekends } from './sections.js';
 import { directory } from './directory.js';
@@ -77,6 +77,7 @@ export function* pages(sources) {
             ${header(ctx, place?.id)}
             ${body}
             ${footer(ctx)}
+            ${missing ? '' : planner(ctx)}
             ${lightbox()}
           </div>
           <script type="application/json" id="guide-data">${json}</script>`);

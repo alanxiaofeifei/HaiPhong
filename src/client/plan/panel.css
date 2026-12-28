@@ -1,0 +1,172 @@
+/* 与 Preact 面板一起加载。桌面靠右，窄屏贴底，内容独立滚动。 */
+html:has(#plan-panel[open]) { overflow: hidden; }
+
+#plan-panel {
+  padding: 0;
+  margin: 0 0 0 auto;
+  width: min(100%, 28rem);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+#plan-panel::backdrop { background: #0b15117a; }
+
+@media (max-width: 767px) {
+  #plan-panel {
+    width: 100%;
+    height: min(88dvh, 49rem);
+    margin: auto 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+.plan-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(0.85rem, env(safe-area-inset-top));
+  --pad: clamp(1rem, 4vw, 1.35rem);
+}
+
+.plan-shell header {
+  margin: 0 var(--pad) 0.75rem;
+  font-size: 1.18rem;
+}
+
+.plan-shell .icon-btn { inline-size: 2.5rem; block-size: 2.5rem; }
+
+.plan-line, .plan-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.plan-periods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  margin-inline: var(--pad);
+  padding: 0.24rem;
+}
+
+.plan-periods button {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  min-height: 2.5rem;
+  color: var(--text-muted);
+  padding: 0.2rem;
+  font-weight: 600;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.plan-periods [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.plan-warning {
+  background: var(--lamp-soft);
+  margin: 0.65rem var(--pad) 0;
+  border-inline-start: 3px solid var(--lamp);
+  padding: 0.55rem;
+  font-size: 0.84rem;
+}
+
+.plan-body {
+  overscroll-behavior: contain;
+  overflow: auto;
+  padding: 1.1rem var(--pad) calc(1.25rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.plan-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.plan-group small, .plan-files p {
+  color: var(--text-muted);
+  font-size: 0.81rem;
+  font-weight: 400;
+}
+
+.plan-group :is(input[type="text"], textarea, select) {
+  font-size: 1rem;
+  font-weight: 400;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  resize: vertical;
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+
+.plan-check {
+  flex: 1;
+  justify-content: start;
+  min-height: 2.6rem;
+  font-weight: 400;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.plan-check input {
+  flex-shrink: 0;
+  width: 1.16rem;
+  height: 1.16rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.plan-check input:checked + span {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.plan-tool {
+  min-width: 2.35rem;
+  min-height: 2.5rem;
+  font-size: 1.15rem;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+}
+
+.plan-tool:enabled:hover { background: var(--accent-soft); }
+
+.plan-files {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  gap: 0.8rem;
+}
+
+.plan-files .plan-line { justify-content: start; }
+.plan-files .btn { min-height: 2.5rem; }
+.plan-files [role="status"] { color: var(--accent); }

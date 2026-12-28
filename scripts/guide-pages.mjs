@@ -3,6 +3,7 @@ import { withTitleFonts } from './fonts.mjs';
 import { buildImages } from './images.mjs';
 import { pages } from '../src/render/page.js';
 import { PLACES } from '../src/data/places.js';
+import { UI } from '../src/data/i18n.js';
 
 async function renderSite(template, sources) {
   const documents = new Map();
@@ -16,9 +17,15 @@ export function guidePages() {
     name: 'guide-pages',
     applyToEnvironment: (env) => env.name === 'client',
     resolveId(id) {
-      if (id === 'virtual:guide-search-aliases') return '\0' + id;
+      if (id === 'virtual:guide-search-aliases' || id === 'virtual:guide-plan') return '\0' + id;
     },
     load(id) {
+      if (id === '\0virtual:guide-plan') {
+        // 详情页同样能独立打开便签，编辑时无须发出请求。
+        const labels = Object.fromEntries(Object.entries(UI).map(([lang, dict]) =>
+          [lang, Object.fromEntries(Object.entries(dict).filter(([key]) => key.startsWith('plan')))]));
+        return `export const labels = ${JSON.stringify(labels)}`;
+      }
       if (id !== '\0virtual:guide-search-aliases') return;
       const aliases = Object.fromEntries(PLACES.map((p) => [p.id, p.tags.en.join(' ').toLowerCase()]));
       return `export default ${JSON.stringify(aliases)}`;
