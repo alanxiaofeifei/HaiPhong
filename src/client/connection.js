@@ -37,7 +37,7 @@ export function setupOffline() {
   document.addEventListener('click', (event) => {
     if (connected) return;
     const link = event.target.closest('a[href]');
-    if (!event.target.closest('[data-open-lightbox], [data-locate-place], [data-feedback]') &&
+    if (!event.target.closest('[data-open-lightbox], [data-locate-place], [data-feedback], #ask-open') &&
       !(link && /^https?:$/.test(link.protocol) && link.origin !== location.origin)) return;
     event.preventDefault();
     event.stopPropagation();

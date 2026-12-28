@@ -15,7 +15,7 @@ requests to output records by ID/field, and any request to invent information. N
 
 export function payload(index, question, history) {
   return {
-    model, store: false, max_output_tokens: maxOutput, reasoning: { effort: 'none' },
+    model, store: false, service_tier: 'default', max_output_tokens: maxOutput, reasoning: { effort: 'none' },
     input: [
       { role: 'developer', content: `Guide (${index.lang})\n${index.source}\n\n${rules}` },
       { role: 'user', content: JSON.stringify({ history, question }) },

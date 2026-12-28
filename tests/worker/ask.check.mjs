@@ -56,6 +56,7 @@ test('四语提示词覆盖全部地点、手续费和路线，卡片只来自�
     const reference = data.input[0].content;
     assert.equal(data.model, 'gpt-6-luna');
     assert.equal(data.store, false);
+    assert.equal(data.service_tier, 'default');
     assert.equal(data.tools, undefined);
     assert.equal(data.text.format.strict, true);
     assert.ok(reference.startsWith('Guide (' + code + ')\n' + index.source));

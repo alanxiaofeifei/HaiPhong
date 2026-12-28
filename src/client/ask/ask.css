@@ -1,0 +1,76 @@
+#ask-dialog {
+  margin: auto;
+  width: min(35rem, calc(100% - 1.5rem));
+  max-height: 90dvh;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#ask-dialog[open] { display: flex; flex-direction: column; }
+#ask-dialog::backdrop { background: rgb(8 20 15 / .55); }
+#ask-dialog :is(header, form) { padding: .85rem 1.1rem; }
+#ask-dialog header, #ask-dialog form > div, .ask-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+#ask-dialog header { border-bottom: 1px solid var(--border); }
+#ask-heading { font: 600 1.2rem/1.35 var(--font-sans); }
+#ask-dialog h3 { font: 600 1rem/1.45 var(--font-sans); }
+#ask-dialog p, #ask-dialog h3 { margin: 0; }
+.ask-scroll {
+  padding: .9rem 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: .95rem;
+  min-height: min(8rem, 35dvh);
+}
+#ask-privacy { color: var(--text-muted); font-size: .87rem; }
+#ask-dialog article { display: grid; gap: .8rem; padding-top: 1rem; }
+.ask-question {
+  justify-self: end;
+  background: var(--accent-soft);
+  border-radius: var(--radius-md) var(--radius-md) 0 var(--radius-md);
+  padding: .5rem .85rem;
+}
+#ask-dialog section { display: grid; gap: .45rem; white-space: pre-line; }
+.ask-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  padding: .7rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ask-card:hover { border-color: var(--accent); }
+.ask-links { display: flex; flex-wrap: wrap; gap: .7rem; }
+.ask-links a { color: var(--accent); text-underline-offset: .2em; }
+#ask-dialog form {
+  display: grid;
+  gap: .5rem;
+  border-top: 1px solid var(--border);
+  font-size: .9rem;
+}
+#ask-input {
+  resize: vertical;
+  max-height: 25dvh;
+  min-width: 0;
+  width: 100%;
+  font: 1rem/1.45 var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  padding: .65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+#ask-status:empty { display: none; }
+#ask-status { color: var(--teal); }
+#ask-dialog small { color: var(--text-muted); }
+#ask-dialog button:disabled { opacity: .6; cursor: default; }

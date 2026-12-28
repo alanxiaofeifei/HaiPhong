@@ -35,6 +35,12 @@ setupScrollEnhancements();
 
 if (page.places) {
   setupOffline();
+  document.getElementById('ask-open').addEventListener('click', () => {
+    document.querySelector('#primary-nav:popover-open')?.hidePopover();
+    import('./client/ask/ask.jsx')
+      .then(({ openAsk }) => openAsk())
+      .catch(() => showToast(t('askLoad')));
+  });
   readFilters();
   setupDetails();
   setupLightbox();

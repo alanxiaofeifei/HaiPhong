@@ -18,6 +18,11 @@ test('每份离线包包含一个语言的全部地点，使用本地小图和�
     expect(lang).toBe(code);
     expect(version).toMatch(/^[0-9a-f]{16}$/);
     const paths = Object.keys(files);
+    expect(paths.some(path => path.startsWith('/assets/ask-') || path.startsWith('/api/'))).toBe(false);
+    const plan = files[paths.find(path => /^\/assets\/panel-.*\.js$/.test(path))];
+    for (const [, name] of plan.matchAll(/from\s*["']\.\/([^"']+\.js)["']/g)) {
+      expect(files['/assets/' + name], name).toBeTruthy();
+    }
     expect(paths.filter((key) => key.endsWith('/')).sort())
       .toEqual([home, ...PLACES.map(({ id }) => pathFor(code, id))].sort());
     expect(paths.filter((key) => key.endsWith('.woff2'))).toHaveLength(1);
