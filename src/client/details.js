@@ -86,9 +86,17 @@ export function setupDetails() {
   });
   window.addEventListener('popstate', () => {
     pending?.abort();
-    if (history.state?.place) open(history.state.place, false);
-    else if (dialog.open) dialog.close();
-    else if (returning) {
+    if (history.state?.place) return open(history.state.place, false);
+    if (!dialog.open && !returning) return;
+
+    // 原页面一直在弹窗下方。仅这次返回阻止浏览器再次滚向分区标题，
+    // 下一帧恢复默认行为，不覆盖用户刚做的新滚动。
+    if (location.hash && history.scrollRestoration === 'auto') {
+      history.scrollRestoration = 'manual';
+      requestAnimationFrame(() => { history.scrollRestoration = 'auto'; });
+    }
+    if (dialog.open) dialog.close();
+    else {
       returning = false;
       restoreFocus();
     }
