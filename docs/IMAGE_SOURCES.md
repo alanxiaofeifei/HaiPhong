@@ -27,6 +27,14 @@
 | `stock_hoang_van_thu_bridge.webp` | [HP1992](https://commons.wikimedia.org/wiki/File:Cau-hoang-van-thu-hai-phong.jpg)，CC BY-SA 4.0 | 黄文树桥，裁剪；裁剪后的图同样按 CC BY-SA 4.0 提供 |
 | `cat_*`、`hero_*`、`dining_*`、`banking_*` | v2 上线时加入的通用插画，没有留下来源记录 | 画的不是真实店铺，一律标“示意图”；请 Alan 补来源 |
 
+## 店铺详情多图
+
+2026-12-28 确认继续公开访问，优先用获准转载的商家官网图和有权公开的现场实拍。无合适授权时保留原图。Google 街景和地图用户照片仅保留合规链接，不复制到网站。
+
+- `image` 是唯一列表封面。`photos` 可选，每项填 `src` 与四语 `alt`，写明门头、环境或菜品中实际可见的内容。补照片时同步填店铺的 `verifiedAt` 和 `sources`。分店、拍摄地点与许可依据先核实，不能把别家或通用图库图放进本店补充照片。
+- 实拍在 `src/data/images.js` 登记为 `photo`，统一署名“同事实拍”，仅本站展示。商家图登记为 `official`，`credit.author`、`credit.url`、`credit.license` 分别记录有权署名的商家、公开出处和许可依据。授权原件、姓名和联系方式不进仓库。
+- 菜单或价目表仍只写 `menuImage`，保留详情中的独立按钮，也可以从封面大图切换过去。法棍摊的封面和完整菜单来自同一张实拍。Gym Anh Tú CS2 的封面是图库示意图，价目表是本店实拍。
+
 ## 等 Alan 决定
 
 官方图都没有放上网站。下面是 2026-12-27 查到的情况：
@@ -34,12 +42,23 @@
 | 店铺 | 现在的图 | 官方来源 | 查到的情况 |
 | --- | --- | --- | --- |
 | The Pizza Company | 裁剪后的实拍 | [thepizzacompany.vn](https://thepizzacompany.vn/) | 有清晰的菜品图；页脚写明保留版权 |
-| Vincom 武安岛 | 街景插画 | [vincom.com.vn](https://vincom.com.vn/) | 页脚写明保留所有权利；使用条款里没找到图片转载说明 |
+| Vincom 武安岛 | 街景插画 | [使用条款第 13 条](https://vincom.com.vn/dieu-khoan-su-dung) | 2026-12-28 复查，使用或复制官网图片必须取得书面许可 |
 | KFC | 实拍 | [kfcvietnam.com.vn](https://www.kfcvietnam.com.vn/) | 能打开，没找到图片转载条款 |
 | WinMart+ | 超市插画 | [winmart.vn](https://winmart.vn/) | 能打开，没找到使用条款 |
 | Jollibee、Highlands Coffee、FPT Long Châu | 实拍 / 插画 / 水疗插画 | 各自官网 | 官网拒绝自动访问，需要人工打开看 |
-| Bách Hóa Xanh、HC 电器 | 插画 | 各自官网 | 连接失败，需要人工打开看 |
+| Bách Hóa Xanh | 插画 | 官网 | 连接失败，需要人工打开看 |
+| HC 电器 | 街景插画 | [网站使用规则](https://hc.com.vn/ords/info/dieu-khoan) | 2026-12-28 复查，网站保留内容版权，未找到公开转载许可 |
 | Lan Chi、Gym Anh Tú | 裁剪后的实拍 / 图库图 | 没找到官方网站 | 建议现场补拍 |
+
+2026-12-28 补查 [Wikimedia Commons 水原分类](https://commons.wikimedia.org/wiki/Category:Thuy_Nguyen) 和门店附近的地理标记。未找到能同时核实具体分店和转载权的下列五处照片。附近的桥梁、其他商场和其他药店不能替代。
+
+| 优先地点 | 仍需补拍或取得授权的内容 |
+| --- | --- |
+| FPT Long Châu | 58 Bạch Đằng 门头。与同条目内的 Phú Vinh 区分 |
+| Gym Anh Tú CS2 | Bác Mật 楼内的门头或器材区。现有实拍只有价目表 |
+| HC 电器 | 1 Bạch Đằng 门店外观 |
+| 水原商业中心 | 52 ĐT359 入口 |
+| Vincom 武安岛 | Royal Island 的商场入口或室内，不混用其他 Vincom 分店 |
 
 三种处理办法，推荐第一种：
 

@@ -68,6 +68,13 @@ const use = (where, src) => src && used.set(src, where);
 PLACES.forEach((p) => {
   use(`places[${p.id}]`, p.image);
   use(`places[${p.id}]`, p.menuImage?.src);
+  for (const photo of p.photos ?? []) {
+    const where = `places[${p.id}].photos`;
+    use(where, photo.src);
+    if (!['photo', 'official'].includes(IMAGES[photo.src]?.kind)) {
+      fail(where, `${photo.src} 只能补充本店实拍或已授权的官方图`);
+    }
+  }
 });
 GALLERY_ITEMS.forEach((g) => use(`gallery[${g.id}]`, g.image));
 ANCHORS.forEach((a) => use(`anchors[${a.id}]`, a.image));
