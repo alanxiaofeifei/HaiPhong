@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [店铺详情四语短评](https://github.com/alanxiaofeifei/HaiPhong/issues/16)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [默认出发地提示](https://github.com/alanxiaofeifei/HaiPhong/issues/13)。
+
+## 店铺详情的实拍要点和评价入口（[PR 28](https://github.com/alanxiaofeifei/HaiPhong/pull/28)）
+
+- 已提交 `96f25c1`、`b7104f0`、`0264ee2`。7 处提供 14 条四语实拍要点，44 处可在 Google 地图查看原评价，其中 38 处仅有链接。组合条目标出链接对应的店家。未找到可转载并翻译的第三方评价，逐店缺口见 PR。
+- 本地 148 项通过，首屏 JS 最大 23.7 KB、CSS 最大 9.9 KB。关闭原图后立即收起摘要的键盘用例重复 6 次通过。未测实体手机、Safari、外部评价页面或地图 App。
+- 已于 2026-12-28 合并到 `main`（`9c35b91`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。四语详情能展开、打开原图并返回，断网能看要点。预览和正式站在 390 和 1280 像素下均可更新后离线打开。一次本地离线更新超时未复现，记录见 [#29](https://github.com/alanxiaofeifei/HaiPhong/issues/29)。
 
 ## 店铺详情多图（[PR 27](https://github.com/alanxiaofeifei/HaiPhong/pull/27)）
 
