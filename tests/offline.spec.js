@@ -17,11 +17,14 @@ async function panel(page) {
   await expect(page.locator('#offline-status')).not.toBeEmpty();
 }
 
-async function save(page) {
+async function save(page, whileSaving) {
   const save = page.locator('#offline-save');
   await expect(save).toBeEnabled();
   await save.press('Enter');
-  await expect(page.locator('#offline-status')).toContainText('MB', { timeout: 15000 });
+  if (whileSaving) await whileSaving();
+  // 更新时旧版容量会一直显示。必须等本次写入结束，再核对容量和操作按钮。
+  await expect(page.locator('#offline-dialog:has(progress[hidden]) #offline-status'))
+    .toContainText('MB', { timeout: 15000 });
   await expect(save).toBeEnabled();
   await expect(page.locator('#offline-feedback')).toBeEmpty();
   await page.keyboard.press('Escape');
@@ -129,7 +132,11 @@ test('中断或空间不足不会替换完整版本，更新后原子切换，�
   const partial = structuredClone(source);
   delete partial.files['/p/gym-anh-tu-cs2/'];
   let next = null;
-  await page.route(url, (route) => next ? route.fulfill({ json: next }) : route.abort('failed'));
+  const download = Promise.withResolvers();
+  await page.route(url, async (route) => {
+    if (next === update) await download.promise;
+    return next ? route.fulfill({ json: next }) : route.abort('failed');
+  });
   await page.goto('/');
   await panel(page);
   const action = page.locator('#offline-save');
@@ -161,7 +168,18 @@ test('中断或空间不足不会替换完整版本，更新后原子切换，�
   await context.setOffline(false);
   next = update;
   await panel(page);
-  await save(page);
+  await save(page, async () => {
+    try {
+      await expect(report).toHaveText(UI['zh-CN'].offlineDownload);
+      await expect(page.locator('#offline-dialog progress')).toBeVisible();
+      await expect(page.locator('#offline-status')).toContainText('MB');
+      await expect(action).toBeDisabled();
+      await expect(page.locator('#offline-remove')).toBeDisabled();
+      expect(await packs(page)).toEqual(original);
+    } finally {
+      download.resolve();
+    }
+  });
   const changed = await packs(page);
   expect(changed).toHaveLength(1);
   expect(changed).not.toEqual(original);

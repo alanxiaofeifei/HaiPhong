@@ -4,7 +4,15 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线已上线。阶段 4 和 5 等待正式环境准备。维护者已同意先开发 [离线查看](https://github.com/alanxiaofeifei/HaiPhong/issues/22)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。先修复 [离线更新测试的等待问题](https://github.com/alanxiaofeifei/HaiPhong/issues/24)，再处理 [发布时入口文件加载失败](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。
+
+## 离线查看（[PR 23](https://github.com/alanxiaofeifei/HaiPhong/pull/23)）
+
+- 已提交 `0ad3cdc`、`0bcf395`、`ac1c49c`。菜单中可按语言保存、更新和移除离线版。每份含首页、45 个地点、银行、周末路线、小图和必要的站内资源，压缩后约 647–717 KB。更新失败保留原版。移除后收藏及便签仍在。
+- 只缓存构建生成的公开资源，排除地图图块、外部脚本、原图、接口和私人输入。预览站与正式站各自保存。联网后优先加载在线版。
+- 本地 112 项通过，首屏 JS 最大 21.9 KB，CSS 最大 9.7 KB（gzip）。在预览上用四份全新 Chromium 配置分别保存并断网重启。Firefox 本地停服并重启后可查看未访问的店铺并加入计划。未测实体手机、Safari 和微信客户端。
+- 已于 2026-12-28 合并到 `main`（`d490e1a`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。四种语言分别测试保存、断网重启后打开此前未访问的店铺、筛选、便签、返回已保存语言、重连更新和移除。初次发布的短暂异常见 [#21](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。
 
 ## 阶段 3　便签与路线（[PR 19](https://github.com/alanxiaofeifei/HaiPhong/pull/19)）
 
@@ -89,7 +97,7 @@
 
 - 45 个地点都还没有核实日期和来源。每周五的更新任务逐步补上。
 - 手机和平板上周末路线的图片遮挡内容，已复现。按约定排在本轮开发的最后，见 [Issue 14](https://github.com/alanxiaofeifei/HaiPhong/issues/14)。
-- Safari 尚未测试。Firefox 已验证便签恢复，尚未做全站回归。
+- Safari 尚未测试。Firefox 已验证便签恢复和离线重启，尚未做全站回归。
 - 320 像素宽时英语和越南语页头溢出，见 [Issue 20](https://github.com/alanxiaofeifei/HaiPhong/issues/20)。默认出发地的旧地标提醒待实地核对，见 [Issue 13](https://github.com/alanxiaofeifei/HaiPhong/issues/13)。
 - 多图和四语短评分开排期，分别见 [Issue 15](https://github.com/alanxiaofeifei/HaiPhong/issues/15) 和 [Issue 16](https://github.com/alanxiaofeifei/HaiPhong/issues/16)。
 
