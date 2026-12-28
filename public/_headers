@@ -7,6 +7,10 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 只有主动保存或更新时才取最新的语言包。由指南自己管理离线副本。
+/offline/*
+  Cache-Control: no-store
+
 # 预览网址（<分支名>.haiphong.alanzhu.dev）不让搜索引擎收录。正式网址不匹配这一条
 https://:preview.haiphong.alanzhu.dev/*
   X-Robots-Tag: noindex
