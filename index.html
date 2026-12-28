@@ -13,7 +13,7 @@
           document.querySelector('meta[name="color-scheme"]').content = scheme;
         }
         // 只在旧的无参数首页沿用偏好，不能覆盖分享链接指定的语言。
-        if (location.pathname === '/' && !location.search) {
+        if (location.pathname === '/' && !location.search && !document.documentElement.dataset.savedAt) {
           const lang = localStorage.getItem('guide-lang');
           if (['zh-TW', 'vi', 'en'].includes(lang)) location.replace('/' + lang.toLowerCase() + '/' + location.hash);
         }

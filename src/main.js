@@ -14,6 +14,7 @@ import { renderDirectory, setupDirectory } from './client/directory.js';
 import { toggleFavorite, updateFavorites } from './client/favorites.js';
 import { setupDetails, setupLightbox } from './client/details.js';
 import { readFilters } from './client/filters.js';
+import { setupOffline } from './client/connection.js';
 
 document.querySelectorAll('[data-lang]').forEach((link) => {
   link.addEventListener('click', () => {
@@ -33,6 +34,7 @@ setupResponsiveNav();
 setupScrollEnhancements();
 
 if (page.places) {
+  setupOffline();
   readFilters();
   setupDetails();
   setupLightbox();

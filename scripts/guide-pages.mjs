@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { withTitleFonts } from './fonts.mjs';
 import { buildImages } from './images.mjs';
+import { offlinePackages } from './offline.mjs';
 import { pages } from '../src/render/page.js';
 import { PLACES } from '../src/data/places.js';
 import { UI } from '../src/data/i18n.js';
@@ -38,9 +39,16 @@ export function guidePages() {
     generateBundle: {
       order: 'post',
       async handler(_, bundle) {
-        const sources = await buildImages((asset) => this.emitFile(asset));
+        const thumbnails = new Map();
+        const sources = await buildImages((asset) => {
+          thumbnails.set('/' + asset.fileName, asset.source);
+          this.emitFile(asset);
+        });
         const index = bundle['index.html'];
         const { documents, fonts } = await renderSite(index.source, sources);
+        for await (const pack of offlinePackages({ documents, fonts, thumbnails, bundle })) {
+          this.emitFile(pack);
+        }
         for (const [fileName, source] of [...documents, ...fonts]) {
           if (fileName === 'index.html') index.source = source;
           else this.emitFile({ type: 'asset', fileName, source });

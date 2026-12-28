@@ -2,7 +2,7 @@ import { LANGUAGES } from '../data/i18n.js';
 import { PLACES } from '../data/places.js';
 import { esc } from '../lib/format.js';
 import { context, pageData, pathFor } from './context.js';
-import { header, footer, lightbox, planner } from './layout.js';
+import { header, footer, lightbox, planner, offline } from './layout.js';
 import { gallery, hero } from './photos.js';
 import { mapSection, picker, weekends } from './sections.js';
 import { directory } from './directory.js';
@@ -74,7 +74,8 @@ export function* pages(sources) {
           .replace('<html lang="zh-CN">', `<html lang="${language.htmlLang}">`)
           .replace(/<meta name="guide-page"\s*\/?>/, () => metadata(ctx, language, place, missing))
           .replace('<div id="app"></div>', () => `<div id="app">
-            ${header(ctx, place?.id)}
+            ${header(ctx, place?.id, missing)}
+            ${missing ? '' : offline(ctx)}
             ${body}
             ${footer(ctx)}
             ${missing ? '' : planner(ctx)}

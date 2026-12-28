@@ -4,7 +4,7 @@ import { pathFor } from './context.js';
 
 const REPO_URL = 'https://github.com/alanxiaofeifei/HaiPhong';
 
-export function header({ lang, home, t }, id) {
+export function header({ lang, home, t }, id, missing) {
   return `
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">${esc(t('skipToContent'))}</a>
@@ -26,6 +26,12 @@ export function header({ lang, home, t }, id) {
             <li><a class="site-nav-link" href="${home}#map-section">${esc(t('navMap'))}</a></li>
             <li><a class="site-nav-link" href="${home}#banking">${esc(t('navBanking'))}</a></li>
             <li><a class="site-nav-link" href="${home}#weekends">${esc(t('navWeekends'))}</a></li>
+            ${missing ? '' : `<li><button type="button" id="offline-open" class="site-nav-link" aria-haspopup="dialog"
+              aria-controls="offline-dialog" title="${esc(t('offlineMenu'))}" aria-label="${esc(t('offlineMenu'))}">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/>
+              </svg>
+              <span>${esc(t('offlineMenu'))}</span></button></li>`}
           </ul>
         </nav>
 
@@ -74,6 +80,34 @@ export function footer({ t }) {
         </div>
       </div>
     </footer>`;
+}
+
+export function offline({ t }) {
+  return `<aside id="offline-banner" class="container" role="status" hidden>
+      <span id="offline-message"></span>
+      <button type="button">${esc(t('offlineReload'))}</button>
+    </aside>
+    <dialog id="offline-dialog" closedby="any" aria-labelledby="offline-heading">
+      <form method="dialog" class="offline-heading">
+        <h2 id="offline-heading">${esc(t('offlineTitle'))}</h2>
+        <button class="icon-btn" aria-label="${esc(t('dialogClose'))}">×</button>
+      </form>
+      <div class="offline-body">
+        <p>${esc(t('offlineExplanation'))}</p>
+        <p>${esc(t('offlineLimits'))}</p>
+        <p id="offline-status" role="status"></p>
+        <progress hidden aria-label="${esc(t('offlineMenu'))}"></progress>
+        <p id="offline-feedback" role="status"></p>
+      </div>
+      <div class="offline-actions">
+        <button class="btn btn-secondary" id="offline-remove" type="button" hidden>${esc(t('offlineRemove'))}</button>
+        <button class="btn btn-primary" id="offline-save" type="button" disabled>${esc(t('offlineMenu'))}</button>
+      </div>
+    </dialog>
+    <dialog id="offline-alert" closedby="any" aria-labelledby="offline-reason">
+      <p id="offline-reason">${esc(t('offlineLimits'))}</p>
+      <form method="dialog"><button class="btn btn-primary">${esc(t('dialogClose'))}</button></form>
+    </dialog>`;
 }
 
 export function planner({ t }) {

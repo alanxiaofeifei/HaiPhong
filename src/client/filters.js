@@ -18,7 +18,7 @@ export function placeLink(id) {
 
 export function updateLinks() {
   const search = query().toString();
-  for (const link of document.querySelectorAll('.brand, .site-nav-link, [data-lang], [data-directory], [data-close-dialog], a[data-open-place]')) {
+  for (const link of document.querySelectorAll('.brand, a.site-nav-link, [data-lang], [data-directory], [data-close-dialog], a[data-open-place]')) {
     if (link.search.slice(1) !== search) link.search = search;
     if (link.hasAttribute('data-lang')) link.hash = location.hash;
   }
