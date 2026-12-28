@@ -38,7 +38,8 @@ export function pageData({ lang, home, loc }, place) {
     'offlineConfirm', 'offlineRemoved', 'offlineEarlier', 'offlineUnsupported', 'offlineSaved', 'offlineDisconnected',
     'offlineProgress', 'offlineDownload',
   ];
-  if (!place) keys.push('btnDetails', 'btnLocate', 'btnDirections', 'resultCount', 'noResults', 'reelSlideOf');
+  keys.push('reelPrev', 'reelNext', 'reelSlideOf');
+  if (!place) keys.push('btnDetails', 'btnLocate', 'btnDirections', 'resultCount', 'noResults');
   const labels = Object.fromEntries(keys.map((key) => [key, UI[lang][key]]));
   const credits = Object.fromEntries(Object.entries(IMAGES)
     .filter(([src, item]) => item.credit && (!place || src === place.image || src === place.menuImage?.src))
