@@ -29,10 +29,10 @@ export const ANCHORS = [
       en: 'Residence hub · Steps from Núi Đèo slope, Bạch Đằng strip & banks',
     },
     mapNote: {
-      'zh-CN': '提示：Google Maps 旧地标 “TUẤN TƯƠI” 显示未更新/歇业，导航或叫车请直接使用坐标定位。',
-      'zh-TW': '提醒：Google Maps 舊地標「TUẤN TƯƠI」顯示歇業/未更新，導航或叫車請直接使用座標定位。',
-      vi: 'Lưu ý: Ghim cũ "TUẤN TƯƠI" trên Maps chưa cập nhật, nên mở trực tiếp theo tọa độ.',
-      en: 'Note: The legacy "TUẤN TƯƠI" pin on Google Maps reads closed; always route by coordinates.',
+      'zh-CN': 'Google 地图的图钉与常用入口有偏差。叫车前，请核对实际上车点或坐标。',
+      'zh-TW': 'Google 地圖的圖釘位置和常用入口有落差。叫車前，請確認實際上車地點或座標。',
+      vi: 'Vị trí ghim trên Google Maps lệch so với lối vào thường dùng. Trước khi đặt xe, hãy kiểm tra lại điểm đón hoặc tọa độ.',
+      en: 'The Google Maps pin is offset from the usual entrance. Check the pickup point or coordinates before booking a ride.',
     },
   },
   {
