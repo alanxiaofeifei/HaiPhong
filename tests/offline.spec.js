@@ -21,7 +21,9 @@ async function save(page) {
   const save = page.locator('#offline-save');
   await expect(save).toBeEnabled();
   await save.press('Enter');
-  await expect(page.locator('#offline-status')).toContainText('MB', { timeout: 15000 });
+  // 更新时旧版容量会一直显示。必须等本次写入结束，再核对容量和操作按钮。
+  await expect(page.locator('#offline-dialog:has(progress[hidden]) #offline-status'))
+    .toContainText('MB', { timeout: 15000 });
   await expect(save).toBeEnabled();
   await expect(page.locator('#offline-feedback')).toBeEmpty();
   await page.keyboard.press('Escape');
