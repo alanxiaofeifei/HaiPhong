@@ -337,7 +337,10 @@ function getTierInfo(tier) {
 }
 
 function getMapsUrl(place) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.lat},${place.lng}`)}`;
+  const base = 'https://www.google.com/maps/search/?api=1&query=';
+  if (place.googlePlaceId === null) return base + encodeURIComponent(`${place.lat},${place.lng}`);
+  const query = `${place.name ?? place.label.vi}, ${place.address}`;
+  return `${base}${encodeURIComponent(query)}&query_place_id=${place.googlePlaceId}`;
 }
 
 function getCurrentColorScheme() {
@@ -575,7 +578,7 @@ function renderShell() {
               <span class="delivery-address" id="delivery-preview">${esc(getDeliveryOutput())}</span>
               <div class="delivery-actions">
                 <button type="button" class="btn btn-primary btn-sm" id="copy-delivery-addr">${esc(t('deliveryCopyBtn'))}</button>
-                <a class="btn btn-secondary btn-sm" id="delivery-map-link" href="${esc(deliveryAnchorObj.mapsUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('deliveryOpenMap'))}</a>
+                <a class="btn btn-secondary btn-sm" id="delivery-map-link" href="${esc(getMapsUrl(deliveryAnchorObj))}" target="_blank" rel="noopener noreferrer">${esc(t('deliveryOpenMap'))}</a>
               </div>
             </div>
           </div>
@@ -1389,7 +1392,7 @@ function updateMap() {
       <div class="map-popup">
         <span class="map-popup-title">${esc(loc(a.label))}</span>
         <span class="map-popup-meta">${esc(loc(a.roleNote))}</span>
-        <a class="map-popup-link" href="${esc(a.mapsUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
+        <a class="map-popup-link" href="${esc(getMapsUrl(a))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
       </div>`);
   }
 
@@ -1679,7 +1682,7 @@ function bindEvents() {
     const link = document.getElementById('delivery-map-link');
     if (preview) preview.textContent = getDeliveryOutput();
     const a = ANCHOR_BY_ID[state.deliveryAnchor] || ANCHOR_BY_ID.dorm;
-    if (link) link.href = a.mapsUrl;
+    if (link) link.href = getMapsUrl(a);
   };
   document.getElementById('delivery-anchor')?.addEventListener('change', (e) => {
     state.deliveryAnchor = e.target.value;

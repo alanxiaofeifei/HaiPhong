@@ -7,6 +7,7 @@ export const LANGS = ['zh-CN', 'zh-TW', 'vi', 'en'];
 // 指南覆盖的范围：海防市区到水原，超出就是坐标写错了
 const lat = z.number().min(20.8).max(21.05);
 const lng = z.number().min(106.55).max(106.85);
+const googlePlaceId = z.string().regex(/^ChIJ[\w-]{23}$/).nullable();
 
 const text = z.string().trim().min(1);
 const localized = (value) => z.strictObject(Object.fromEntries(LANGS.map((l) => [l, value])));
@@ -28,6 +29,7 @@ export const imageSchema = z
 
 export const placeSchema = z.strictObject({
   id,
+  googlePlaceId,
   name: text,
   category: z.enum(['dining', 'chinese_intl', 'cafe', 'grocery_mall', 'bank', 'leisure_health']),
   zone: z.enum(['walk10', 'walk30', 'haophuc_vsip', 'excursion']),
@@ -99,12 +101,12 @@ export const gallerySchema = z.strictObject({
 
 export const anchorSchema = z.strictObject({
   id,
+  googlePlaceId,
   lat,
   lng,
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   shortCode: text,
   image: imagePath.optional(),
-  mapsUrl: httpsUrl,
   plusCode: text,
   phone: z.string(),
   address: text,
