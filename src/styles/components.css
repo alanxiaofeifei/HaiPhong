@@ -2163,6 +2163,22 @@ dialog.lightbox-dialog[open] {
   border-radius: var(--radius-sm);
 }
 
+.lightbox-inner:has(.photo-steps) .lightbox-img-wrap {
+  block-size: 52dvb;
+  touch-action: pan-y pinch-zoom;
+}
+
+.lightbox-inner:has(.photo-steps) img { max-block-size: calc(52dvb - 1.5rem); }
+.photo-steps { padding-block: .4rem; font-size: .9rem; }
+.photo-steps .icon-btn {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  font-size: 1.3rem;
+  background: #1d2922;
+  color: inherit;
+  border-color: #ffffff38;
+}
+
 .lightbox-caption {
   padding: 0.85rem 1.1rem;
   font-size: 0.84rem;

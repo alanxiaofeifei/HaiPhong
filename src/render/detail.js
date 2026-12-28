@@ -11,6 +11,30 @@ function formatPaymentLabel(key, t) {
   return key;
 }
 
+// 补充照片随详情传递，只有切换到该张大图才请求文件。
+function photoSet(place, { t, loc, imageTag }) {
+  const name = loc(place.displayName);
+  function make(src, title, description) {
+    const { kind, credit } = IMAGES[src];
+    const label = kind === 'photo' && !credit ? t('teamPhotoCredit') : imageTag(src);
+    return {
+      src, title, credit,
+      alt: `${title} · ${imageTag(src)}`,
+      caption: [label, description].filter(Boolean).join(' · '),
+    };
+  }
+  const photos = [make(place.image, name, loc(place.mustTry))];
+  for (const { src, alt } of place.photos ?? []) {
+    photos.push(make(src, `${name} · ${loc(alt)}`));
+  }
+  if (place.menuImage) {
+    const { src, type } = place.menuImage;
+    const label = t(type === 'prices' ? 'pricesPhoto' : 'menuPhoto');
+    photos.push(make(src, `${label} · ${name}`));
+  }
+  return photos;
+}
+
 function menuPhoto(place, t, loc, image) {
   if (!place.menuImage) return '';
   const { src, type } = place.menuImage;
@@ -28,7 +52,10 @@ function menuPhoto(place, t, loc, image) {
       </button>`;
 }
 
-export function detail({ t, loc, imageTag, home, image }, place) {
+export function detail(ctx, place) {
+  const { t, loc, imageTag, home, image } = ctx;
+  const photos = photoSet(place, ctx);
+  const zoom = photos.length > 1 ? t('photoSetCount', { n: photos.length }) : t('viewFullPhoto');
   const tier = tierInfo(place.tier);
   const tierLabel = place.tier === 3 ? t('tierSignature') : place.tier === 2 ? t('tierChoice') : t('tierEssential');
   const dist = distance(place, ANCHORS[0], t);
@@ -38,12 +65,11 @@ export function detail({ t, loc, imageTag, home, image }, place) {
       type="button"
       class="dialog-hero-media"
       data-open-lightbox="${esc(place.image)}"
-      data-lightbox-title="${esc(loc(place.displayName))}"
-      data-lightbox-caption="${esc(loc(place.mustTry))}"
-      aria-label="${esc(t('viewFullPhoto'))}"
+      data-photo-set="${esc(JSON.stringify(photos))}"
+      aria-label="${esc(zoom)} · ${esc(photos[0].alt)}"
     >
-      <img ${image(place.image, 'min(94vw, 39rem)')} alt="${esc(loc(place.displayName))}" />
-      <span class="dialog-zoom-chip">${esc(t('viewFullPhoto'))} ↗</span>
+      <img ${image(place.image, 'min(94vw, 39rem)')} alt="${esc(photos[0].alt)}" />
+      <span class="dialog-zoom-chip">${esc(zoom)} ↗</span>
     </button>
 
     <div class="dialog-header">

@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [发布时入口文件加载失败](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [店铺详情多图](https://github.com/alanxiaofeifei/HaiPhong/issues/15)，下一次正式发布还需复查 [入口文件加载](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。
+
+## 发布期间的页面恢复（[PR 26](https://github.com/alanxiaofeifei/HaiPhong/pull/26)）
+
+- 已提交 `2b3a109`、`5df169c`。发布交替时主样式或脚本加载失败才检查同版资源，保留四语手动刷新入口。正在编辑或离线使用时不自动刷新。
+- 本地 124 项通过，预览的 390、768、1280 像素回归通过。首屏 JS 最大 23.1 KB、CSS 最大 9.7 KB。未测实体手机或 Safari。
+- 已于 2026-12-28 合并到 `main`（`1413643`）。GitHub PR 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。部署后 390 和 1280 像素首次打开，首页、样式、脚本均返回 200，无额外探测。浏览器内模拟四语故障后在原网址恢复，保留筛选。离线版更新及断网访问通过。第二次发布检查记录在 [#21](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。
 
 ## 离线更新测试（[PR 25](https://github.com/alanxiaofeifei/HaiPhong/pull/25)）
 

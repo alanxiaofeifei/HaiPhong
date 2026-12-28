@@ -52,11 +52,21 @@ export const placeSchema = z.strictObject({
   inspectorNote: loc,
   tags: localized(z.array(text).min(1)),
   image: imagePath,
+  // 封面以外的本店照片。放大时按数组顺序查看，不在列表中加载。
+  photos: z.array(z.strictObject({ src: imagePath, alt: loc })).min(1).optional(),
   // 菜单或价目表照片，显示在详情里，不当封面
   menuImage: z.strictObject({ src: imagePath, type: z.enum(['menu', 'prices']) }).optional(),
   // 核实记录。旧数据没有，先不强制；每次更新某家店时补上
   verifiedAt: date.optional(),
   sources: z.array(httpsUrl).min(1).optional(),
+}).refine((p) => !p.photos || (p.verifiedAt && p.sources), {
+  message: '补充店铺照片时必须填写 verifiedAt 和 sources',
+}).refine((p) => {
+  const images = [p.image, ...(p.photos ?? []).map((item) => item.src)];
+  if (p.menuImage) images.push(p.menuImage.src);
+  return new Set(images).size === images.length;
+}, {
+  message: '封面、补充照片、菜单或价目表不能重复',
 });
 
 const cardTerms = z.strictObject({

@@ -99,23 +99,84 @@ export function setupLightbox() {
   const dialog = document.getElementById('lightbox-dialog');
   const content = document.getElementById('lightbox-content');
   bindDialogBackdropFallback(dialog);
+  let opener, touch;
+  let photos = [];
+  let current = 0;
+
+  function show(index) {
+    current = (index + photos.length) % photos.length;
+    const { src, title, alt, caption, credit } = photos[current];
+    content.querySelector('h2').textContent = title;
+    const img = content.querySelector('img');
+    img.alt = alt;
+    img.src = src;
+    const note = content.querySelector('.lightbox-caption');
+    note.hidden = !caption && !credit;
+    note.innerHTML = `${esc(caption)} ${imageCredit(credit, t)}`;
+    if (photos.length > 1) {
+      content.querySelector('[role=status]').textContent = t('reelSlideOf', { i: current + 1, n: photos.length });
+    }
+  }
+
+  dialog.addEventListener('close', () => {
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    photos = [];
+    opener = touch = null;
+  });
+  dialog.addEventListener('keydown', (event) => {
+    if (photos.length < 2 || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  function horizontal(point) {
+    if (!touch || window.visualViewport?.scale > 1) return 0;
+    const x = point.clientX - touch.clientX;
+    const y = point.clientY - touch.clientY;
+    return Math.abs(x) > Math.abs(y) * 1.5 ? x : 0;
+  }
+  dialog.addEventListener('touchstart', (event) => {
+    touch = photos.length > 1 && event.touches.length === 1 && event.target.closest('.lightbox-img-wrap')
+      ? event.touches[0] : null;
+  }, { passive: true });
+  // 横向手势由相册处理，避免浏览器惯性滚动吞掉紧接着的轻点。保留纵向滚动和双指缩放。
+  dialog.addEventListener('touchmove', (event) => {
+    if (event.cancelable && event.touches.length === 1 && Math.abs(horizontal(event.touches[0])) > 8) {
+      event.preventDefault();
+    }
+  }, { passive: false });
+  dialog.addEventListener('touchcancel', () => { touch = null; });
+  dialog.addEventListener('touchend', (event) => {
+    const x = horizontal(event.changedTouches[0]);
+    touch = null;
+    if (Math.abs(x) > 40) show(current + (x < 0 ? 1 : -1));
+  }, { passive: true });
   document.addEventListener('click', (event) => {
-    if (event.target.closest('[data-close-lightbox]')) dialog.close();
+    if (event.target.closest('[data-close-lightbox]')) return dialog.close();
+    const step = event.target.closest('[data-photo-step]');
+    if (step && dialog.open) return show(current + Number(step.dataset.photoStep));
     const trigger = event.target.closest('[data-open-lightbox]');
     if (!trigger) return;
+    opener = trigger;
     const { openLightbox: src, lightboxTitle: title, lightboxCaption: caption } = trigger.dataset;
-    const credit = page.credits[src];
+    const set = trigger.closest('#place-dialog-content')?.querySelector('[data-photo-set]');
+    photos = set ? JSON.parse(set.dataset.photoSet) : [{ src, title, alt: title, caption, credit: page.credits[src] }];
     content.innerHTML = `
       <div class="lightbox-top">
-        <h2 id="lightbox-title" style="font-size:1.05rem;color:#fcfdfb">${esc(title)}</h2>
+        <h2 id="lightbox-title" style="font-size:1.05rem;color:#fcfdfb"></h2>
         <button type="button" class="icon-btn" style="background:#1d2922;color:#fcfdfb;border-color:rgba(255,255,255,0.22)" data-close-lightbox aria-label="${esc(t('dialogClose'))}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="lightbox-img-wrap">
-        <img src="${esc(src)}" alt="${esc(title)}" />
-      </div>
-      ${caption || credit ? `<p class="lightbox-caption">${esc(caption)} ${imageCredit(credit, t)}</p>` : ''}`;
+      <div class="lightbox-img-wrap"><img alt="" /></div>
+      ${photos.length > 1 ? `<div class="lightbox-top photo-steps">
+        <button type="button" class="icon-btn" data-photo-step="-1" aria-label="${esc(t('reelPrev'))}">←</button>
+        <span role="status" aria-atomic="true"></span>
+        <button type="button" class="icon-btn" data-photo-step="1" aria-label="${esc(t('reelNext'))}">→</button>
+      </div>` : ''}
+      <p class="lightbox-caption"></p>`;
+    show(photos.findIndex((photo) => photo.src === src));
     dialog.showModal();
+    dialog.scrollTop = 0;
   });
 }

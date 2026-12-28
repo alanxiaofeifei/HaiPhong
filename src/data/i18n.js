@@ -192,6 +192,8 @@ export const UI = {
     savedToast: '已加入我的收藏',
     unsavedToast: '已取消收藏',
     viewFullPhoto: '放大查看原图',
+    photoSetCount: '查看 {n} 张图',
+    teamPhotoCredit: '同事实拍 · 仅供本站展示',
 
     mapEyebrow: '互动地图',
     mapTitle: '2 km 半小时步行圈实景分布',
@@ -438,6 +440,8 @@ export const UI = {
     savedToast: '已加入我的收藏',
     unsavedToast: '已取消收藏',
     viewFullPhoto: '放大查看原圖',
+    photoSetCount: '查看 {n} 張圖片',
+    teamPhotoCredit: '同事實拍 · 僅授權本站使用',
 
     mapEyebrow: '互動地圖',
     mapTitle: '2 km 半小時步行圈分佈',
@@ -684,6 +688,8 @@ export const UI = {
     savedToast: 'Đã lưu vào mục yêu thích',
     unsavedToast: 'Đã bỏ lưu',
     viewFullPhoto: 'Xem ảnh lớn',
+    photoSetCount: 'Xem {n} ảnh',
+    teamPhotoCredit: 'Ảnh đồng nghiệp chụp · Chỉ dùng trên trang này',
 
     mapEyebrow: 'Bản đồ tương tác',
     mapTitle: 'Vòng tròn đi bộ 30 phút (2 km)',
@@ -930,6 +936,8 @@ export const UI = {
     savedToast: 'Added to Saved',
     unsavedToast: 'Removed from Saved',
     viewFullPhoto: 'View full photo',
+    photoSetCount: 'View {n} images',
+    teamPhotoCredit: 'Photo by a colleague · For this site only',
 
     mapEyebrow: 'Interactive Map',
     mapTitle: '2 km walking ring in real coordinates',
