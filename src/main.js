@@ -1,9 +1,10 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/ink.css';
 
 import { page, readFavorites, state } from './client/model.js';
-import { toggleColorScheme, updateThemeButton, copyText, setupScrollEnhancements, setupResponsiveNav } from './client/ui.js';
+import { toggleColorScheme, updateThemeButton, copyText, setupScrollEnhancements, setupResponsiveNav, setupHarbour } from './client/ui.js';
 import { setupPhotoCarousel } from './client/carousel.js';
 import { setupPicker } from './client/picker.js';
 import { setupLazyMap, focusPlaceOnMap } from './client/map.js';
@@ -26,6 +27,8 @@ document.querySelectorAll('[data-lang]').forEach((link) => {
 
 document.getElementById('theme-toggle').addEventListener('click', toggleColorScheme);
 updateThemeButton();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThemeButton);
+setupHarbour();
 setupResponsiveNav();
 setupScrollEnhancements();
 

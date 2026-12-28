@@ -60,6 +60,11 @@ export function header({ lang, home, t }, id) {
 
 export function footer({ t }) {
   return `
+    <div class="ink-scene" aria-hidden="true">
+      <canvas data-layer="paint"></canvas>
+      <canvas data-layer="boat"></canvas>
+      <i class="ink-lamp"></i>
+    </div>
     <footer class="site-footer">
       <div class="container footer-inner">
         <p>${esc(t('footerNote'))}</p>

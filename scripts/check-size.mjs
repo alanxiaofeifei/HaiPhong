@@ -63,6 +63,10 @@ function measure(file) {
   if (!file.startsWith('en/') && html.includes('id="directory-search"')) {
     for (const index of files.filter((path) => /guide-search-aliases-.*\.js$/.test(path))) include('/' + index);
   }
+  // 短页打开时可能直接看到页尾，把山水画的延迟资源也算入首屏。
+  if (!html.includes('id="directory-search"') && html.includes('class="ink-scene"')) {
+    for (const path of files.filter((path) => /\/harbour-.*\.(js|css)$/.test(path))) include('/' + path);
+  }
   const styles = [
     ...Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi), (m) => m[1]),
     ...Array.from(html.matchAll(/\sstyle="([^"]*)"/gi), (m) => m[1]),

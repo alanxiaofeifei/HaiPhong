@@ -53,6 +53,7 @@ export function updateThemeButton() {
   const btn = document.getElementById('theme-toggle');
   if (!btn) return;
   const isDark = getCurrentColorScheme() === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
   btn.setAttribute('aria-label', isDark ? t('switchToLight') : t('switchToDark'));
   btn.setAttribute('title', isDark ? t('switchToLight') : t('switchToDark'));
   btn.innerHTML = isDark
@@ -170,4 +171,15 @@ export function bindDialogBackdropFallback(dialog) {
     if (downOnBackdrop && e.target === dialog) dialog.close();
     downOnBackdrop = false;
   });
+}
+
+// 预留画布高度，靠近页尾时才下载和绘制。画布是装饰，不影响指南操作。
+export function setupHarbour() {
+  const host = document.querySelector('.ink-scene');
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    import('./ink/harbour.js').then(({ mountHarbour }) => mountHarbour(host)).catch(console.warn);
+  });
+  observer.observe(host);
 }

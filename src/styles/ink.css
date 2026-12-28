@@ -1,0 +1,50 @@
+.hero-title,
+.section-title {
+  position: relative;
+  width: fit-content;
+}
+
+/* 与 alanzhu.dev 的标题共用笔触，定位在字框外，不改变标题高度。 */
+:is(.hero-title, .section-title)::after {
+  content: '';
+  position: absolute;
+  inset: auto auto -0.38rem 0;
+  width: min(100%, 7em);
+  height: 6px;
+  background: var(--accent);
+  mask: url('/ink/brush.svg') center / 100% 100% no-repeat;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* 给 Thủy Nguyên 等标题中伸到基线以下的字母留出空间。 */
+:is(:lang(vi), :lang(en)):is(.hero-title, .section-title)::after {
+  bottom: calc(-6px - 0.14em);
+}
+
+.section-title:is(:lang(vi), :lang(en)) {
+  margin-bottom: 0.14em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hp-brush {
+    from { transform: scaleX(0); }
+  }
+  .hero-title::after {
+    animation: hp-brush 760ms var(--ease-out) both;
+  }
+  @supports (animation-timeline: view()) {
+    .section-title::after {
+      animation: hp-brush auto var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 23%;
+    }
+  }
+}
+
+.ink-scene {
+  position: relative;
+  overflow: clip;
+  pointer-events: none;
+  height: clamp(17rem, 34vw, 27rem);
+}

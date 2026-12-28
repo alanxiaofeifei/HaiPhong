@@ -89,3 +89,58 @@ for (const [lang, path] of [['zh-cn', '/'], ['zh-tw', '/zh-tw/'], ['vi', '/vi/']
     expect(files[0]).toContain(`${baseURL}/assets/noto-serif-sc-${lang}-`);
   });
 }
+
+test('页尾按需加载，减少动态效果下笔触、山水和船保持静止，绘制不挤动正文', async ({ page, baseURL }) => {
+  const resources = [];
+  page.on('request', (req) => {
+    if (['script', 'stylesheet', 'font'].includes(req.resourceType())) resources.push(req.url());
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const scene = page.locator('.ink-scene');
+  const paint = scene.locator('[data-layer="paint"]');
+  const layout = () => page.evaluate(() => [
+    document.documentElement.scrollHeight,
+    document.querySelector('.ink-scene').clientHeight,
+    document.querySelector('.site-footer').offsetTop,
+  ]);
+  const animations = () => page.evaluate(() => document.getAnimations().length);
+  const initial = await layout();
+  expect(resources.some((url) => url.includes('harbour-'))).toBe(false);
+  expect(await page.locator('h1').evaluate((el) => getComputedStyle(el, '::after').maskImage)).toContain('/ink/brush.svg');
+  expect(await animations()).toBe(0);
+  await expect(scene).toHaveCSS('pointer-events', 'none');
+  await scene.scrollIntoViewIfNeeded();
+  await expect(scene).toHaveAttribute('data-painted', 'true');
+  expect(await layout()).toEqual(initial);
+  expect(await animations()).toBe(0);
+  expect(resources.some((url) => url.includes('harbour-'))).toBe(true);
+  expect(resources.filter((url) => !url.startsWith(baseURL + '/'))).toEqual([]);
+  const filled = await scene.locator('canvas').evaluateAll((layers) => layers.map((canvas) =>
+    canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v, i) => i % 4 === 3 && v)));
+  expect(filled).toEqual([true, true]);
+  const oldLayer = await paint.elementHandle();
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await oldLayer.evaluate((el) => el.isConnected)).toBe(false);
+  await expect(paint).toHaveCount(1);
+  expect(await layout()).toEqual(initial);
+  const oldWidth = await paint.evaluate((canvas) => canvas.width);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect.poll(() => paint.evaluate((canvas) => canvas.width)).not.toBe(oldWidth);
+  expect(await animations()).toBe(0);
+});
+
+test('开启减少动态效果会停止正在运行的山水和滚动动画', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const scene = page.locator('.ink-scene');
+  await scene.scrollIntoViewIfNeeded();
+  await expect(scene.locator('[data-layer="boat"]')).toHaveCSS('animation-name', 'ink-bob');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(scene).toHaveAttribute('data-painted', 'true');
+  await expect(scene.locator('[data-layer="paint"]')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+});

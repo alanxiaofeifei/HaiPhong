@@ -1,0 +1,53 @@
+/* alanzhu.dev/ink/home.css 中的画布、船和灯光。容器高度由首屏样式预留。 */
+.ink-scene canvas {
+  position: absolute;
+  left: 0;
+}
+
+.ink-scene [data-layer="paint"] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(transparent, #000 22%, #000 84%, transparent 99%);
+}
+
+.ink-scene [data-layer="boat"] {
+  opacity: 0;
+  transform-origin: 47% 70%;
+}
+
+.ink-scene[data-painted] [data-layer="boat"] {
+  opacity: 1;
+}
+
+.ink-lamp {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle closest-side, rgb(255 190 92 / 46%), rgb(255 176 70 / 15%) 38%, rgb(255 176 70 / 4%) 68%, transparent);
+  opacity: 0;
+}
+
+.ink-scene[data-painted] .ink-lamp {
+  opacity: 0.32;
+}
+
+[data-theme="dark"] .ink-scene[data-painted] .ink-lamp {
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ink-bob {
+    50% { rotate: 1.6deg; transform: translateY(3px); }
+  }
+
+  .ink-scene [data-layer="boat"] {
+    transition: opacity 900ms var(--ease-out);
+    animation: ink-bob 6.5s ease-in-out infinite;
+  }
+
+  .ink-lamp {
+    transition: opacity 1200ms var(--ease-out) 300ms;
+  }
+}
