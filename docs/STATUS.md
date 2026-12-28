@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前修复 [周末路线配图遮挡](https://github.com/alanxiaofeifei/HaiPhong/issues/14)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [关闭店铺后回到原阅读位置](https://github.com/alanxiaofeifei/HaiPhong/issues/33)。
+
+## 周末路线配图（[PR 32](https://github.com/alanxiaofeifei/HaiPhong/pull/32)）
+
+- 已提交 `0b8ac43`、`9be531d`。手机和平板上配图随页面自然滚出，960 像素及以上保留左侧图片跟随。原图、路线、店铺和导航逻辑未变。
+- 本地 166 项通过。新增 10 项滚动测试，修复前 6 项复现遮挡，修复后全部通过。预览的 390、768、959、960 和 1280 像素均逐个打开 4 条路线里的 15 个站点。未测实体手机或 Safari。
+- 已于 2026-12-28 合并到 `main`（`a6eac20`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。五种宽度都能读到并点开正确的站点，向上滚动能重新看到配图。首次关闭详情后跳回分区开头的问题在改动前也存在，另见 [#33](https://github.com/alanxiaofeifei/HaiPhong/issues/33)。
 
 ## 窄屏页头（[PR 31](https://github.com/alanxiaofeifei/HaiPhong/pull/31)）
 
