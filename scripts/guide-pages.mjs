@@ -1,7 +1,14 @@
 import { readFile } from 'node:fs/promises';
+import { withTitleFonts } from './fonts.mjs';
 import { buildImages } from './images.mjs';
 import { pages } from '../src/render/page.js';
 import { PLACES } from '../src/data/places.js';
+
+async function renderSite(template, sources) {
+  const documents = new Map();
+  for (const [file, render] of pages(sources)) documents.set(file, render(template));
+  return { documents, fonts: await withTitleFonts(documents) };
+}
 
 // Vite 负责打包和带哈希的资源路径。只替换最终模板，所有页面共用一份 JS 和 CSS。
 export function guidePages() {
@@ -21,31 +28,39 @@ export function guidePages() {
       async handler(_, bundle) {
         const sources = await buildImages((asset) => this.emitFile(asset));
         const index = bundle['index.html'];
-        const template = index.source;
-        for (const [fileName, render] of pages(sources)) {
-          const source = render(template);
+        const { documents, fonts } = await renderSite(index.source, sources);
+        for (const [fileName, source] of [...documents, ...fonts]) {
           if (fileName === 'index.html') index.source = source;
           else this.emitFile({ type: 'asset', fileName, source });
         }
       },
     },
     configureServer(server) {
-      const routes = new Map(pages());
+      let site;
+      async function prepare() {
+        const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+        return renderSite(await server.transformIndexHtml('/index.html', source));
+      }
       server.middlewares.use(async (req, res, next) => {
-        if (!req.headers.accept?.includes('text/html')) return next();
         const { pathname, search } = new URL(req.url, 'http://localhost');
         const path = pathname.slice(1);
+        const font = path.startsWith('assets/noto-serif-sc-') || path === 'fonts/OFL.txt';
+        if (!font && !req.headers.accept?.includes('text/html')) return next();
+        site ??= prepare();
+        const { documents: routes, fonts } = await site;
+        if (fonts.has(path)) {
+          res.writeHead(200, { 'Content-Type': path.endsWith('.woff2') ? 'font/woff2' : 'text/plain' });
+          return res.end(fonts.get(path));
+        }
         if (routes.has(path + '/index.html')) {
           res.writeHead(308, { Location: pathname + '/' + search });
           return res.end();
         }
         const page = routes.get(pathname.endsWith('/') ? path + 'index.html' : path);
         const lang = path.split('/')[0];
-        const render = page ?? routes.get(`${lang}/404.html`) ?? routes.get('404.html');
-        const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-        const template = await server.transformIndexHtml('/index.html', source);
+        const html = page ?? routes.get(`${lang}/404.html`) ?? routes.get('404.html');
         res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(render(template));
+        res.end(html);
       });
     },
   };

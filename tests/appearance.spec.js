@@ -67,3 +67,25 @@ for (const colorScheme of ['light', 'dark']) {
     expect(await dialog.evaluate(contrastProblems)).toEqual([]);
   });
 }
+
+for (const [lang, path] of [['zh-cn', '/'], ['zh-tw', '/zh-tw/'], ['vi', '/vi/'], ['en', '/en/']]) {
+  test(`${lang} 的标题只加载一份对应的本地字体`, async ({ page, baseURL }) => {
+    const files = [];
+    page.on('request', (req) => {
+      if (req.resourceType() === 'font') files.push(req.url());
+    });
+    await page.goto(path);
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const heading = document.querySelector('h1');
+      return {
+        family: getComputedStyle(heading).fontFamily,
+        available: [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family),
+      };
+    });
+    expect(loaded.family).toMatch(/^"Guide Serif"/);
+    expect(loaded.available).toEqual(['Guide Serif']);
+    expect(files).toHaveLength(1);
+    expect(files[0]).toContain(`${baseURL}/assets/noto-serif-sc-${lang}-`);
+  });
+}

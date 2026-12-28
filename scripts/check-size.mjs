@@ -3,11 +3,12 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { parseAst } from 'vite';
 
-const LIMITS_KB = { js: 30, css: 10, image: 240 };
+const LIMITS_KB = { js: 30, css: 10, image: 240, font: 80 };
 const dir = new URL('../.cloudflare/output/v1/workers/default/assets/', import.meta.url);
 const files = readdirSync(dir, { recursive: true }).map((f) => f.replaceAll('\\', '/'));
 const pages = files.filter((f) => f.endsWith('.html'));
 const cache = new Map();
+const fonts = new Map();
 const read = (file) => readFileSync(new URL(file, dir), 'utf8');
 const gzip = (source) => source ? gzipSync(source).length / 1000 : 0;
 if (!pages.includes('index.html')) throw new Error('没有找到首页，请先运行 npm run build');
@@ -19,6 +20,13 @@ function imports(code) {
 
 function measure(file) {
   const html = read(file);
+  const lang = html.match(/<html lang="([^"]+)"/)[1].toLowerCase();
+  const font = html.match(/as="font"[^>]+href="\/([^"]+\.woff2)"/)?.[1];
+  if (!font?.startsWith(`assets/noto-serif-sc-${lang}-`) || !html.includes(`url("/${font}")`)) {
+    throw new Error(`${file} 没有预加载和使用本语言的标题字体`);
+  }
+  if (fonts.has(lang) && fonts.get(lang) !== font) throw new Error(`${lang} 加载了多份标题字体`);
+  fonts.set(lang, font);
   const size = { js: 0, css: 0 };
   const seen = new Set();
   const origin = 'https://haiphong.alanzhu.dev/';
@@ -70,6 +78,9 @@ const rows = ['js', 'css'].map((type) => {
   const largest = sizes.reduce((a, b) => a[type] > b[type] ? a : b);
   return [`首屏 ${type.toUpperCase()}（gzip，${largest.file}）`, largest[type], LIMITS_KB[type]];
 });
+for (const [lang, font] of fonts) {
+  rows.push([`${lang} 标题字体`, statSync(new URL(font, dir)).size / 1000, LIMITS_KB.font]);
+}
 rows.push(...files.filter((f) => f.startsWith('images/'))
   .map((f) => [f, statSync(new URL(f, dir)).size / 1000, LIMITS_KB.image])
   .sort((a, b) => b[1] - a[1])
