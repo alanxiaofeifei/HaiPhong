@@ -7,6 +7,7 @@ export default defineConfig(({ isPreview }) => ({
     name: 'haiphong-guide',
     entrypoint,
     compatibilityDate: '2026-12-27',
+    ...(!isPreview && { placement: { region: 'aws:ap-southeast-1' } }),
     // 每个 PR 的预览网址是 <分支名>.haiphong.alanzhu.dev。
     // 不用 workers.dev 做预览：那种网址会带上账号名，而 PR 是公开的。
     domains: [{ hostname: 'haiphong.alanzhu.dev', production: true, previews: true }],
@@ -26,6 +27,7 @@ export default defineConfig(({ isPreview }) => ({
         ACCESS_TEAM_DOMAIN: bindings.secret(),
         ACCESS_AUD: bindings.secret(),
         FEEDBACK_READ_TOKEN: bindings.secret(),
+        OPENAI_API_KEY: bindings.secret(),
       }),
     },
     // 越南时间 00:00 清理前一天的限流记录。
