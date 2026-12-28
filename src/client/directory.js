@@ -3,13 +3,30 @@ import { centerOnAnchor, updateMap } from './map.js';
 import { renderPickerResult } from './picker.js';
 import { withViewTransition } from './ui.js';
 import { updateFavorites } from './favorites.js';
+import { readFilters, syncFilters, updateLinks } from './filters.js';
 
 // 保留静态卡片和触发按钮。筛选只移动已有节点，避免重新解析整份 HTML。
 const cards = new Map(Array.from(document.querySelectorAll('[data-place-card]'), (card) => [card.dataset.placeCard, card]));
+let lastSearch;
+
+// 旧版支持用英语标签搜店。其他语言只在需要时才取这个索引。
+let aliasesRequested = false;
+function loadSearchAliases() {
+  if (aliasesRequested || state.lang === 'en' || !/[a-z]/i.test(state.search)) return;
+  aliasesRequested = true;
+  import('virtual:guide-search-aliases').then(({ default: aliases }) => {
+    for (const p of places) p.search += ' ' + aliases[p.id];
+    renderDirectory();
+  }).catch(() => {
+    // 网络中断时仍能搜索本页的店名、地址和本地化说明。
+    aliasesRequested = false;
+  });
+}
 
 export function renderDirectory() {
   const grid = document.getElementById('places-grid');
   if (!grid) return;
+  loadSearchAliases();
   const list = getFilteredPlaces();
   const nodes = list.map((p) => {
     const card = cards.get(p.id);
@@ -29,11 +46,28 @@ export function renderDirectory() {
     }
   }
   updateFavorites(grid);
+  if (!history.state?.place) {
+    syncFilters();
+    lastSearch = location.search;
+  }
   updateMap();
 }
 
 export function setupDirectory() {
   const input = document.getElementById('directory-search');
+  input.value = state.search;
+  window.addEventListener('popstate', () => {
+    if (history.state?.place) return;
+    if (location.search === lastSearch) return updateLinks();
+    const anchor = state.anchor;
+    readFilters();
+    input.value = state.search;
+    renderDirectory();
+    if (anchor !== state.anchor) {
+      renderPickerResult();
+      centerOnAnchor();
+    }
+  });
   for (const place of places) {
     const summary = cards.get(place.id).querySelector('.card-summary').textContent;
     place.search = [place.search, place.displayName, summary].join(' ').toLowerCase();

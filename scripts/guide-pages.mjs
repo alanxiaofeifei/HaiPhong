@@ -1,11 +1,20 @@
 import { readFile } from 'node:fs/promises';
 import { pages } from '../src/render/page.js';
+import { PLACES } from '../src/data/places.js';
 
 // Vite 负责打包和带哈希的资源路径。只替换最终模板，所有页面共用一份 JS 和 CSS。
 export function guidePages() {
   return {
     name: 'guide-pages',
     applyToEnvironment: (env) => env.name === 'client',
+    resolveId(id) {
+      if (id === 'virtual:guide-search-aliases') return '\0' + id;
+    },
+    load(id) {
+      if (id !== '\0virtual:guide-search-aliases') return;
+      const aliases = Object.fromEntries(PLACES.map((p) => [p.id, p.tags.en.join(' ').toLowerCase()]));
+      return `export default ${JSON.stringify(aliases)}`;
+    },
     generateBundle: {
       order: 'post',
       handler(_, bundle) {

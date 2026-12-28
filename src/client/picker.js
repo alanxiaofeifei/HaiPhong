@@ -1,5 +1,6 @@
 import { esc, rating, tierInfo } from '../lib/format.js';
-import { page, places, placeById, state, t, travel } from './model.js';
+import { places, placeById, state, t, travel } from './model.js';
+import { placeLink } from './filters.js';
 import { prefersReducedMotion } from './ui.js';
 
 let shuffleTimer = null;
@@ -93,7 +94,7 @@ export function renderPickerResult(shuffling = false) {
           ${esc(rating(place, t))} · ${esc(dist.label)} · ${esc(place.priceRangeVnd)}
         </div>
         <div class="picker-result-actions">
-          <a class="btn btn-secondary btn-sm" href="${page.home}p/${place.id}/" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</a>
+          <a class="btn btn-secondary btn-sm" href="${esc(placeLink(place.id))}" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</a>
           <button type="button" class="btn btn-ghost btn-sm" data-locate-place="${esc(place.id)}">${esc(t('btnLocate'))}</button>
         </div>
       </div>

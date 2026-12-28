@@ -1,6 +1,7 @@
 import { anchorById, page, placeById, state, t, travel } from './model.js';
 import { bindDialogBackdropFallback } from './ui.js';
 import { updateFavorites } from './favorites.js';
+import { placeLink } from './filters.js';
 import { esc, imageCredit } from '../lib/format.js';
 
 function setDistance(root, place) {
@@ -21,6 +22,16 @@ export function setupDetails() {
   const homeMeta = [...document.head.querySelectorAll(selector)];
   let opener;
   let pending;
+  let returning = false;
+
+  function restoreFocus() {
+    // 浏览器在 popstate 之后还会恢复锚点和滚动位置，等它完成再聚焦。
+    requestAnimationFrame(() => {
+      if (dialog.open) return;
+      const target = opener?.isConnected ? opener : document.getElementById('directory-search');
+      target.focus({ preventScroll: true });
+    });
+  }
 
   function replaceMeta(nodes) {
     document.head.querySelectorAll(selector).forEach((el) => el.remove());
@@ -41,16 +52,16 @@ export function setupDetails() {
       const article = doc.getElementById('place-dialog-content');
       if (article?.dataset.place !== id) throw new Error('详情与链接不符');
       if (request.signal.aborted) return;
-      if (navigate) history.pushState({ place: id }, '', path + location.search);
+      if (navigate) history.pushState({ place: id }, '', placeLink(id));
       replaceMeta(doc.head.querySelectorAll(selector));
       dialog.replaceChildren(article);
       setDistance(dialog, place);
       updateFavorites(dialog);
       dialog.showModal();
       dialog.scrollTop = 0;
-    } catch (error) {
+    } catch {
       // 请求中断可重试；站点更新时仍能按普通链接打开完整页面。
-      if (!request.signal.aborted) location.assign(path + location.search);
+      if (!request.signal.aborted) location.assign(placeLink(id));
     }
   }
 
@@ -68,14 +79,19 @@ export function setupDetails() {
   });
   dialog.addEventListener('close', () => {
     replaceMeta(homeMeta);
-    if (history.state?.place) history.back();
-    const target = opener?.isConnected ? opener : document.getElementById('directory-search');
-    target.focus({ preventScroll: true });
+    if (history.state?.place) {
+      returning = true;
+      history.back();
+    } else restoreFocus();
   });
   window.addEventListener('popstate', () => {
     pending?.abort();
     if (history.state?.place) open(history.state.place, false);
     else if (dialog.open) dialog.close();
+    else if (returning) {
+      returning = false;
+      restoreFocus();
+    }
   });
 }
 

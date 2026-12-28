@@ -1,5 +1,6 @@
 import { esc, rating } from '../lib/format.js';
-import { anchors, anchorById, categories, getFilteredPlaces, page, placeById, state, t, travel } from './model.js';
+import { anchors, anchorById, categories, getFilteredPlaces, placeById, state, t, travel } from './model.js';
+import { placeLink } from './filters.js';
 
 const categoryColorById = Object.fromEntries(categories.map((c) => [c.id, c.color]));
 
@@ -108,7 +109,7 @@ export function updateMap() {
       <div class="map-popup">
         <span class="map-popup-title">${esc(p.displayName)}</span>
         <span class="map-popup-meta">${esc(rating(p, t))} · ${esc(dist.label)}</span>
-        <a class="map-popup-link" href="${page.home}p/${p.id}/" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))} →</a>
+        <a class="map-popup-link" href="${esc(placeLink(p.id))}" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))} →</a>
       </div>`);
     mapMarkersById.set(p.id, marker);
   }
