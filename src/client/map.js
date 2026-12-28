@@ -1,13 +1,10 @@
-import { ANCHORS, ANCHOR_BY_ID } from '../data/anchors.js';
-import { CATEGORY_META } from '../data/places.js';
-import { esc, getMapsUrl } from '../lib/format.js';
-import { state, placeById, t, loc, computeDistanceInfo, getRatingSummary, getFilteredPlaces } from './model.js';
+import { esc, rating } from '../lib/format.js';
+import { anchors, anchorById, categories, getFilteredPlaces, page, placeById, state, t, travel } from './model.js';
 
-const categoryColorById = Object.fromEntries(CATEGORY_META.map((c) => [c.id, c.color]));
+const categoryColorById = Object.fromEntries(categories.map((c) => [c.id, c.color]));
 
 let L = null; // Leaflet，地图快滚到时才下载
 let leafletPromise = null;
-let mapObserver = null;
 let mapInstance = null;
 let mapLayerGroup = null;
 let mapMarkersById = new Map();
@@ -28,15 +25,13 @@ async function ensureMap() {
 }
 
 export function setupLazyMap() {
-  mapObserver?.disconnect();
-  mapObserver = null;
   const el = document.getElementById('leaflet-map');
   if (!el) return;
   if (L) {
     updateMap();
     return;
   }
-  mapObserver = new IntersectionObserver(
+  const mapObserver = new IntersectionObserver(
     (entries, observer) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       ensureMap().then(() => observer.disconnect(), console.warn);
@@ -51,10 +46,10 @@ export function updateMap() {
   const el = document.getElementById('leaflet-map');
   if (!L || !el) return;
 
-  if (!mapInstance || mapInstance._container !== el) {
+  if (!mapInstance || mapInstance.getContainer() !== el) {
     if (mapInstance) mapInstance.remove();
-    const active = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
-    mapInstance = L.map(el, { scrollWheelZoom: false }).setView([active.lat, active.lng], 14);
+    const active = anchorById.get(state.anchor);
+    mapInstance = L.map(el, { scrollWheelZoom: false }).setView([active.lat, active.lng], active.id === 'vsip' ? 13 : 14);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       maxZoom: 19,
@@ -65,7 +60,7 @@ export function updateMap() {
   mapLayerGroup.clearLayers();
   mapMarkersById = new Map();
 
-  const activeAnchor = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
+  const activeAnchor = anchorById.get(state.anchor);
 
   L.circle([activeAnchor.lat, activeAnchor.lng], {
     radius: 2000,
@@ -76,7 +71,7 @@ export function updateMap() {
     fillOpacity: 0.05,
   }).addTo(mapLayerGroup);
 
-  for (const a of ANCHORS) {
+  for (const a of anchors) {
     const isCurrent = a.id === activeAnchor.id;
     const size = isCurrent ? 32 : 24;
     const icon = L.divIcon({
@@ -90,9 +85,9 @@ export function updateMap() {
     );
     m.bindPopup(`
       <div class="map-popup">
-        <span class="map-popup-title">${esc(loc(a.label))}</span>
-        <span class="map-popup-meta">${esc(loc(a.roleNote))}</span>
-        <a class="map-popup-link" href="${esc(getMapsUrl(a))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
+        <span class="map-popup-title">${esc(a.label)}</span>
+        <span class="map-popup-meta">${esc(a.roleNote)}</span>
+        <a class="map-popup-link" href="${esc(a.mapHref)}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
       </div>`);
   }
 
@@ -107,13 +102,13 @@ export function updateMap() {
       iconSize: [size, size],
       iconAnchor: [size / 2, size / 2],
     });
-    const dist = computeDistanceInfo(p, state.anchor);
+    const dist = travel(p);
     const marker = L.marker([p.lat, p.lng], { icon }).addTo(mapLayerGroup);
     marker.bindPopup(`
       <div class="map-popup">
-        <span class="map-popup-title">${esc(loc(p.displayName))}</span>
-        <span class="map-popup-meta">${esc(getRatingSummary(p))} · ${esc(dist.label)}</span>
-        <button type="button" class="map-popup-link" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))} →</button>
+        <span class="map-popup-title">${esc(p.displayName)}</span>
+        <span class="map-popup-meta">${esc(rating(p, t))} · ${esc(dist.label)}</span>
+        <a class="map-popup-link" href="${page.home}p/${p.id}/" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))} →</a>
       </div>`);
     mapMarkersById.set(p.id, marker);
   }
@@ -122,9 +117,10 @@ export function updateMap() {
 }
 
 export function focusPlaceOnMap(placeId) {
-  const place = placeById[placeId];
+  const place = placeById.get(placeId);
   if (!place) return;
-  state.highlightedPlaceId = placeId;
+  document.querySelector('.place-card.is-highlighted')?.classList.remove('is-highlighted');
+  document.querySelector(`[data-place-card="${placeId}"]`)?.classList.add('is-highlighted');
   document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const scrolled = new Promise((resolve) => setTimeout(resolve, 350));
   Promise.all([ensureMap(), scrolled]).then(() => {
@@ -134,7 +130,7 @@ export function focusPlaceOnMap(placeId) {
 }
 
 export function centerOnAnchor() {
-  const a = ANCHOR_BY_ID[state.anchor];
+  const a = anchorById.get(state.anchor);
   if (a && mapInstance) {
     mapInstance.setView([a.lat, a.lng], state.anchor === 'vsip' ? 13 : 14, { animate: true });
   }

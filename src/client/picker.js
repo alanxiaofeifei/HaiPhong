@@ -1,12 +1,11 @@
-import { PLACES } from '../data/places.js';
-import { esc } from '../lib/format.js';
-import { state, placeById, t, loc, computeDistanceInfo, getRatingSummary, getTierInfo } from './model.js';
+import { esc, rating, tierInfo } from '../lib/format.js';
+import { page, places, placeById, state, t, travel } from './model.js';
 import { prefersReducedMotion } from './ui.js';
 
 let shuffleTimer = null;
 
 function getPickerCandidates() {
-  return PLACES.filter((place) => {
+  return places.filter((place) => {
     if (state.pickerMood === 'any') {
       if (place.category !== 'dining' && place.category !== 'chinese_intl' && place.category !== 'cafe') {
         return false;
@@ -75,26 +74,26 @@ export function renderPickerResult(shuffling = false) {
   if (!state.pickedPlaceId) {
     pickRandomPlace();
   }
-  const place = placeById[state.pickedPlaceId];
+  const place = placeById.get(state.pickedPlaceId);
   if (!place) {
     slot.innerHTML = `<p class="picker-result-meta">${esc(t('noResults'))}</p>`;
     return;
   }
-  const tier = getTierInfo(place.tier);
-  const dist = computeDistanceInfo(place, state.anchor);
+  const tier = tierInfo(place.tier);
+  const dist = travel(place);
   slot.innerHTML = `
     <div class="picker-result${shuffling ? ' is-shuffling' : ''}">
-      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" width="88" height="72" loading="lazy" decoding="async" />
+      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(place.displayName)}" width="88" height="72" loading="lazy" decoding="async" />
       <div class="picker-result-info">
         <div class="picker-result-head">
-          <span class="picker-result-title">${esc(loc(place.displayName))}</span>
+          <span class="picker-result-title">${esc(place.displayName)}</span>
           <span class="tier-pill ${tier.cls}">${tier.stars}</span>
         </div>
         <div class="picker-result-meta">
-          ${esc(getRatingSummary(place))} · ${esc(dist.label)} · ${esc(loc(place.priceRangeVnd))}
+          ${esc(rating(place, t))} · ${esc(dist.label)} · ${esc(place.priceRangeVnd)}
         </div>
         <div class="picker-result-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</button>
+          <a class="btn btn-secondary btn-sm" href="${page.home}p/${place.id}/" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</a>
           <button type="button" class="btn btn-ghost btn-sm" data-locate-place="${esc(place.id)}">${esc(t('btnLocate'))}</button>
         </div>
       </div>
@@ -102,6 +101,7 @@ export function renderPickerResult(shuffling = false) {
 }
 
 export function setupPicker() {
+  renderPickerResult();
   document.getElementById('picker-mood')?.addEventListener('change', (e) => {
     state.pickerMood = e.target.value;
     pickRandomPlace();

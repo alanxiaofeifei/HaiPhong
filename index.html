@@ -4,33 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta
-      name="description"
-      content="越南海防水原（Thủy Nguyên, Hải Phòng）生活指南：45 处餐饮、商超、健身房与古庙，附步行地图、周末路线和 2026 年银联取现对比。简体中文、繁體中文、Tiếng Việt、English。"
-    />
-    <meta property="og:title" content="海防水原生活指南 · Thủy Nguyên Guide" />
-    <meta
-      property="og:description"
-      content="四语实时切换 · 现场实拍图集 · 45 处严选地点 · 2026 越南银行与银联取现避坑表"
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://haiphong.alanzhu.dev" />
-    <meta property="og:image" content="https://haiphong.alanzhu.dev/images/hero_haiphong_thuynguyen.webp" />
+    <meta name="guide-page" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>海防水原生活指南 · Thủy Nguyên Guide</title>
     <script>
       try {
-        const saved = localStorage.getItem('color-scheme');
-        if (saved === 'dark' || saved === 'light') {
-          const meta = document.querySelector('meta[name="color-scheme"]');
-          if (meta) meta.setAttribute('content', saved);
+        const scheme = localStorage.getItem('color-scheme');
+        if (scheme === 'dark' || scheme === 'light') {
+          document.querySelector('meta[name="color-scheme"]').content = scheme;
         }
-        const savedLang = localStorage.getItem('guide-lang');
-        if (savedLang && ['zh-CN', 'zh-TW', 'vi', 'en'].includes(savedLang)) {
-          document.documentElement.lang = savedLang;
+        // 只在旧的无参数首页沿用偏好，不能覆盖分享链接指定的语言。
+        if (location.pathname === '/' && !location.search) {
+          const lang = localStorage.getItem('guide-lang');
+          if (['zh-TW', 'vi', 'en'].includes(lang)) location.replace('/' + lang.toLowerCase() + '/' + location.hash);
         }
       } catch {
-        /* ignore storage access errors */
+        /* 存储不可用时按网址和系统主题显示。 */
       }
     </script>
   </head>

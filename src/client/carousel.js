@@ -1,13 +1,7 @@
 import { t } from './model.js';
 import { prefersReducedMotion } from './ui.js';
 
-let reelCleanup = null;
-
 export function setupPhotoCarousel() {
-  if (reelCleanup) {
-    reelCleanup();
-    reelCleanup = null;
-  }
   const track = document.getElementById('reel-track');
   const prevBtn = document.getElementById('reel-prev');
   const nextBtn = document.getElementById('reel-next');
@@ -87,14 +81,4 @@ export function setupPhotoCarousel() {
   prevBtn?.addEventListener('click', onPrev);
   nextBtn?.addEventListener('click', onNext);
   markersWrap.addEventListener('click', onMarker);
-
-  reelCleanup = () => {
-    track.removeEventListener('scroll', onScroll);
-    if ('onscrollend' in window) track.removeEventListener('scrollend', onSettle);
-    prevBtn?.removeEventListener('click', onPrev);
-    nextBtn?.removeEventListener('click', onNext);
-    markersWrap.removeEventListener('click', onMarker);
-    cancelAnimationFrame(rafId);
-    clearTimeout(debounceTimer);
-  };
 }

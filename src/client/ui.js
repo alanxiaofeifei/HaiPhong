@@ -1,9 +1,6 @@
 import { t } from './model.js';
 
-let navResizeObserver = null;
 let toastTimer = null;
-let revealObserver = null;
-let headerScrollBound = false;
 
 const supportsScrollTimeline = window.CSS?.supports?.('animation-timeline: scroll()');
 
@@ -89,7 +86,6 @@ export async function copyText(text) {
   }
 }
 
-// 监听只绑定一次，而切换语言会重建页头，所以每次都要重新取元素
 function updateScrollUI() {
   document.getElementById('site-header')?.classList.toggle('is-scrolled', window.scrollY > 12);
   if (supportsScrollTimeline || prefersReducedMotion()) return;
@@ -104,25 +100,17 @@ export function setupScrollEnhancements() {
   const supportsViewTimeline =
     window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)');
 
-  if (!headerScrollBound) {
-    window.addEventListener('scroll', updateScrollUI, { passive: true });
-    headerScrollBound = true;
-  }
+  window.addEventListener('scroll', updateScrollUI, { passive: true });
   updateScrollUI();
-
-  if (revealObserver) {
-    revealObserver.disconnect();
-    revealObserver = null;
-  }
 
   if (!supportsViewTimeline && !prefersReducedMotion()) {
     const items = document.querySelectorAll('.reveal');
-    revealObserver = new IntersectionObserver(
+    const revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             entry.target.classList.add('io-revealed');
-            revealObserver?.unobserve(entry.target);
+            revealObserver.unobserve(entry.target);
           }
         }
       },
@@ -140,8 +128,6 @@ export function setupResponsiveNav() {
   const nav = document.getElementById('primary-nav');
   if (!header || !nav) return;
 
-  if (navResizeObserver) navResizeObserver.disconnect();
-
   const updateLayout = () => {
     const isDesktop = header.getBoundingClientRect().width >= 960;
     if (isDesktop) {
@@ -157,7 +143,7 @@ export function setupResponsiveNav() {
   };
 
   updateLayout();
-  navResizeObserver = new ResizeObserver(updateLayout);
+  const navResizeObserver = new ResizeObserver(updateLayout);
   navResizeObserver.observe(header);
 
   nav.querySelectorAll('a').forEach((a) => {

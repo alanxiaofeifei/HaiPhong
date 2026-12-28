@@ -1,0 +1,81 @@
+import { LANGUAGES } from '../data/i18n.js';
+import { esc } from '../lib/format.js';
+import { pathFor } from './context.js';
+
+const REPO_URL = 'https://github.com/alanxiaofeifei/HaiPhong';
+
+export function header({ lang, home, t }, id) {
+  return `
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">${esc(t('skipToContent'))}</a>
+
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="${home}#top" class="brand">
+          <span class="brand-mark" aria-hidden="true">HP</span>
+          <span class="brand-text">
+            <span class="brand-title">${esc(t('brandTitle'))}</span>
+            <span class="brand-subtitle">${esc(t('brandSubtitle'))}</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" id="primary-nav" popover aria-label="${esc(t('primaryNav'))}">
+          <ul class="site-nav-list">
+            <li><a class="site-nav-link" href="${home}#photo-reel">${esc(t('navReel'))}</a></li>
+            <li><a class="site-nav-link" href="${home}#directory">${esc(t('navDirectory'))}</a></li>
+            <li><a class="site-nav-link" href="${home}#map-section">${esc(t('navMap'))}</a></li>
+            <li><a class="site-nav-link" href="${home}#banking">${esc(t('navBanking'))}</a></li>
+            <li><a class="site-nav-link" href="${home}#weekends">${esc(t('navWeekends'))}</a></li>
+          </ul>
+        </nav>
+
+        <div class="header-controls">
+          <div class="lang-switcher" role="group" aria-label="${esc(t('chooseLanguage'))}">
+            ${LANGUAGES.map(
+              (l) => `
+              <a
+                class="lang-btn" href="${pathFor(l.code, id)}" hreflang="${l.htmlLang}"
+                data-lang="${l.code}"
+                aria-current="${lang === l.code ? 'page' : 'false'}"
+              >${esc(l.label)}</a>`,
+            ).join('')}
+          </div>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="${esc(t('switchToDark'))}"></button>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            popovertarget="primary-nav"
+            aria-controls="primary-nav"
+            aria-expanded="false"
+            aria-label="${esc(t('menu'))}"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <span class="menu-toggle-label">${esc(t('menu'))}</span>
+          </button>
+        </div>
+      </div>
+    </header>`;
+}
+
+export function footer({ t }) {
+  return `
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>${esc(t('footerNote'))}</p>
+        <div class="footer-meta">
+          <span>${esc(t('footerUpdated'))}</span>
+          <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(t('footerRepo'))} ↗</a>
+        </div>
+      </div>
+    </footer>`;
+}
+
+export function lightbox() {
+  return `
+    <dialog class="lightbox-dialog" id="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">
+      <div class="lightbox-inner" id="lightbox-content"></div>
+    </dialog>
+
+    <div class="toast" id="app-toast" aria-live="polite"></div>`;
+}
