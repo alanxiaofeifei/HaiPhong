@@ -53,6 +53,11 @@ a {
   text-underline-offset: 0.2em;
 }
 
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
 a:hover {
   color: var(--accent);
   text-decoration-color: currentColor;

@@ -107,7 +107,7 @@ export function mapSection({ t }) {
         <div class="map-shell">
           <div id="leaflet-map" class="map-frame" aria-label="${esc(t('mapTitle'))}"></div>
           <div class="map-legend">
-            <span class="legend-item"><span class="legend-dot" style="background:#9E1B24"></span>${esc(t('mapLegendAnchor'))}</span>
+            <span class="legend-item"><span class="legend-dot" style="background:${ANCHORS[0].color}"></span>${esc(t('mapLegendAnchor'))}</span>
             <span class="legend-item"><span class="legend-ring"></span>${esc(t('mapLegendCircle'))}</span>
             ${CATEGORY_META.filter((c) => c.id !== 'all')
               .map(

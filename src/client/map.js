@@ -65,10 +65,10 @@ export function updateMap() {
 
   L.circle([activeAnchor.lat, activeAnchor.lng], {
     radius: 2000,
-    color: '#9E1B24',
+    color: '#34614c',
     weight: 2,
     dashArray: '7 7',
-    fillColor: '#9E1B24',
+    fillColor: '#34614c',
     fillOpacity: 0.05,
   }).addTo(mapLayerGroup);
 
@@ -94,7 +94,7 @@ export function updateMap() {
 
   const visible = getFilteredPlaces();
   for (const p of visible) {
-    const color = categoryColorById[p.category] || '#9E1B24';
+    const color = categoryColorById[p.category] || '#34614c';
     const size = p.tier === 3 ? 22 : 18;
     const label = p.tier === 3 ? '3' : p.tier === 2 ? '2' : '1';
     const icon = L.divIcon({
