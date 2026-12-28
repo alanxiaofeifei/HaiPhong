@@ -69,6 +69,34 @@ for (const colorScheme of ['light', 'dark']) {
 }
 
 for (const [lang, path] of [['zh-cn', '/'], ['zh-tw', '/zh-tw/'], ['vi', '/vi/'], ['en', '/en/']]) {
+  test(`${lang} 窄屏首页和店铺页的标题与按钮完整可用`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const url of [path, `${path}p/jollibee-bach-dang/`]) {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [390, 360, 320]) {
+        await page.setViewportSize({ width, height: 680 });
+        // 手机浏览器可能缩放整页，直接对照指定宽度，不用可能已经变大的 innerWidth。
+        const header = await page.locator('#site-header').evaluate((node) => {
+          const buttons = node.querySelectorAll('.brand-title, [data-lang], #theme-toggle, #menu-toggle');
+          return {
+            width: Math.max(document.documentElement.scrollWidth, node.scrollWidth),
+            hits: [...buttons].filter((button) => {
+              const r = button.getBoundingClientRect();
+              const center = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+              return r.left >= 0 && r.right <= node.clientWidth && button.contains(center);
+            }).length,
+          };
+        });
+        expect(header, `${url} at ${width}px`).toEqual({ width, hits: 7 });
+      }
+      await page.locator('#menu-toggle').click();
+      await expect(page.locator('#primary-nav')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#primary-nav')).toBeHidden();
+    }
+  });
+
   test(`${lang} 的标题只加载一份对应的本地字体`, async ({ page, baseURL }) => {
     const files = [];
     page.on('request', (req) => {

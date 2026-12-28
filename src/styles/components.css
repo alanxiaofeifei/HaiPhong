@@ -335,6 +335,7 @@
   }
   .brand {
     gap: 0.4rem;
+    flex-shrink: 1;
   }
   .brand-mark {
     inline-size: 1.75rem;
@@ -343,6 +344,7 @@
   }
   .brand-title {
     font-size: 0.86rem;
+    white-space: normal;
   }
   .brand-subtitle {
     display: none;
