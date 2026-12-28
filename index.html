@@ -21,6 +21,61 @@
         /* 存储不可用时按网址和系统主题显示。 */
       }
     </script>
+    <script>
+      // 发布交替时，首页和带哈希的入口资源可能来自不同版本。
+      // 只处理这两个标签的网络错误，不能依赖尚未加载的主脚本。
+      (() => {
+        const key = 'hp-guide-entry-reload';
+        let started = false;
+        let edited = false;
+        for (const type of ['input', 'change']) {
+          document.addEventListener(type, () => { edited = true; }, { once: true, capture: true });
+        }
+        const canReload = () => !edited && navigator.onLine && !document.querySelector('dialog[open]');
+        async function recover() {
+          const notice = document.getElementById('entry-notice');
+          if (!notice) return;
+          notice.hidden = false;
+          notice.querySelector('button').addEventListener('click', () => location.reload());
+          try {
+            if (Date.now() - Number(sessionStorage.getItem(key)) < 120000) return;
+          } catch {
+            return;
+          }
+          for (const delay of [1000, 4000, 12000]) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            if (!canReload()) return;
+            try {
+              const options = { cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(5000) };
+              const manifest = await fetch('/guide-entry.json', options);
+              if (!manifest.ok) continue;
+              const { css, js } = await manifest.json();
+              if (!/^\/assets\/index-[\w-]+\.css$/.test(css) || !/^\/assets\/index-[\w-]+\.js$/.test(js)) continue;
+              const assets = { ...options, cache: 'reload' };
+              const [style, script] = await Promise.all([fetch(css, assets), fetch(js, assets)]);
+              if (!style.ok || !script.ok || !/^text\/css\b/.test(style.headers.get('content-type')) ||
+                !/^(text|application)\/javascript\b/.test(script.headers.get('content-type'))) continue;
+              await Promise.all([style.arrayBuffer(), script.arrayBuffer()]);
+              if (!canReload()) return;
+              sessionStorage.setItem(key, String(Date.now()));
+              location.reload();
+              return;
+            } catch {
+              // 资源还未就绪。达到次数上限后只保留手动刷新。
+            }
+          }
+        }
+        window.addEventListener('error', ({ target }) => {
+          if (started || document.documentElement.dataset.savedAt ||
+            !target?.matches?.('head > link[rel="stylesheet"], head > script[type="module"]')) return;
+          const path = target.getAttribute('href') || target.getAttribute('src');
+          if (!/^\/assets\/index-[\w-]+\.(css|js)$/.test(path)) return;
+          started = true;
+          if (document.readyState !== 'loading') recover();
+          else document.addEventListener('DOMContentLoaded', recover, { once: true });
+        }, true);
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

@@ -74,6 +74,10 @@ export function* pages(sources) {
           .replace('<html lang="zh-CN">', `<html lang="${language.htmlLang}">`)
           .replace(/<meta name="guide-page"\s*\/?>/, () => metadata(ctx, language, place, missing))
           .replace('<div id="app"></div>', () => `<div id="app">
+            <aside role="alert" id="entry-notice" hidden style="padding:1rem;background:var(--accent-soft,#e4ebe2);color:var(--text,#212b28)">
+              ${esc(ctx.t('entryFailed'))}
+              <button type="button" style="font:inherit;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;border:0">${esc(ctx.t('entryReload'))}</button>
+            </aside>
             ${header(ctx, place?.id, missing)}
             ${missing ? '' : offline(ctx)}
             ${body}
