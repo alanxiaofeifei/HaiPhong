@@ -120,7 +120,7 @@ export function mapSection({ t }) {
     </section>`;
 }
 
-export function weekends({ t, loc, placeUrl }) {
+export function weekends({ t, loc, placeUrl, image }) {
   const placeById = Object.fromEntries(PLACES.map((p) => [p.id, p]));
   return `
     <section class="section reveal" id="weekends">
@@ -134,7 +134,7 @@ export function weekends({ t, loc, placeUrl }) {
           <div class="weekend-editorial">
             <figure class="weekend-photo">
               <img
-                src="/images/dining_michelin_spread.webp"
+                ${image('/images/dining_michelin_spread.webp', '(min-width: 960px) min(34vw, 27rem), 94vw')}
                 alt="${esc(t('weekendAlt'))}"
                 width="960"
                 height="720"

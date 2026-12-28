@@ -69,7 +69,9 @@ export function setupDirectory() {
     }
   });
   for (const place of places) {
-    const summary = cards.get(place.id).querySelector('.card-summary').textContent;
+    const card = cards.get(place.id);
+    const summary = card.querySelector('.card-summary').textContent;
+    place.srcset = card.querySelector('img').srcset;
     place.search = [place.search, place.displayName, summary].join(' ').toLowerCase();
   }
 

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { buildImages } from './images.mjs';
 import { pages } from '../src/render/page.js';
 import { PLACES } from '../src/data/places.js';
 
@@ -17,10 +18,11 @@ export function guidePages() {
     },
     generateBundle: {
       order: 'post',
-      handler(_, bundle) {
+      async handler(_, bundle) {
+        const sources = await buildImages((asset) => this.emitFile(asset));
         const index = bundle['index.html'];
         const template = index.source;
-        for (const [fileName, render] of pages()) {
+        for (const [fileName, render] of pages(sources)) {
           const source = render(template);
           if (fileName === 'index.html') index.source = source;
           else this.emitFile({ type: 'asset', fileName, source });

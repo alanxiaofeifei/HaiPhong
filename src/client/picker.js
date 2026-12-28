@@ -84,7 +84,7 @@ export function renderPickerResult(shuffling = false) {
   const dist = travel(place);
   slot.innerHTML = `
     <div class="picker-result${shuffling ? ' is-shuffling' : ''}">
-      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(place.displayName)}" width="88" height="72" loading="lazy" decoding="async" />
+      <img class="picker-thumb" src="${esc(place.image)}" srcset="${esc(place.srcset)}" sizes="5.5rem" alt="${esc(place.displayName)}" width="88" height="72" loading="lazy" decoding="async" />
       <div class="picker-result-info">
         <div class="picker-result-head">
           <span class="picker-result-title">${esc(place.displayName)}</span>

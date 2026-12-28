@@ -11,7 +11,7 @@ function formatPaymentLabel(key, t) {
   return key;
 }
 
-function menuPhoto(place, t, loc) {
+function menuPhoto(place, t, loc, image) {
   if (!place.menuImage) return '';
   const { src, type } = place.menuImage;
   const label = t(type === 'prices' ? 'pricesPhoto' : 'menuPhoto');
@@ -22,13 +22,13 @@ function menuPhoto(place, t, loc) {
         data-open-lightbox="${esc(src)}"
         data-lightbox-title="${esc(`${label} · ${loc(place.displayName)}`)}"
       >
-        <img src="${esc(src)}" alt="" width="96" height="72" loading="lazy" decoding="async" />
+        <img ${image(src, '6rem')} alt="" width="96" height="72" loading="lazy" decoding="async" />
         <span>${esc(label)}</span>
         <span class="menu-photo-zoom">${esc(t('viewFullPhoto'))} ↗</span>
       </button>`;
 }
 
-export function detail({ t, loc, imageTag, home }, place) {
+export function detail({ t, loc, imageTag, home, image }, place) {
   const tier = tierInfo(place.tier);
   const tierLabel = place.tier === 3 ? t('tierSignature') : place.tier === 2 ? t('tierChoice') : t('tierEssential');
   const dist = distance(place, ANCHORS[0], t);
@@ -42,7 +42,7 @@ export function detail({ t, loc, imageTag, home }, place) {
       data-lightbox-caption="${esc(loc(place.mustTry))}"
       aria-label="${esc(t('viewFullPhoto'))}"
     >
-      <img src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" />
+      <img ${image(place.image, 'min(94vw, 39rem)')} alt="${esc(loc(place.displayName))}" />
       <span class="dialog-zoom-chip">${esc(t('viewFullPhoto'))} ↗</span>
     </button>
 
@@ -67,7 +67,7 @@ export function detail({ t, loc, imageTag, home }, place) {
     <div class="dialog-body">
       ${imageCredit(IMAGES[place.image].credit, t)}
       <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
-      ${menuPhoto(place, t, loc)}
+      ${menuPhoto(place, t, loc, image)}
 
       <div class="inspector-box">
         <span class="fact-label" style="color:var(--accent)">${esc(t('dialogInspector'))}</span>

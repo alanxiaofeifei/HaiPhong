@@ -34,6 +34,9 @@ for (const { code, htmlLang, title } of LANGUAGES) {
         expected.push(...PLACES.map((p) => `href="${home}p/${p.id}/"`));
       }
       expect(expected.filter((part) => !html.includes(part)), url).toEqual([]);
+      const images = Array.from(html.matchAll(/<img\s[^>]+>/g), (m) => m[0]);
+      expect(images.length, url).toBeGreaterThan(0);
+      expect(images.filter((img) => !/srcset="[^"]+\d+w, [^"]+\d+w"/.test(img) || !img.includes('sizes=')), url).toEqual([]);
       expect(html.match(/(?:undefined|null|NaN)\s*(?:分钟|分鐘|phút|min)/g), url).toBeNull();
       const labels = JSON.parse(html.match(/id="guide-data">(.+?)<\/script>/s)[1]).labels;
       expect(labels.savePlace, url).toBe(UI[code].savePlace);
@@ -52,3 +55,17 @@ for (const { code, htmlLang, title } of LANGUAGES) {
     }
   });
 }
+
+test('首页使用小图，放大仍是登记的原图', async ({ page }) => {
+  await page.goto('/');
+  const hero = page.locator('.mosaic-tile-main img');
+  const url = await hero.evaluate(async (img) => {
+    await img.decode();
+    return new URL(img.currentSrc).pathname;
+  });
+  expect(url).toMatch(/^\/images\/hero_haiphong_thuynguyen-\d+w\.webp$/);
+  await hero.click();
+  await expect(page.locator('#lightbox-dialog img')).toHaveAttribute('src', '/images/hero_haiphong_thuynguyen.webp');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#lightbox-dialog')).toBeHidden();
+});

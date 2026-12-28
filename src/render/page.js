@@ -60,9 +60,9 @@ function notFound({ home, t }) {
 }
 
 // 生成目录页、详情页和每个语言目录下的 404。开发和构建使用同一份模板。
-export function* pages() {
+export function* pages(sources) {
   for (const language of LANGUAGES) {
-    const ctx = context(language.code);
+    const ctx = context(language.code, sources);
     const make = (place, missing = false) => {
       const file = pathFor(ctx.lang, place?.id).slice(1) + (missing ? '404.html' : 'index.html');
       return [file, (template) => {

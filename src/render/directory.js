@@ -22,7 +22,7 @@ function categories(t) {
   }).join('');
 }
 
-function card({ t, loc, placeUrl, imageTag }, p) {
+function card({ t, loc, placeUrl, imageTag, image }, p) {
   const tier = tierInfo(p.tier);
   const dist = distance(p, ANCHORS[0], t);
   const tags = loc(p.tags).slice(0, 3);
@@ -38,7 +38,7 @@ function card({ t, loc, placeUrl, imageTag }, p) {
           href="${placeUrl(p.id)}" data-open-place="${esc(p.id)}"
           aria-label="${esc(t('btnDetails'))}: ${esc(loc(p.displayName))}"
         >
-          <img src="${esc(p.image)}" alt="${esc(loc(p.displayName))}" width="800" height="500" loading="lazy" decoding="async" />
+          <img ${image(p.image, '(min-width: 1024px) min(31vw, 25rem), (min-width: 676px) 46vw, 94vw')} alt="${esc(loc(p.displayName))}" width="800" height="500" loading="lazy" decoding="async" />
         </a>
         <span class="media-tier ${tier.cls}">${tier.stars}</span>
         <span class="media-distance">${esc(dist.label)}</span>

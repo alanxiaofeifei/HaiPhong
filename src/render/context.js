@@ -3,14 +3,14 @@ import { FX_RATES } from '../data/banks.js';
 import { IMAGES } from '../data/images.js';
 import { CATEGORY_META, PLACES } from '../data/places.js';
 import { UI } from '../data/i18n.js';
-import { getMapsUrl, translator } from '../lib/format.js';
+import { esc, getMapsUrl, translator } from '../lib/format.js';
 
 export function pathFor(lang, id) {
   const prefix = lang === 'zh-CN' ? '/' : `/${lang.toLowerCase()}/`;
   return id ? `${prefix}p/${id}/` : prefix;
 }
 
-export function context(lang) {
+export function context(lang, sources) {
   const t = translator(UI[lang]);
   const loc = (value) => typeof value === 'string' ? value : value[lang];
   const home = pathFor(lang);
@@ -21,7 +21,12 @@ export function context(lang) {
     if (kind === 'official') return t('officialPhotoTag');
     return t('illustrationTag');
   };
-  return { lang, t, loc, home, placeUrl, imageTag };
+  const image = (src, sizes) => {
+    const srcset = sources?.get(src);
+    const responsive = srcset ? ` srcset="${esc(srcset)}" sizes="${esc(sizes)}"` : '';
+    return `src="${esc(src)}"${responsive}`;
+  };
+  return { lang, t, loc, home, placeUrl, imageTag, image };
 }
 
 // 仅传交互所需的当前语言数据。详情正文留在对应店铺页。
@@ -33,7 +38,7 @@ export function pageData({ lang, home, loc }, place) {
   if (!place) keys.push('btnDetails', 'btnLocate', 'btnDirections', 'resultCount', 'noResults', 'reelSlideOf');
   const labels = Object.fromEntries(keys.map((key) => [key, UI[lang][key]]));
   const credits = Object.fromEntries(Object.entries(IMAGES)
-    .filter(([src, item]) => item.credit && (!place || src === place.image))
+    .filter(([src, item]) => item.credit && (!place || src === place.image || src === place.menuImage?.src))
     .map(([src, item]) => [src, item.credit]));
   const anchors = ANCHORS.map((a) => ({
     id: a.id, lat: a.lat, lng: a.lng, shortLabel: loc(a.shortLabel),

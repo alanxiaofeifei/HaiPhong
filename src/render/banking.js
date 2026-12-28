@@ -40,7 +40,7 @@ function table({ t, loc, placeUrl }, network) {
 }
 
 export function banking(ctx) {
-  const { t } = ctx;
+  const { t, image } = ctx;
   return `
     <section class="section reveal" id="banking">
       <div class="container">
@@ -61,7 +61,7 @@ export function banking(ctx) {
           </div>
           <figure class="bank-visual">
             <img
-              src="/images/banking_lifestyle_guide.webp"
+              ${image('/images/banking_lifestyle_guide.webp', '(min-width: 900px) min(35vw, 28rem), 94vw')}
               alt="${esc(t('bankAlt'))}"
               width="960"
               height="720"

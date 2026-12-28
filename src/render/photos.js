@@ -4,7 +4,7 @@ import { GALLERY_ITEMS } from '../data/gallery.js';
 import { PLACES } from '../data/places.js';
 import { deliveryAddress, esc, getMapsUrl } from '../lib/format.js';
 
-export function hero({ t, loc, placeUrl }) {
+export function hero({ t, loc, placeUrl, image }) {
   return `
     <section class="hero" id="top">
       <div class="container">
@@ -39,15 +39,15 @@ export function hero({ t, loc, placeUrl }) {
 
           <div class="hero-mosaic" aria-label="${esc(t('heroTitle'))}">
             <button type="button" class="mosaic-tile mosaic-tile-main" data-open-lightbox="/images/hero_haiphong_thuynguyen.webp" data-lightbox-title="Thủy Nguyên · ${esc(t('illustrationTag'))}">
-              <img src="/images/hero_haiphong_thuynguyen.webp" alt="${esc(t('illustrationTag'))}: Thủy Nguyên" width="1280" height="720" fetchpriority="high" />
+              <img ${image('/images/hero_haiphong_thuynguyen.webp', '(min-width: 920px) min(26vw, 21rem), 54vw')} alt="${esc(t('illustrationTag'))}: Thủy Nguyên" width="1280" height="720" fetchpriority="high" />
               <span class="mosaic-caption">Thủy Nguyên · ${esc(t('illustrationTag'))}</span>
             </button>
             <a class="mosaic-tile" href="${placeUrl('jollibee-bach-dang')}" data-open-place="jollibee-bach-dang">
-              <img src="/images/photo_jollibee.webp" alt="${esc(t('jollibeeAlt'))}" width="1100" height="1100" />
+              <img ${image('/images/photo_jollibee.webp', '(min-width: 920px) min(19vw, 16rem), 39vw')} alt="${esc(t('jollibeeAlt'))}" width="1100" height="1100" />
               <span class="mosaic-caption">Jollibee · 4.8★</span>
             </a>
             <button type="button" class="mosaic-tile" data-open-lightbox="/images/photo_yageo_chilisin.webp" data-lightbox-title="${esc(loc(ANCHOR_BY_ID.vsip.label))}" data-lightbox-caption="${esc(ANCHOR_BY_ID.vsip.address)}">
-              <img src="/images/photo_yageo_chilisin.webp" alt="${esc(loc(ANCHOR_BY_ID.vsip.label))}" width="1200" height="669" />
+              <img ${image('/images/photo_yageo_chilisin.webp', '(min-width: 920px) min(19vw, 16rem), 39vw')} alt="${esc(loc(ANCHOR_BY_ID.vsip.label))}" width="1200" height="669" />
               <span class="mosaic-caption">Yageo · Chilisin</span>
             </button>
           </div>
@@ -85,7 +85,7 @@ export function hero({ t, loc, placeUrl }) {
     </section>`;
 }
 
-export function gallery({ t, loc, placeUrl }) {
+export function gallery({ t, loc, placeUrl, image }) {
   return `
     <section class="reel-section reveal" id="photo-reel">
       <div class="container">
@@ -124,7 +124,7 @@ export function gallery({ t, loc, placeUrl }) {
                   data-lightbox-caption="${esc(loc(item.caption))}"
                   aria-label="${esc(t('reelZoomPhoto'))}: ${esc(loc(item.title))}"
                 >
-                  <img src="${esc(item.image)}" alt="${esc(loc(item.title))}" width="1200" height="900" loading="lazy" decoding="async" />
+                  <img ${image(item.image, '(min-width: 760px) min(29vw, 23rem), min(77vw, 22rem)')} alt="${esc(loc(item.title))}" width="1200" height="900" loading="lazy" decoding="async" />
                   <span class="reel-badge">${esc(loc(item.badge))}</span>
                 </button>
                 <div class="reel-body">

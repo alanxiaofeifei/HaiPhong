@@ -1,34 +1,83 @@
-// 检查首屏体积：先构建，再 npm run size
-// 上限只能调低，不要为了通过检查而调高。
+// 构建后检查所有静态页。上限只能调低，不能为了通过检查而调高。
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { parseAst } from 'vite';
 
-const LIMITS_KB = {
-  js: 75, // 首屏 JS（gzip）。迁到 Astro 后降到 30
-  css: 10, // 首屏 CSS（gzip）
-  image: 240, // 单张图片
-};
-
+const LIMITS_KB = { js: 30, css: 10, image: 240 };
 const dir = new URL('../.cloudflare/output/v1/workers/default/assets/', import.meta.url);
-const html = readFileSync(new URL('index.html', dir), 'utf8');
-const entries = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(js|css))"/g)];
-const size = { js: 0, css: 0 };
-for (const [, file, type] of entries) size[type] += gzipSync(readFileSync(new URL(file, dir))).length / 1000;
+const files = readdirSync(dir, { recursive: true }).map((f) => f.replaceAll('\\', '/'));
+const pages = files.filter((f) => f.endsWith('.html'));
+const cache = new Map();
+const read = (file) => readFileSync(new URL(file, dir), 'utf8');
+const gzip = (source) => source ? gzipSync(source).length / 1000 : 0;
+if (!pages.includes('index.html')) throw new Error('没有找到首页，请先运行 npm run build');
 
-const rows = [
-  ['首屏 JS（gzip）', size.js, LIMITS_KB.js],
-  ['首屏 CSS（gzip）', size.css, LIMITS_KB.css],
-  ...readdirSync(new URL('images/', dir))
-    .map((f) => [f, statSync(new URL(`images/${f}`, dir)).size / 1000, LIMITS_KB.image])
-    .sort((a, b) => b[1] - a[1])
-    .filter(([, kb], i) => i === 0 || kb > LIMITS_KB.image),
-];
-if (!size.js || !size.css) throw new Error('没有找到首屏 JS 或 CSS，请先运行 npm run build');
+// 跟踪静态 import 和再导出。仅在滚动到地图附近时动态加载的 Leaflet 不属于首屏。
+function imports(code) {
+  return parseAst(code).body.flatMap((node) => node.source ? [node.source.value] : []);
+}
 
-let failed = false;
+function measure(file) {
+  const html = read(file);
+  const size = { js: 0, css: 0 };
+  const seen = new Set();
+  const origin = 'https://haiphong.alanzhu.dev/';
+  function include(ref, from = file) {
+    const url = new URL(ref, origin + from);
+    if (url.origin !== new URL(origin).origin) throw new Error(`站外首屏资源：${ref}`);
+    const asset = url.pathname.slice(1);
+    if (seen.has(asset)) return;
+    seen.add(asset);
+    const type = asset.endsWith('.css') ? 'css' : 'js';
+    if (!cache.has(asset)) {
+      const code = read(asset);
+      cache.set(asset, { kb: gzip(code), deps: type === 'js' ? imports(code) : [] });
+    }
+    const { kb, deps } = cache.get(asset);
+    size[type] += kb;
+    for (const dep of deps) include(dep, asset);
+  }
+
+  const scripts = [];
+  for (const [, attrs, code] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const src = attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+    if (src) include(src);
+    else {
+      scripts.push(code); // 包括当前语言的 JSON 数据
+      if (/type=["']module["']/i.test(attrs)) imports(code).forEach((dep) => include(dep));
+    }
+  }
+  for (const [link] of html.matchAll(/<link\b[^>]*>/gi)) {
+    if (!/rel=["'](?:stylesheet|modulepreload)["']|as=["'](?:style|script)["']/i.test(link)) continue;
+    include(link.match(/\bhref=["']([^"']+)["']/i)[1]);
+  }
+  // 别人分享的链接可能带有英文搜索词。非英语目录按加载了标签索引的情况计。
+  if (!file.startsWith('en/') && html.includes('id="directory-search"')) {
+    for (const index of files.filter((path) => /guide-search-aliases-.*\.js$/.test(path))) include('/' + index);
+  }
+  const styles = [
+    ...Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi), (m) => m[1]),
+    ...Array.from(html.matchAll(/\sstyle="([^"]*)"/gi), (m) => m[1]),
+  ];
+  size.js += gzip(scripts.join('\n'));
+  size.css += gzip(styles.join('\n'));
+  if (!size.js || !size.css) throw new Error(`${file} 没有找到首屏 JS 或 CSS`);
+  return { file, ...size };
+}
+
+const sizes = pages.map(measure);
+const rows = ['js', 'css'].map((type) => {
+  const largest = sizes.reduce((a, b) => a[type] > b[type] ? a : b);
+  return [`首屏 ${type.toUpperCase()}（gzip，${largest.file}）`, largest[type], LIMITS_KB[type]];
+});
+rows.push(...files.filter((f) => f.startsWith('images/'))
+  .map((f) => [f, statSync(new URL(f, dir)).size / 1000, LIMITS_KB.image])
+  .sort((a, b) => b[1] - a[1])
+  .filter(([, kb], i) => i === 0 || kb > LIMITS_KB.image));
+
+console.log(`检查 ${sizes.length} 页，列出各项最大值和超限图片。`);
 for (const [name, kb, limit] of rows) {
   const over = kb > limit;
-  failed ||= over;
+  if (over) process.exitCode = 1;
   console.log(`${over ? '超出' : '通过'}  ${name}：${kb.toFixed(1)} KB / 上限 ${limit} KB`);
 }
-if (failed) process.exit(1);

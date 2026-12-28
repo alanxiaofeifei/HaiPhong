@@ -106,6 +106,9 @@ test('旧访客的语言和收藏仍有效，分享链接不泄露收藏和外�
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('private-test');
   await page.locator('[data-lang="zh-CN"]').click();
   await expect(page).toHaveURL('/?saved=1');
+  await expect(page.locator('#saved-only-btn')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.place-card')).toHaveCount(1);
+  await expect(page.locator('.place-card')).toHaveAttribute('data-place-card', gym);
   await page.locator('.place-card [data-toggle-fav]').click();
   await expect(page.locator('#empty-results')).toBeVisible();
   await expect(page.locator('#saved-count')).toHaveText('0');
