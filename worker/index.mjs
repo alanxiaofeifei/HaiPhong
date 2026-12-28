@@ -1,5 +1,6 @@
 import { feedback, cleanup } from './feedback.mjs';
 import { admin, pending } from './admin.mjs';
+import { clearUsage } from './quota.mjs';
 import { error } from './http.mjs';
 
 export default {
@@ -31,6 +32,9 @@ export default {
     });
   },
   async scheduled(event, env) {
-    if (env.DB) await cleanup(env.DB, event.scheduledTime);
+    if (env.DB) await Promise.all([
+      cleanup(env.DB, event.scheduledTime),
+      clearUsage(env.DB, event.scheduledTime),
+    ]);
   },
 };
