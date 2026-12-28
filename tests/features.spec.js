@@ -74,7 +74,7 @@ test('切换银行卡和汇率换算，银行与周末路线指向正确店铺',
   for (const link of [bank, step]) {
     const id = await link.getAttribute('data-open-place');
     await expect(link).toHaveAttribute('href', `/zh-tw/p/${id}/`);
-    // 手机的路线配图遮挡问题由 #14 单独处理，这里也检查键盘访问。
+    // 保留键盘访问测试，下面另测滚动后的触控和鼠标点击。
     if (isMobile && link === step) await link.press('Enter');
     else await link.click();
     await expect(page.locator('#place-dialog[open] article')).toHaveAttribute('data-place', id);
@@ -83,3 +83,49 @@ test('切换银行卡和汇率换算，银行与周末路线指向正确店铺',
     await expect(link).toBeFocused();
   }
 });
+
+for (const width of [390, 768, 959, 960, 1280]) {
+  test(`周末路线滚动后文字可读、站点可点（${width}px）`, async ({ page, isMobile }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/#weekends');
+    await page.evaluate(() => document.fonts.ready);
+    const layout = page.locator('.weekends-layout');
+    const photo = layout.locator('.weekend-photo');
+    const start = () => layout.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await start();
+    const before = await photo.boundingBox();
+    await page.evaluate(() => scrollBy(0, 120));
+    const after = await photo.boundingBox();
+    if (width < 960) {
+      expect(before.y - after.y).toBeCloseTo(120, 0);
+      await page.evaluate((height) => scrollBy(0, height), before.height);
+      await expect(photo).not.toBeInViewport();
+    } else {
+      expect(after.y).toBeCloseTo(before.y, 0);
+      const routes = await layout.locator('.itineraries-grid').boundingBox();
+      expect(after.x + after.width).toBeLessThanOrEqual(routes.x);
+    }
+
+    for (const [index, route] of ITINERARIES.entries()) {
+      const card = layout.locator('.itinerary-card').nth(index);
+      await card.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      for (const selector of ['.itinerary-title', '.itinerary-desc', '.step-btn']) {
+        const visible = await card.locator(selector).first().evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        });
+        expect(visible, `${route.id} ${selector}`).toBe(true);
+      }
+      const stop = card.locator('.step-btn').first();
+      if (isMobile) await stop.tap();
+      else await stop.click();
+      await expect(page.locator('#place-dialog[open] article')).toHaveAttribute('data-place', route.stops[0].placeId);
+      await page.keyboard.press('Escape');
+      await expect(page).toHaveURL('/#weekends');
+      await expect(stop).toBeFocused();
+    }
+    await start();
+    await expect(photo).toBeInViewport();
+    expect((await photo.boundingBox()).y).toBeCloseTo(before.y, 0);
+  });
+}
