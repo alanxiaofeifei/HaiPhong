@@ -23,6 +23,9 @@ export default defineConfig(({ isPreview }) => ({
         TURNSTILE_SITE_KEY: bindings.secret(),
         TURNSTILE_SECRET: bindings.secret(),
         RATE_LIMIT_SECRET: bindings.secret(),
+        ACCESS_TEAM_DOMAIN: bindings.secret(),
+        ACCESS_AUD: bindings.secret(),
+        FEEDBACK_READ_TOKEN: bindings.secret(),
       }),
     },
     // 越南时间 00:00 清理前一天的限流记录。

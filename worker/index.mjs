@@ -1,11 +1,15 @@
 import { feedback, cleanup } from './feedback.mjs';
+import { admin, pending } from './admin.mjs';
 import { error } from './http.mjs';
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
     if (pathname.startsWith('/api/') || pathname === '/admin' || pathname.startsWith('/admin/')) {
       try {
+        if (pathname === '/admin' || pathname.startsWith('/admin/')) return await admin(request, env, url);
+        if (pathname === '/api/feedback/pending') return await pending(request, env, url);
         if (pathname === '/api/feedback' || pathname === '/api/feedback/config') {
           return await feedback(request, env, pathname);
         }
