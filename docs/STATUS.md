@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [店铺详情多图](https://github.com/alanxiaofeifei/HaiPhong/issues/15)，下一次正式发布还需复查 [入口文件加载](https://github.com/alanxiaofeifei/HaiPhong/issues/21)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [店铺详情四语短评](https://github.com/alanxiaofeifei/HaiPhong/issues/16)。
+
+## 店铺详情多图（[PR 27](https://github.com/alanxiaofeifei/HaiPhong/pull/27)）
+
+- 已提交 `1f7717f`、`dccba84`、`76b74f8`、`0f5f2de`。详情可用按钮、方向键或横滑换图，菜单、价目表可以单独打开。保留 23 张已登记原图，法棍摊和 Gym Anh Tú CS2 有两张可切换的图，另 43 处维持单图。五处缺的实拍和授权见 [图片来源](IMAGE_SOURCES.md)。
+- 本地 138 项通过，首屏 JS 最大 23.7 KB、CSS 最大 9.8 KB。手机横滑后立即轻点的测试在修复前两次重现，修复后手机和电脑各重复四次通过。未测实体手机或 Safari。
+- 已于 2026-12-28 合并到 `main`（`77fc90e`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。四语列表与独立详情均可打开大图并返回，菜单、价目表、署名、触控和键盘正常。此次主脚本和样式都更换了文件名，手机与电脑首次访问返回 200，无额外探测。[#21](https://github.com/alanxiaofeifei/HaiPhong/issues/21) 两次发布复查完成。
 
 ## 发布期间的页面恢复（[PR 26](https://github.com/alanxiaofeifei/HaiPhong/pull/26)）
 

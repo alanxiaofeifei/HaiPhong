@@ -9,6 +9,7 @@ import { UI } from '../src/data/i18n.js';
 import { IMAGES } from '../src/data/images.js';
 import { ITINERARIES } from '../src/data/itineraries.js';
 import { CATEGORY_META, PLACES } from '../src/data/places.js';
+import { REVIEWS, REVIEW_TARGETS } from '../src/data/reviews.js';
 import {
   LANGS,
   anchorSchema,
@@ -17,6 +18,7 @@ import {
   imageSchema,
   itinerarySchema,
   placeSchema,
+  reviewSchema,
 } from '../src/data/schema.js';
 
 const root = new URL('../', import.meta.url);
@@ -45,12 +47,34 @@ const anchorIds = checkList('anchors', ANCHORS, anchorSchema);
 checkList('banks', BANKS, bankSchema);
 checkList('itineraries', ITINERARIES, itinerarySchema);
 checkList('gallery', GALLERY_ITEMS, gallerySchema);
+checkList('reviews', REVIEWS, reviewSchema);
 
 // 引用的店铺和地点必须存在
 const needPlace = (where, id) => {
   if (id != null && !placeIds.has(id)) fail(where, `找不到店铺 ${id}`);
 };
 BANKS.forEach((b) => needPlace(`banks[${b.id}]`, b.placeId));
+for (const [id, name] of Object.entries(REVIEW_TARGETS)) {
+  const place = PLACES.find((p) => p.id === id);
+  if (!place?.googlePlaceId || !name || !place.name.includes(name)) {
+    fail(`reviewTargets[${id}]`, '请核对组合条目的店名和地点编号');
+  }
+}
+for (const review of REVIEWS) {
+  const where = `reviews[${review.id}]`;
+  needPlace(where, review.id);
+  const place = PLACES.find((p) => p.id === review.id);
+  if (!place || !reviewSchema.safeParse(review).success) continue;
+  for (const source of review.sources) {
+    if (source.kind !== 'photo') continue;
+    const { pathname } = new URL(source.url);
+    const photos = [place.image, place.menuImage?.src, ...(place.photos ?? []).map((p) => p.src)];
+    if (source.url !== 'https://haiphong.alanzhu.dev' + pathname ||
+      !photos.includes(pathname) || IMAGES[pathname]?.kind !== 'photo') {
+      fail(where, '实拍摘要必须指向本店已登记的实拍原图');
+    }
+  }
+}
 GALLERY_ITEMS.forEach((g) => {
   needPlace(`gallery[${g.id}]`, g.placeId);
   if (g.anchorId && !anchorIds.has(g.anchorId)) fail(`gallery[${g.id}]`, `找不到地点 ${g.anchorId}`);

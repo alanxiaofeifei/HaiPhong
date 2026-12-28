@@ -2074,6 +2074,11 @@ dialog.lightbox-dialog[open] {
   gap: 1rem;
 }
 
+.place-reviews summary { cursor: pointer; }
+.place-reviews div { margin-block-start: .7rem; }
+.place-reviews ul { padding-inline-start: 1.2rem; margin-block: .4rem; }
+.place-reviews li + li { margin-block-start: .4rem; }
+
 .dialog-facts {
   display: grid;
   gap: 0.65rem;
