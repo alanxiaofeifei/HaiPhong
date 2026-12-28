@@ -69,6 +69,30 @@ export const placeSchema = z.strictObject({
   message: '封面、补充照片、菜单或价目表不能重复',
 });
 
+// 外部内容需有明确的转载或摘要许可。只有外链时不存放第三方原文。
+const sourceFields = {
+  publishedAt: date,
+  url: httpsUrl,
+  items: z.array(loc).min(1).max(3),
+};
+export const reviewSchema = z.strictObject({
+  id,
+  verifiedAt: date,
+  sources: z.array(z.union([
+    z.strictObject({ ...sourceFields, kind: z.literal('photo') }),
+    z.strictObject({
+      ...sourceFields,
+      kind: z.enum(['summary', 'translation']),
+      platform: text,
+      permission: text,
+    }),
+  ])).min(1).max(3),
+}).refine((r) => r.sources.every((s) => s.publishedAt <= r.verifiedAt), {
+  message: '短评来源的发布日期晚于核实日期',
+}).refine((r) => r.sources.flatMap((s) => s.items).length <= 3, {
+  message: '每个地点最多三条短评',
+});
+
 const cardTerms = z.strictObject({
   fee: loc,
   limit: text,
