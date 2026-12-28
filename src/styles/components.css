@@ -245,6 +245,17 @@
   gap: 0.15rem;
 }
 
+#offline-open { background-color: transparent; border: 0; align-items: center; gap: .4rem; }
+#offline-open:hover { color: var(--accent); }
+@media (min-width: 960px) and (max-width: 1199px) {
+  #offline-open span { display: none; }
+}
+.map-shell[hidden] { display: none; }
+#offline-banner { padding-block: .65rem; font-size: .9rem; background: var(--accent-soft); }
+#offline-banner button { background: none; color: var(--accent); text-decoration: underline; border: 0; }
+#offline-alert { max-width: min(24rem, 92vw); background: var(--surface); color: var(--text); border: 0; border-radius: var(--radius-md); }
+#offline-alert form { text-align: end; margin-block-start: 1rem; }
+
 .lang-switcher {
   display: inline-flex;
   align-items: center;

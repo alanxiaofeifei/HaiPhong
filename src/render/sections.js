@@ -104,6 +104,7 @@ export function mapSection({ t }) {
           <h2 class="section-title">${esc(t('mapTitle'))}</h2>
           <p class="section-subtitle">${esc(t('mapSubtitle'))}</p>
         </div>
+        <p id="offline-map" hidden>${esc(t('offlineLimits'))}</p>
         <div class="map-shell">
           <div id="leaflet-map" class="map-frame" aria-label="${esc(t('mapTitle'))}"></div>
           <div class="map-legend">

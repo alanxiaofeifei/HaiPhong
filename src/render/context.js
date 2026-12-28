@@ -34,6 +34,9 @@ export function pageData({ lang, home, loc }, place) {
   const keys = [
     'switchToLight', 'switchToDark', 'savedToast', 'unsavedToast', 'savePlace', 'unsavePlace',
     'copiedToast', 'dialogClose', 'imageCredit', 'fromAnchor', 'walkLabel', 'driveLabel', 'colleaguePickTag', 'planLoadFailed',
+    'offlineMenu', 'offlineReady', 'offlineEmpty', 'offlineFetch', 'offlineUpdate', 'offlineError', 'offlineQuota',
+    'offlineConfirm', 'offlineRemoved', 'offlineEarlier', 'offlineUnsupported', 'offlineSaved', 'offlineDisconnected',
+    'offlineProgress', 'offlineDownload',
   ];
   if (!place) keys.push('btnDetails', 'btnLocate', 'btnDirections', 'resultCount', 'noResults', 'reelSlideOf');
   const labels = Object.fromEntries(keys.map((key) => [key, UI[lang][key]]));

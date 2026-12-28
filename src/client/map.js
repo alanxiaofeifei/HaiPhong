@@ -35,7 +35,7 @@ export function setupLazyMap() {
   }
   const mapObserver = new IntersectionObserver(
     (entries, observer) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
+      if (el.closest('[hidden]') || !entries.some((e) => e.isIntersecting)) return;
       ensureMap().then(() => observer.disconnect(), console.warn);
     },
     { rootMargin: '600px 0px' },

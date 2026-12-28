@@ -1,0 +1,27 @@
+#offline-dialog {
+  inline-size: min(27rem, 94vw);
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+#offline-dialog::backdrop { background: rgb(7 22 17 / 56%); }
+#offline-dialog h2 { font-size: 1.25rem; }
+#offline-dialog p { font-size: 0.94rem; }
+#offline-dialog [hidden], #offline-feedback:empty { display: none; }
+#offline-dialog progress { inline-size: 100%; accent-color: var(--accent); }
+#offline-dialog button:disabled { opacity: .6; cursor: default; }
+#offline-status { color: var(--accent); font-weight: 600; }
+
+.offline-heading, .offline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  gap: .5rem;
+}
+.offline-heading { border-block-end: 1px solid var(--border); }
+.offline-body { padding: 1.25rem; display: grid; gap: .8rem; }
+.offline-actions { flex-wrap: wrap; justify-content: end; border-block-start: 1px solid var(--border); }

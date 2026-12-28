@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { LANGUAGES } from '../src/data/i18n.js';
+import { LANGUAGES, UI } from '../src/data/i18n.js';
+import { esc } from '../src/lib/format.js';
 import { PLACES } from '../src/data/places.js';
 import { pathFor } from '../src/render/context.js';
 import { packageType, packageUrl } from '../src/lib/offline.js';
@@ -41,9 +42,17 @@ export async function* offlinePackages({ documents, fonts, thumbnails, bundle })
       if (!packageType(path, home)) throw new Error(`离线包包含未登记的路径 ${path}`);
     }
     const version = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 16);
+    const missing = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="color-scheme" content="light dark">
+      <title>${esc(UI[lang].offlineTitle)}</title></head>
+      <body style="font:1.1rem/1.6 system-ui;max-width:30rem;margin:12vh auto;padding:1.5rem">
+        <main><h1>${esc(UI[lang].offlineTitle)}</h1><p>${esc(UI[lang].offlineMissing)}</p>
+        <a href="${home}">← ${esc(UI[lang].returnHome)}</a></main>
+      </body></html>`;
     yield {
       type: 'asset', fileName: packageUrl(lang).slice(1),
-      source: JSON.stringify({ format: 1, lang, version, files }),
+      source: JSON.stringify({ format: 1, lang, version, missing, files }),
     };
   }
 }
