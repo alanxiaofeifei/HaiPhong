@@ -12,7 +12,7 @@ export default defineConfig({
     domains: [{ hostname: 'haiphong.alanzhu.dev', production: true, previews: true }],
     assets: {
       htmlHandling: 'auto-trailing-slash',
-      notFoundHandling: 'single-page-application',
+      notFoundHandling: '404-page',
     },
     env: {
       ASSETS: bindings.assets(),

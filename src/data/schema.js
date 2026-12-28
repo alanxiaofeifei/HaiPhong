@@ -1,4 +1,4 @@
-// 数据规则。scripts/validate-data.mjs 用它检查，迁到 Astro 后内容集合直接复用。
+// 数据规则。scripts/validate-data.mjs 在生成各语言页面前检查原始数据。
 // 只在检查时加载，不会进入网页代码。
 import { z } from 'zod';
 

@@ -1,0 +1,109 @@
+import { ANCHORS } from '../data/anchors.js';
+import { IMAGES } from '../data/images.js';
+import { distance } from '../lib/distance.js';
+import { esc, getMapsUrl, heartSvg, imageCredit, rating, tierInfo } from '../lib/format.js';
+
+function formatPaymentLabel(key, t) {
+  if (key === 'cash') return t('payCash');
+  if (key === 'vietqr') return t('payVietqr');
+  if (key === 'card') return t('payCard');
+  if (key === 'nfc') return t('payNfc');
+  return key;
+}
+
+function menuPhoto(place, t, loc, image) {
+  if (!place.menuImage) return '';
+  const { src, type } = place.menuImage;
+  const label = t(type === 'prices' ? 'pricesPhoto' : 'menuPhoto');
+  return `
+      <button
+        type="button"
+        class="menu-photo-btn"
+        data-open-lightbox="${esc(src)}"
+        data-lightbox-title="${esc(`${label} · ${loc(place.displayName)}`)}"
+      >
+        <img ${image(src, '6rem')} alt="" width="96" height="72" loading="lazy" decoding="async" />
+        <span>${esc(label)}</span>
+        <span class="menu-photo-zoom">${esc(t('viewFullPhoto'))} ↗</span>
+      </button>`;
+}
+
+export function detail({ t, loc, imageTag, home, image }, place) {
+  const tier = tierInfo(place.tier);
+  const tierLabel = place.tier === 3 ? t('tierSignature') : place.tier === 2 ? t('tierChoice') : t('tierEssential');
+  const dist = distance(place, ANCHORS[0], t);
+  const payments = place.payment.map((key) => formatPaymentLabel(key, t)).join(' · ');
+  return `
+    <button
+      type="button"
+      class="dialog-hero-media"
+      data-open-lightbox="${esc(place.image)}"
+      data-lightbox-title="${esc(loc(place.displayName))}"
+      data-lightbox-caption="${esc(loc(place.mustTry))}"
+      aria-label="${esc(t('viewFullPhoto'))}"
+    >
+      <img ${image(place.image, 'min(94vw, 39rem)')} alt="${esc(loc(place.displayName))}" />
+      <span class="dialog-zoom-chip">${esc(t('viewFullPhoto'))} ↗</span>
+    </button>
+
+    <div class="dialog-header">
+      <div style="display:grid;gap:.25rem">
+        <span class="tier-pill ${tier.cls}" style="width:fit-content">${tier.stars} · ${esc(tierLabel)} · ${esc(imageTag(place.image))}</span>
+        <h1 id="dialog-title" style="font-size:1.3rem">${esc(loc(place.displayName))}</h1>
+        <span style="font-size:.8rem;color:var(--text-subtle)">
+          ${esc(rating(place, t))} · <span data-distance>${esc(t('fromAnchor', { anchor: loc(ANCHORS[0].shortLabel) }))} ${esc(dist.label)}</span>
+        </span>
+      </div>
+      <div style="display:flex;gap:.4rem;align-items:center">
+        <button type="button" class="icon-btn" data-toggle-fav="${esc(place.id)}" aria-pressed="false" aria-label="${esc(t('savePlace'))}">
+          ${heartSvg(false)}
+        </button>
+        <a class="icon-btn" href="${home}#directory" data-close-dialog aria-label="${esc(t('dialogClose'))}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="dialog-body">
+      ${imageCredit(IMAGES[place.image].credit, t)}
+      <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
+      ${menuPhoto(place, t, loc, image)}
+
+      <div class="inspector-box">
+        <span class="fact-label" style="color:var(--accent)">${esc(t('dialogInspector'))}</span>
+        <p style="font-size:.86rem;color:var(--text)">${esc(loc(place.inspectorNote))}</p>
+      </div>
+
+      <div class="dialog-facts">
+        <div class="fact-box is-wide">
+          <span class="fact-label">${esc(t('dialogMustTry'))}</span>
+          <span class="fact-value">${esc(loc(place.mustTry))}</span>
+        </div>
+        <div class="fact-box is-wide">
+          <span class="fact-label">${esc(t('dialogAddress'))}</span>
+          <span class="fact-value mono" style="font-size:.8rem">${esc(place.address)}</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">${esc(t('dialogHours'))}</span>
+          <span class="fact-value">${esc(place.hours)}</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">${esc(t('dialogPrice'))}</span>
+          <span class="fact-value">${esc(loc(place.priceRangeVnd))}</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">${esc(t('dialogPayment'))}</span>
+          <span class="fact-value">${esc(payments || '—')}</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">${esc(t('dialogPhone'))}</span>
+          <span class="fact-value mono">${place.phone ? `<a href="tel:${esc(place.phone.replace(/\s+/g, ''))}">${esc(place.phone)}</a>` : '—'}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary btn-sm" data-copy-addr="${esc(place.address)}">${esc(t('btnCopyAddr'))}</button>
+      <a class="btn btn-primary btn-sm" href="${esc(getMapsUrl(place))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
+    </div>`;
+}

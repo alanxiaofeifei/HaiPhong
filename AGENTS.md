@@ -4,6 +4,12 @@
 
 阅读顺序：本文件 → `docs/STATUS.md` → 当前 Issue / PR → 任务相关的文档。架构和决定见 `docs/PROJECT.md`，阶段计划见 `docs/PLAN.md`，持续开发和每周任务见 `docs/AUTOMATIONS.md`，图片授权见 `docs/IMAGE_SOURCES.md`。
 
+## 页面和数据
+
+- 在 `src/data/` 更新内容，保留现有店铺的 `id`。每种语言的首页和店铺网址由 Vite 生成。
+- 页面模板在 `src/render/`，交互在 `src/client/`，共用逻辑在 `src/lib/`。原图放在 `public/images/`，缩略图只在构建时生成。
+- 预览时同时检查从目录打开详情和直接访问店铺链接，确认筛选、语言、收藏与键盘返回正常。
+
 ## 命令
 
 需要 Node 22.19 或更新版本。
@@ -14,7 +20,7 @@
 | `npm run dev` | 本地开发 |
 | `npm run validate` | 检查数据：四语齐全、引用、坐标、图片登记 |
 | `npm run build` | 构建到 `.cloudflare/output/` |
-| `npm run size` | 检查首屏体积（先构建） |
+| `npm run size` | 逐页检查首屏体积，含内联数据与样式（先构建） |
 | `npm test` | 浏览器测试（先构建）。没有装 Chrome 时用 `CHROMIUM_PATH` 指定浏览器 |
 | `npm run check` | 上面四项一次跑完，提交前必须通过 |
 

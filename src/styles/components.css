@@ -255,6 +255,7 @@
 }
 
 .lang-btn {
+  text-decoration: none;
   border: 0;
   background: transparent;
   padding: 0.28rem 0.56rem;
@@ -275,7 +276,7 @@
   scale: 0.94;
 }
 
-.lang-btn[aria-pressed='true'] {
+.lang-btn[aria-current='page'] {
   background: var(--accent);
   color: var(--accent-ink);
 }
@@ -499,6 +500,7 @@
 }
 
 .mosaic-tile {
+  text-decoration: none;
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -1202,6 +1204,10 @@
   background: transparent;
 }
 
+.card-media-btn:focus-visible {
+  outline-offset: -4px;
+}
+
 .card-media img {
   position: absolute;
   inset: 0;
@@ -1338,6 +1344,10 @@
   color: var(--text);
 }
 
+.card-title a {
+  text-decoration: none;
+}
+
 .card-rating {
   display: inline-flex;
   align-items: center;
@@ -1396,7 +1406,7 @@
   flex: 1 1 auto;
 }
 
-.empty-state {
+.empty-state:not([hidden]) {
   text-align: center;
   padding: 3rem 1.5rem;
   border-radius: var(--radius-md);
@@ -1843,6 +1853,7 @@
 }
 
 .step-btn {
+  text-decoration: none;
   border: 0;
   background: transparent;
   padding: 0;
@@ -1991,6 +2002,35 @@ dialog.lightbox-dialog[open] {
   padding: 0.24rem 0.6rem;
   border-radius: var(--radius-pill);
   backdrop-filter: blur(6px);
+}
+
+.place-page {
+  inline-size: min(100% - 2 * var(--gutter), 39rem);
+  margin: 1.25rem auto 3rem;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--accent);
+  margin-block-end: 1rem;
+  font-weight: 600;
+}
+
+.place-page article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: clip;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.place-page .dialog-header {
+  position: static;
+}
+
+.dialog-header > div:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .dialog-header {

@@ -1,8 +1,9 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { defineConfig } from 'vite';
+import { guidePages } from './scripts/guide-pages.mjs';
 
 export default defineConfig({
-  plugins: [cloudflare()],
+  plugins: [guidePages(), cloudflare()],
   build: {
     target: 'es2022',
   },

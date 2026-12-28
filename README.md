@@ -10,7 +10,7 @@ A photo-first, 4-language (`zh-CN` / `zh-TW` / `vi` / `en`) local living, dining
 ## Highlights (v2)
 
 - **Shared & Privacy-Sanitized**: Free of personal room numbers, individual names, or executive labels. Includes a **client-side Delivery Address Builder** for GrabFood / ShopeeFood (runs locally in your browser, never stored or uploaded).
-- **4 Languages, Instant Switch**: Simplified Chinese (`简体`), authentic Taiwanese Traditional Chinese (`繁體`), Vietnamese (`VN`), and English (`EN`).
+- **Four languages** have their own pages at [简体](https://haiphong.alanzhu.dev/), [繁體](https://haiphong.alanzhu.dev/zh-tw/), [Tiếng Việt](https://haiphong.alanzhu.dev/vi/), and [English](https://haiphong.alanzhu.dev/en/). Each place has a shareable URL such as [this English listing](https://haiphong.alanzhu.dev/en/p/jollibee-bach-dang/). Filters travel with the link. Favorites stay on the device.
 - **Photo-First Experience & Real Field Gallery**: 9 colleague-shot field photos (including **Gym Anh Tú CS2** pricing board with payment QR blurred, **Jollibee 151 Bạch Đằng**, **The Pizza Company**, **Lan Chi Mart**, **KFC**, **Bánh Mì Sài Gòn**, **Đền Phò Mã**, bilingual rice-roll/soup menu, and **Yageo · Pulse · Chilisin** campus) + 6 editorial category visuals across all **45 verified places**.
 - **Modern Motion & Interactions**: Scroll progress indicator, scroll-driven section reveals, `document.startViewTransition()` filter/anchor transitions, swipeable scroll-snap photo carousel, full-resolution photo lightbox, slot-machine Weekend Food Picker, and `localStorage` Favorites (`♥ 我的收藏`).
 - **3 Dynamic Anchors & OpenStreetMap**: Switch between **Tuân Tươi (`A1`)**, **Hào Phúc Hotel (`A2`)**, and **Yageo · Chilisin · Pulse (`A3`)** to recalculate distances and redraw the `2.0 km` (~30-min walk) ring on **Leaflet + OpenStreetMap**.
@@ -29,6 +29,7 @@ npm run deploy     # Run all checks, then deploy to Cloudflare (sign in first: n
 ## Architecture & Deployment
 
 - **Vite** + **Vanilla ES Modules** + **Vanilla CSS** (`light-dark()`, CSS `subgrid`, container queries, native `<dialog closedby="any">`, `popover` drawer, View Transitions, Scroll-Driven Animations) + **Leaflet**.
+- Vite renders `src/render/` at build time and bundles `src/client/` for the browser. Sharp creates responsive WebP variants from registered images.
 - Deployed to **Cloudflare Workers Static Assets** with the `cf` CLI, via `cloudflare.config.ts` and `public/_headers` (security headers and long-term caching for hashed files).
 - Custom domain: `haiphong.alanzhu.dev`.
 
