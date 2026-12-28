@@ -129,16 +129,27 @@ export function setupLightbox() {
     event.preventDefault();
     show(current + (event.key === 'ArrowLeft' ? -1 : 1));
   });
+  function horizontal(point) {
+    if (!touch || window.visualViewport?.scale > 1) return 0;
+    const x = point.clientX - touch.clientX;
+    const y = point.clientY - touch.clientY;
+    return Math.abs(x) > Math.abs(y) * 1.5 ? x : 0;
+  }
   dialog.addEventListener('touchstart', (event) => {
-    touch = event.touches.length === 1 && event.target.closest('.lightbox-img-wrap') ? event.touches[0] : null;
+    touch = photos.length > 1 && event.touches.length === 1 && event.target.closest('.lightbox-img-wrap')
+      ? event.touches[0] : null;
   }, { passive: true });
+  // 横向手势由相册处理，避免浏览器惯性滚动吞掉紧接着的轻点。保留纵向滚动和双指缩放。
+  dialog.addEventListener('touchmove', (event) => {
+    if (event.cancelable && event.touches.length === 1 && Math.abs(horizontal(event.touches[0])) > 8) {
+      event.preventDefault();
+    }
+  }, { passive: false });
   dialog.addEventListener('touchcancel', () => { touch = null; });
   dialog.addEventListener('touchend', (event) => {
-    if (!touch || photos.length < 2 || window.visualViewport?.scale > 1) return;
-    const x = event.changedTouches[0].clientX - touch.clientX;
-    const y = event.changedTouches[0].clientY - touch.clientY;
+    const x = horizontal(event.changedTouches[0]);
     touch = null;
-    if (Math.abs(x) > Math.max(40, Math.abs(y) * 1.5)) show(current + (x < 0 ? 1 : -1));
+    if (Math.abs(x) > 40) show(current + (x < 0 ? 1 : -1));
   }, { passive: true });
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-close-lightbox]')) return dialog.close();

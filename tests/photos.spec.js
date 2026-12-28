@@ -94,6 +94,11 @@ test('法棍菜单从列表可单独打开，触控或点击切换后关闭回�
     await dialog.locator('[data-photo-step="1"]').click();
   }
   await expect(image).toHaveAttribute('src', cart.image);
+  if (isMobile) {
+    // 横滑结束后立即轻点，第一次就应生效。
+    await dialog.locator('[data-photo-step="-1"]').tap();
+    await expect(image).toHaveAttribute('src', cart.menuImage.src);
+  }
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
 });
