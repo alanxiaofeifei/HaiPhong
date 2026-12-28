@@ -5,409 +5,26 @@ import './styles/components.css';
 import { ANCHORS, ANCHOR_BY_ID } from './data/anchors.js';
 import { LANGUAGES, UI } from './data/i18n.js';
 import { CATEGORY_META, PLACES } from './data/places.js';
-import { BANKS, FX_RATES } from './data/banks.js';
+import { BANKS } from './data/banks.js';
 import { ITINERARIES } from './data/itineraries.js';
 import { GALLERY_ITEMS } from './data/gallery.js';
 import { IMAGES } from './data/images.js';
+import { esc, getMapsUrl, heartSvg } from './lib/format.js';
+import {
+  state, placeById, saveFavorites, t, loc, computeDistanceInfo, getRatingSummary, getFilteredPlaces,
+  isRealPhoto, imageTag, imageCredit, getTierInfo,
+} from './client/model.js';
+import {
+  withViewTransition, toggleColorScheme, updateThemeButton, showToast, copyText, setupScrollEnhancements,
+  setupResponsiveNav, bindDialogBackdropFallback,
+} from './client/ui.js';
+import { setupPhotoCarousel } from './client/carousel.js';
+import { setupPicker, renderPickerResult } from './client/picker.js';
+import { setupLazyMap, updateMap, focusPlaceOnMap, centerOnAnchor } from './client/map.js';
+import { setupBanking, renderBankTable, renderFxOutputs } from './client/banking.js';
+import { setupDelivery, getDeliveryOutput } from './client/delivery.js';
 
 const REPO_URL = 'https://github.com/alanxiaofeifei/HaiPhong';
-const FAV_STORAGE_KEY = 'hp-guide-favorites';
-
-const state = {
-  lang: readInitialLang(),
-  anchor: 'dorm',
-  radius: 'all', // all | walk10 | walk30 | haophuc_vsip | excursion
-  category: 'all',
-  savedOnly: false,
-  search: '',
-  bankCardType: 'unionpay',
-  pickerMood: 'any',
-  pickerRange: 'walk30',
-  pickedPlaceId: null,
-  highlightedPlaceId: null,
-  calcAmount: 200000,
-  calcCurrency: 'VND',
-  deliveryAnchor: 'dorm',
-  deliveryRoom: '',
-  deliveryName: '',
-  favorites: readFavorites(),
-};
-
-let L = null; // Leaflet，地图快滚到时才下载
-let leafletPromise = null;
-let mapObserver = null;
-let mapInstance = null;
-let mapLayerGroup = null;
-let mapMarkersById = new Map();
-let navResizeObserver = null;
-let toastTimer = null;
-let revealObserver = null;
-let reelCleanup = null;
-let shuffleTimer = null;
-let headerScrollBound = false;
-
-const supportsScrollTimeline = window.CSS?.supports?.('animation-timeline: scroll()');
-
-const placeById = Object.fromEntries(PLACES.map((p) => [p.id, p]));
-const categoryColorById = Object.fromEntries(CATEGORY_META.map((c) => [c.id, c.color]));
-
-function readInitialLang() {
-  try {
-    const saved = localStorage.getItem('guide-lang');
-    if (saved && UI[saved]) return saved;
-  } catch {
-    /* ignore */
-  }
-  const htmlLang = document.documentElement.lang;
-  if (UI[htmlLang]) return htmlLang;
-  return 'zh-CN';
-}
-
-function readFavorites() {
-  try {
-    const raw = localStorage.getItem(FAV_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveFavorites() {
-  try {
-    localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...state.favorites]));
-  } catch {
-    /* ignore */
-  }
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function withViewTransition(updateFn) {
-  if (document.startViewTransition && !prefersReducedMotion()) {
-    try {
-      document.startViewTransition(updateFn);
-      return;
-    } catch {
-      /* fall through */
-    }
-  }
-  updateFn();
-}
-
-function t(key, vars = {}) {
-  const dict = UI[state.lang] || UI['zh-CN'];
-  let str = dict[key] ?? UI.en[key] ?? key;
-  for (const [k, v] of Object.entries(vars)) {
-    str = str.replaceAll(`{${k}}`, String(v));
-  }
-  return str;
-}
-
-function loc(value) {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  return value[state.lang] ?? value['zh-CN'] ?? value.en ?? '';
-}
-
-function esc(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function haversineMeters(lat1, lng1, lat2, lng2) {
-  const R = 6371000;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function computeDistanceInfo(place, anchorId = state.anchor) {
-  const anchor = ANCHOR_BY_ID[anchorId] || ANCHORS[0];
-  if (anchorId === 'dorm') {
-    if (typeof place.verifiedWalkMinFromDorm === 'number' && place.verifiedWalkMinFromDorm <= 30) {
-      return {
-        mode: 'walk',
-        minutes: place.verifiedWalkMinFromDorm,
-        verified: true,
-        label: t('walkLabel', { m: place.verifiedWalkMinFromDorm }),
-        meters: Math.round(place.verifiedWalkMinFromDorm * 78),
-      };
-    }
-    if (typeof place.driveMinFromDorm === 'number') {
-      return {
-        mode: 'drive',
-        minutes: place.driveMinFromDorm,
-        verified: true,
-        label: t('driveLabel', { m: place.driveMinFromDorm }),
-        meters: Math.round(haversineMeters(anchor.lat, anchor.lng, place.lat, place.lng) * 1.32),
-      };
-    }
-    if (typeof place.verifiedWalkMinFromDorm === 'number') {
-      return {
-        mode: 'walk',
-        minutes: place.verifiedWalkMinFromDorm,
-        verified: true,
-        label: t('walkLabel', { m: place.verifiedWalkMinFromDorm }),
-        meters: Math.round(place.verifiedWalkMinFromDorm * 78),
-      };
-    }
-  }
-  const roadMeters = haversineMeters(anchor.lat, anchor.lng, place.lat, place.lng) * 1.32;
-  const walkMin = Math.max(1, Math.round(roadMeters / 78));
-  if (walkMin <= 35) {
-    return {
-      mode: 'walk',
-      minutes: walkMin,
-      verified: false,
-      label: t('walkLabel', { m: walkMin }),
-      meters: Math.round(roadMeters),
-    };
-  }
-  const driveMin = Math.max(4, Math.round((roadMeters / 1000 / 28) * 60));
-  return {
-    mode: 'drive',
-    minutes: driveMin,
-    verified: false,
-    label: t('driveLabel', { m: driveMin }),
-    meters: Math.round(roadMeters),
-  };
-}
-
-function getRatingSummary(place) {
-  if (typeof place.rating === 'number') {
-    return `${place.rating.toFixed(1)}★ (${place.reviews})`;
-  }
-  return t('colleaguePickTag');
-}
-
-function getDeliveryOutput() {
-  const anchor = ANCHOR_BY_ID[state.deliveryAnchor] || ANCHOR_BY_ID.dorm;
-  const room = state.deliveryRoom.trim();
-  const name = state.deliveryName.trim();
-  const parts = [anchor.baseDeliveryAddress];
-  if (room) parts.push(`Phòng ${room}`);
-  if (name) parts.push(name);
-  parts.push('Gửi lễ tân giúp mình');
-  return parts.join(' · ');
-}
-
-function getFilteredPlaces() {
-  const q = state.search.trim().toLowerCase();
-  return PLACES.filter((place) => {
-    if (state.savedOnly && !state.favorites.has(place.id)) return false;
-    if (state.category !== 'all' && place.category !== state.category) return false;
-    if (state.radius !== 'all') {
-      if (state.anchor === 'dorm') {
-        if (state.radius === 'walk10' && place.zone !== 'walk10') return false;
-        if (state.radius === 'walk30' && place.zone !== 'walk10' && place.zone !== 'walk30') {
-          return false;
-        }
-        if (state.radius === 'haophuc_vsip' && place.zone !== 'haophuc_vsip') return false;
-        if (state.radius === 'excursion' && place.zone !== 'excursion') return false;
-      } else {
-        const dist = computeDistanceInfo(place, state.anchor);
-        if (state.radius === 'walk10' && (dist.mode !== 'walk' || dist.minutes > 10)) return false;
-        if (state.radius === 'walk30' && (dist.mode !== 'walk' || dist.minutes > 30)) return false;
-        if (state.radius === 'haophuc_vsip' && place.zone !== 'haophuc_vsip') return false;
-        if (state.radius === 'excursion' && place.zone !== 'excursion') return false;
-      }
-    }
-    if (q) {
-      const hay = [
-        place.name,
-        loc(place.displayName),
-        loc(place.summary),
-        loc(place.mustTry),
-        place.address,
-        ...(place.tags?.[state.lang] || []),
-        ...(place.tags?.en || []),
-      ]
-        .join(' ')
-        .toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  }).sort((a, b) => {
-    const da = computeDistanceInfo(a, state.anchor);
-    const db = computeDistanceInfo(b, state.anchor);
-    const photoFirst = Number(isRealPhoto(b.image)) - Number(isRealPhoto(a.image));
-    if (photoFirst) return photoFirst;
-    if (da.mode !== db.mode) return da.mode === 'walk' ? -1 : 1;
-    if (b.tier !== a.tier) return b.tier - a.tier;
-    return da.minutes - db.minutes;
-  });
-}
-
-function getPickerCandidates() {
-  return PLACES.filter((place) => {
-    if (state.pickerMood === 'any') {
-      if (place.category !== 'dining' && place.category !== 'chinese_intl' && place.category !== 'cafe') {
-        return false;
-      }
-    } else if (!place.moods?.includes(state.pickerMood)) {
-      return false;
-    }
-    if (state.pickerRange === 'walk10' && place.zone !== 'walk10') return false;
-    if (
-      state.pickerRange === 'walk30' &&
-      place.zone !== 'walk10' &&
-      place.zone !== 'walk30'
-    ) {
-      return false;
-    }
-    return true;
-  });
-}
-
-function pickRandomPlace() {
-  const candidates = getPickerCandidates();
-  if (!candidates.length) {
-    state.pickedPlaceId = null;
-    return;
-  }
-  const pool =
-    candidates.length > 1
-      ? candidates.filter((c) => c.id !== state.pickedPlaceId)
-      : candidates;
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  state.pickedPlaceId = pick.id;
-}
-
-function spinPickerWithAnimation() {
-  clearInterval(shuffleTimer);
-  const candidates = getPickerCandidates();
-  if (!candidates.length) {
-    state.pickedPlaceId = null;
-    renderPickerResult();
-    return;
-  }
-  if (prefersReducedMotion() || candidates.length === 1) {
-    pickRandomPlace();
-    renderPickerResult();
-    return;
-  }
-  let ticks = 0;
-  const maxTicks = 5;
-  shuffleTimer = setInterval(() => {
-    ticks += 1;
-    const temp = candidates[Math.floor(Math.random() * candidates.length)];
-    state.pickedPlaceId = temp.id;
-    renderPickerResult(ticks < maxTicks);
-    if (ticks >= maxTicks) {
-      clearInterval(shuffleTimer);
-      shuffleTimer = null;
-      pickRandomPlace();
-      renderPickerResult(false);
-    }
-  }, 80);
-}
-
-function isRealPhoto(src) {
-  return IMAGES[src]?.kind === 'photo';
-}
-
-function imageTag(src) {
-  const kind = IMAGES[src]?.kind;
-  if (kind === 'photo') return t('realPhotoTag');
-  if (kind === 'official') return t('officialPhotoTag');
-  return t('illustrationTag');
-}
-
-function imageCredit(src) {
-  const credit = IMAGES[src]?.credit;
-  if (!credit) return '';
-  return `<a class="image-credit" href="${esc(credit.url)}" target="_blank" rel="noopener noreferrer">${esc(t('imageCredit'))}: ${esc(credit.author)} · ${esc(credit.license)}</a>`;
-}
-
-function getTierInfo(tier) {
-  if (tier === 3) return { stars: '★★★', label: t('tierSignature'), cls: 'tier-3' };
-  if (tier === 2) return { stars: '★★', label: t('tierChoice'), cls: 'tier-2' };
-  return { stars: '★', label: t('tierEssential'), cls: 'tier-1' };
-}
-
-function getMapsUrl(place) {
-  const base = 'https://www.google.com/maps/search/?api=1&query=';
-  if (place.googlePlaceId === null) return base + encodeURIComponent(`${place.lat},${place.lng}`);
-  const query = `${place.name ?? place.label.vi}, ${place.address}`;
-  return `${base}${encodeURIComponent(query)}&query_place_id=${place.googlePlaceId}`;
-}
-
-function getCurrentColorScheme() {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  const content = meta?.getAttribute('content') || 'light dark';
-  if (content === 'dark') return 'dark';
-  if (content === 'light') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function toggleColorScheme() {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (!meta) return;
-  const current = getCurrentColorScheme();
-  const next = current === 'dark' ? 'light' : 'dark';
-  const osMatchesNext =
-    (next === 'dark') === window.matchMedia('(prefers-color-scheme: dark)').matches;
-  try {
-    if (osMatchesNext) {
-      meta.setAttribute('content', 'light dark');
-      localStorage.removeItem('color-scheme');
-    } else {
-      meta.setAttribute('content', next);
-      localStorage.setItem('color-scheme', next);
-    }
-  } catch {
-    meta.setAttribute('content', next);
-  }
-  updateThemeButton();
-}
-
-function updateThemeButton() {
-  const btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  const isDark = getCurrentColorScheme() === 'dark';
-  btn.setAttribute('aria-label', isDark ? t('switchToLight') : t('switchToDark'));
-  btn.setAttribute('title', isDark ? t('switchToLight') : t('switchToDark'));
-  btn.innerHTML = isDark
-    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
-    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
-}
-
-function showToast(message) {
-  const toast = document.getElementById('app-toast');
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add('is-visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast(t('copiedToast'));
-  } catch {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand('copy');
-    area.remove();
-    showToast(t('copiedToast'));
-  }
-}
 
 function formatPaymentLabel(key) {
   if (key === 'cash') return t('payCash');
@@ -415,32 +32,6 @@ function formatPaymentLabel(key) {
   if (key === 'card') return t('payCard');
   if (key === 'nfc') return t('payNfc');
   return key;
-}
-
-function formatFx(num, maxDecimals = 0) {
-  return new Intl.NumberFormat(state.lang === 'vi' ? 'vi-VN' : 'en-US', {
-    maximumFractionDigits: maxDecimals,
-  }).format(num);
-}
-
-function computeFxValues() {
-  const amount = Math.max(0, Number(state.calcAmount) || 0);
-  let vnd = amount;
-  if (state.calcCurrency === 'CNY') vnd = amount * FX_RATES.VND_PER_CNY;
-  else if (state.calcCurrency === 'TWD') vnd = amount * FX_RATES.VND_PER_TWD;
-  else if (state.calcCurrency === 'USD') vnd = amount * FX_RATES.VND_PER_USD;
-  return {
-    VND: `${formatFx(vnd, 0)}₫`,
-    CNY: `¥${formatFx(vnd / FX_RATES.VND_PER_CNY, 1)}`,
-    TWD: `NT$${formatFx(vnd / FX_RATES.VND_PER_TWD, 0)}`,
-    USD: `$${formatFx(vnd / FX_RATES.VND_PER_USD, 2)}`,
-  };
-}
-
-function heartSvg(filled) {
-  return filled
-    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
-    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
 }
 
 function renderShell() {
@@ -1007,38 +598,6 @@ function renderCategoryTabs() {
   }).join('');
 }
 
-function renderPickerResult(shuffling = false) {
-  const slot = document.getElementById('picker-result-slot');
-  if (!slot) return;
-  if (!state.pickedPlaceId) {
-    pickRandomPlace();
-  }
-  const place = placeById[state.pickedPlaceId];
-  if (!place) {
-    slot.innerHTML = `<p class="picker-result-meta">${esc(t('noResults'))}</p>`;
-    return;
-  }
-  const tier = getTierInfo(place.tier);
-  const dist = computeDistanceInfo(place, state.anchor);
-  slot.innerHTML = `
-    <div class="picker-result${shuffling ? ' is-shuffling' : ''}">
-      <img class="picker-thumb" src="${esc(place.image)}" alt="${esc(loc(place.displayName))}" width="88" height="72" loading="lazy" decoding="async" />
-      <div class="picker-result-info">
-        <div class="picker-result-head">
-          <span class="picker-result-title">${esc(loc(place.displayName))}</span>
-          <span class="tier-pill ${tier.cls}">${tier.stars}</span>
-        </div>
-        <div class="picker-result-meta">
-          ${esc(getRatingSummary(place))} · ${esc(dist.label)} · ${esc(loc(place.priceRangeVnd))}
-        </div>
-        <div class="picker-result-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-open-place="${esc(place.id)}">${esc(t('btnDetails'))}</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-locate-place="${esc(place.id)}">${esc(t('btnLocate'))}</button>
-        </div>
-      </div>
-    </div>`;
-}
-
 function renderPlacesGrid() {
   const grid = document.getElementById('places-grid');
   const countEl = document.getElementById('result-count');
@@ -1125,62 +684,6 @@ function renderPlacesGrid() {
           </div>
         </article>`;
     })
-    .join('');
-}
-
-function renderBankTable() {
-  const wrap = document.getElementById('bank-table-wrap');
-  if (!wrap) return;
-  const network = state.bankCardType;
-  wrap.innerHTML = `
-    <table class="bank-table">
-      <thead>
-        <tr>
-          <th>${esc(t('bankColBank'))}</th>
-          <th>${esc(t('bankColWalk'))}</th>
-          <th>${esc(t('bankColFee'))}</th>
-          <th>${esc(t('bankColLimit'))}</th>
-          <th>${esc(t('bankColLang'))}</th>
-          <th>${esc(t('bankColVerdict'))}</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${BANKS.map((b) => {
-          const info = b[network];
-          const nameCell = b.placeId
-            ? `<button type="button" class="step-btn" data-open-place="${esc(b.placeId)}">${esc(b.name)}</button>`
-            : `<strong>${esc(b.name)}</strong>`;
-          return `
-            <tr>
-              <td>
-                <div class="bank-name-cell">
-                  ${nameCell}
-                  <span class="bank-branch">${esc(b.branch)}</span>
-                </div>
-              </td>
-              <td class="mono" style="white-space:nowrap">${esc(loc(b.walkLabel))}</td>
-              <td>${esc(loc(info.fee))}</td>
-              <td class="mono" style="white-space:nowrap">${esc(info.limit)}</td>
-              <td style="white-space:nowrap">${esc(loc(b.lang))}</td>
-              <td><span class="verdict-pill verdict-${info.verdictTier}">${esc(loc(info.verdict))}</span></td>
-            </tr>`;
-        }).join('')}
-      </tbody>
-    </table>`;
-}
-
-function renderFxOutputs() {
-  const wrap = document.getElementById('calc-outputs');
-  if (!wrap) return;
-  const vals = computeFxValues();
-  wrap.innerHTML = Object.entries(vals)
-    .map(
-      ([code, val]) => `
-      <div class="calc-out-box">
-        <span class="calc-out-label">${code}</span>
-        <span class="calc-out-value">${esc(val)}</span>
-      </div>`,
-    )
     .join('');
 }
 
@@ -1312,128 +815,6 @@ function openPlaceDialog(placeId) {
   }
 }
 
-async function ensureMap() {
-  if (!L) {
-    leafletPromise ??= Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
-    try {
-      const [mod] = await leafletPromise;
-      L = mod.default ?? mod;
-    } catch (err) {
-      leafletPromise = null; // 网络中断时允许下次重试
-      throw err;
-    }
-  }
-  // 已经画好就不再重画，重画会关掉刚打开的气泡
-  if (mapInstance?.getContainer() !== document.getElementById('leaflet-map')) updateMap();
-}
-
-function setupLazyMap() {
-  mapObserver?.disconnect();
-  mapObserver = null;
-  const el = document.getElementById('leaflet-map');
-  if (!el) return;
-  if (L) {
-    updateMap();
-    return;
-  }
-  mapObserver = new IntersectionObserver(
-    (entries, observer) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      ensureMap().then(() => observer.disconnect(), console.warn);
-    },
-    { rootMargin: '600px 0px' },
-  );
-  mapObserver.observe(el);
-}
-
-// 按当前筛选重画地图；Leaflet 还没下载时什么都不做
-function updateMap() {
-  const el = document.getElementById('leaflet-map');
-  if (!L || !el) return;
-
-  if (!mapInstance || mapInstance._container !== el) {
-    if (mapInstance) mapInstance.remove();
-    const active = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
-    mapInstance = L.map(el, { scrollWheelZoom: false }).setView([active.lat, active.lng], 14);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
-      maxZoom: 19,
-    }).addTo(mapInstance);
-    mapLayerGroup = L.layerGroup().addTo(mapInstance);
-  }
-
-  mapLayerGroup.clearLayers();
-  mapMarkersById = new Map();
-
-  const activeAnchor = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
-
-  L.circle([activeAnchor.lat, activeAnchor.lng], {
-    radius: 2000,
-    color: '#9E1B24',
-    weight: 2,
-    dashArray: '7 7',
-    fillColor: '#9E1B24',
-    fillOpacity: 0.05,
-  }).addTo(mapLayerGroup);
-
-  for (const a of ANCHORS) {
-    const isCurrent = a.id === activeAnchor.id;
-    const size = isCurrent ? 32 : 24;
-    const icon = L.divIcon({
-      className: '',
-      html: `<div class="hp-marker${isCurrent ? ' hp-marker-anchor' : ''}" style="width:${size}px;height:${size}px;background:${a.color}">${esc(a.shortCode)}</div>`,
-      iconSize: [size, size],
-      iconAnchor: [size / 2, size / 2],
-    });
-    const m = L.marker([a.lat, a.lng], { icon, zIndexOffset: isCurrent ? 1000 : 400 }).addTo(
-      mapLayerGroup,
-    );
-    m.bindPopup(`
-      <div class="map-popup">
-        <span class="map-popup-title">${esc(loc(a.label))}</span>
-        <span class="map-popup-meta">${esc(loc(a.roleNote))}</span>
-        <a class="map-popup-link" href="${esc(getMapsUrl(a))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
-      </div>`);
-  }
-
-  const visible = getFilteredPlaces();
-  for (const p of visible) {
-    const color = categoryColorById[p.category] || '#9E1B24';
-    const size = p.tier === 3 ? 22 : 18;
-    const label = p.tier === 3 ? '3' : p.tier === 2 ? '2' : '1';
-    const icon = L.divIcon({
-      className: '',
-      html: `<div class="hp-marker" style="width:${size}px;height:${size}px;background:${color}">${label}</div>`,
-      iconSize: [size, size],
-      iconAnchor: [size / 2, size / 2],
-    });
-    const dist = computeDistanceInfo(p, state.anchor);
-    const marker = L.marker([p.lat, p.lng], { icon }).addTo(mapLayerGroup);
-    marker.bindPopup(`
-      <div class="map-popup">
-        <span class="map-popup-title">${esc(loc(p.displayName))}</span>
-        <span class="map-popup-meta">${esc(getRatingSummary(p))} · ${esc(dist.label)}</span>
-        <button type="button" class="map-popup-link" data-open-place="${esc(p.id)}">${esc(t('btnDetails'))} →</button>
-      </div>`);
-    mapMarkersById.set(p.id, marker);
-  }
-
-  setTimeout(() => mapInstance?.invalidateSize(), 120);
-}
-
-function focusPlaceOnMap(placeId) {
-  const place = placeById[placeId];
-  if (!place) return;
-  state.highlightedPlaceId = placeId;
-  document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const scrolled = new Promise((resolve) => setTimeout(resolve, 350));
-  Promise.all([ensureMap(), scrolled]).then(() => {
-    mapInstance.setView([place.lat, place.lng], 16, { animate: true });
-    mapMarkersById.get(placeId)?.openPopup();
-  }, console.warn);
-  renderPlacesGrid();
-}
-
 function updateRadiusChips() {
   document.querySelectorAll('[data-radius]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.radius === state.radius));
@@ -1451,199 +832,6 @@ function updateAnchorCards() {
   const activeAnchor = ANCHOR_BY_ID[state.anchor] || ANCHORS[0];
   const alertEl = document.getElementById('anchor-alert');
   if (alertEl) alertEl.textContent = loc(activeAnchor.mapNote);
-}
-
-function setupPhotoCarousel() {
-  if (reelCleanup) {
-    reelCleanup();
-    reelCleanup = null;
-  }
-  const track = document.getElementById('reel-track');
-  const prevBtn = document.getElementById('reel-prev');
-  const nextBtn = document.getElementById('reel-next');
-  const markersWrap = document.getElementById('reel-markers');
-  const statusEl = document.getElementById('reel-status');
-  if (!track || !markersWrap) return;
-
-  const slides = [...track.querySelectorAll('.reel-slide')];
-  const markers = [...markersWrap.querySelectorAll('.carousel-marker')];
-  let settledIndex = 0;
-  let rafId = null;
-  let debounceTimer = null;
-
-  const nearestIndex = () => {
-    const left = track.scrollLeft;
-    let best = 0;
-    let bestDist = Infinity;
-    slides.forEach((s, i) => {
-      const dist = Math.abs(s.offsetLeft - left - track.offsetLeft);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
-      }
-    });
-    return best;
-  };
-
-  const syncMarkers = (idx) => {
-    markers.forEach((m, i) => m.setAttribute('aria-current', String(i === idx)));
-  };
-
-  const goTo = (idx) => {
-    const count = slides.length;
-    const clamped = ((idx % count) + count) % count;
-    const target = slides[clamped];
-    if (!target) return;
-    syncMarkers(clamped);
-    track.scrollTo({
-      left: target.offsetLeft - track.offsetLeft,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
-  };
-
-  const onSettle = () => {
-    const idx = nearestIndex();
-    if (idx !== settledIndex) {
-      settledIndex = idx;
-      syncMarkers(idx);
-      if (statusEl) {
-        statusEl.textContent = t('reelSlideOf', { i: idx + 1, n: slides.length });
-      }
-    }
-  };
-
-  const onScroll = () => {
-    if (rafId == null) {
-      rafId = requestAnimationFrame(() => {
-        syncMarkers(nearestIndex());
-        rafId = null;
-      });
-    }
-    if (!('onscrollend' in window)) {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(onSettle, 140);
-    }
-  };
-
-  const onPrev = () => goTo(nearestIndex() - 1);
-  const onNext = () => goTo(nearestIndex() + 1);
-  const onMarker = (e) => {
-    const btn = e.target.closest('[data-goto-slide]');
-    if (btn) goTo(Number(btn.dataset.gotoSlide));
-  };
-
-  track.addEventListener('scroll', onScroll, { passive: true });
-  if ('onscrollend' in window) track.addEventListener('scrollend', onSettle, { passive: true });
-  prevBtn?.addEventListener('click', onPrev);
-  nextBtn?.addEventListener('click', onNext);
-  markersWrap.addEventListener('click', onMarker);
-
-  reelCleanup = () => {
-    track.removeEventListener('scroll', onScroll);
-    if ('onscrollend' in window) track.removeEventListener('scrollend', onSettle);
-    prevBtn?.removeEventListener('click', onPrev);
-    nextBtn?.removeEventListener('click', onNext);
-    markersWrap.removeEventListener('click', onMarker);
-    cancelAnimationFrame(rafId);
-    clearTimeout(debounceTimer);
-  };
-}
-
-// 监听只绑定一次，而切换语言会重建页头，所以每次都要重新取元素
-function updateScrollUI() {
-  document.getElementById('site-header')?.classList.toggle('is-scrolled', window.scrollY > 12);
-  if (supportsScrollTimeline || prefersReducedMotion()) return;
-  const progress = document.getElementById('scroll-progress');
-  if (!progress) return;
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-  progress.style.transform = `scaleX(${pct})`;
-}
-
-function setupScrollEnhancements() {
-  const supportsViewTimeline =
-    window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)');
-
-  if (!headerScrollBound) {
-    window.addEventListener('scroll', updateScrollUI, { passive: true });
-    headerScrollBound = true;
-  }
-  updateScrollUI();
-
-  if (revealObserver) {
-    revealObserver.disconnect();
-    revealObserver = null;
-  }
-
-  if (!supportsViewTimeline && !prefersReducedMotion()) {
-    const items = document.querySelectorAll('.reveal');
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('io-revealed');
-            revealObserver?.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.08 },
-    );
-    items.forEach((el) => {
-      el.classList.add('io-pending');
-      revealObserver.observe(el);
-    });
-  }
-}
-
-function setupResponsiveNav() {
-  const header = document.getElementById('site-header');
-  const nav = document.getElementById('primary-nav');
-  if (!header || !nav) return;
-
-  if (navResizeObserver) navResizeObserver.disconnect();
-
-  const updateLayout = () => {
-    const isDesktop = header.getBoundingClientRect().width >= 960;
-    if (isDesktop) {
-      if (nav.matches(':popover-open')) nav.hidePopover();
-      nav.removeAttribute('popover');
-      nav.classList.add('is-inline');
-      header.classList.add('is-wide');
-    } else {
-      nav.setAttribute('popover', '');
-      nav.classList.remove('is-inline');
-      header.classList.remove('is-wide');
-    }
-  };
-
-  updateLayout();
-  navResizeObserver = new ResizeObserver(updateLayout);
-  navResizeObserver.observe(header);
-
-  nav.querySelectorAll('a').forEach((a) => {
-    a.addEventListener('click', () => {
-      if (nav.hasAttribute('popover') && nav.matches(':popover-open')) nav.hidePopover();
-    });
-  });
-
-  const menuBtn = document.getElementById('menu-toggle');
-  if (menuBtn) {
-    nav.addEventListener('toggle', (e) => {
-      menuBtn.setAttribute('aria-expanded', String(e.newState === 'open'));
-    });
-  }
-}
-
-function bindDialogBackdropFallback(dialog) {
-  if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-  let downOnBackdrop = false;
-  dialog.addEventListener('pointerdown', (e) => {
-    downOnBackdrop = e.target === dialog;
-  });
-  dialog.addEventListener('pointerup', (e) => {
-    if (downOnBackdrop && e.target === dialog) dialog.close();
-    downOnBackdrop = false;
-  });
 }
 
 function toggleFavorite(placeId) {
@@ -1675,30 +863,9 @@ function bindEvents() {
   });
 
   document.getElementById('theme-toggle')?.addEventListener('click', toggleColorScheme);
-
-  // Generic Delivery Address Builder
-  const syncDelivery = () => {
-    const preview = document.getElementById('delivery-preview');
-    const link = document.getElementById('delivery-map-link');
-    if (preview) preview.textContent = getDeliveryOutput();
-    const a = ANCHOR_BY_ID[state.deliveryAnchor] || ANCHOR_BY_ID.dorm;
-    if (link) link.href = getMapsUrl(a);
-  };
-  document.getElementById('delivery-anchor')?.addEventListener('change', (e) => {
-    state.deliveryAnchor = e.target.value;
-    syncDelivery();
-  });
-  document.getElementById('delivery-room')?.addEventListener('input', (e) => {
-    state.deliveryRoom = e.target.value;
-    syncDelivery();
-  });
-  document.getElementById('delivery-name')?.addEventListener('input', (e) => {
-    state.deliveryName = e.target.value;
-    syncDelivery();
-  });
-  document.getElementById('copy-delivery-addr')?.addEventListener('click', () => {
-    copyText(getDeliveryOutput());
-  });
+  setupDelivery();
+  setupPicker();
+  setupBanking();
 
   // Anchor selector
   document.querySelectorAll('[data-anchor]').forEach((btn) => {
@@ -1709,10 +876,7 @@ function bindEvents() {
         renderPickerResult();
         renderPlacesGrid();
         updateMap();
-        const a = ANCHOR_BY_ID[state.anchor];
-        if (a && mapInstance) {
-          mapInstance.setView([a.lat, a.lng], state.anchor === 'vsip' ? 13 : 14, { animate: true });
-        }
+        centerOnAnchor();
       });
     });
   });
@@ -1739,19 +903,6 @@ function bindEvents() {
     });
   });
 
-  // Picker controls with shuffle animation
-  document.getElementById('picker-mood')?.addEventListener('change', (e) => {
-    state.pickerMood = e.target.value;
-    pickRandomPlace();
-    renderPickerResult();
-  });
-  document.getElementById('picker-range')?.addEventListener('change', (e) => {
-    state.pickerRange = e.target.value;
-    pickRandomPlace();
-    renderPickerResult();
-  });
-  document.getElementById('picker-roll-btn')?.addEventListener('click', spinPickerWithAnimation);
-
   // Category tabs
   document.getElementById('category-tabs')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category]');
@@ -1769,29 +920,6 @@ function bindEvents() {
     state.search = e.target.value;
     renderPlacesGrid();
     updateMap();
-  });
-
-  // Bank card network switcher
-  document.querySelectorAll('[data-card-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.bankCardType = btn.dataset.cardType;
-      document.querySelectorAll('[data-card-type]').forEach((el) => {
-        const active = el.dataset.cardType === state.bankCardType;
-        el.setAttribute('aria-selected', String(active));
-        el.setAttribute('aria-pressed', String(active));
-      });
-      renderBankTable();
-    });
-  });
-
-  // FX converter
-  document.getElementById('calc-amount')?.addEventListener('input', (e) => {
-    state.calcAmount = e.target.value;
-    renderFxOutputs();
-  });
-  document.getElementById('calc-currency')?.addEventListener('change', (e) => {
-    state.calcCurrency = e.target.value;
-    renderFxOutputs();
   });
 
   // Delegated clicks across app
@@ -1820,6 +948,7 @@ function bindEvents() {
     const locateBtn = e.target.closest('[data-locate-place]');
     if (locateBtn) {
       focusPlaceOnMap(locateBtn.dataset.locatePlace);
+      renderPlacesGrid();
       return;
     }
     const copyBtn = e.target.closest('[data-copy-addr]');

@@ -58,8 +58,11 @@ GALLERY_ITEMS.forEach((g) => {
 ITINERARIES.forEach((it) => it.stops.forEach((s) => needPlace(`itineraries[${it.id}]`, s.placeId)));
 
 // 图片：用到的都要登记，登记的都要有文件，文件不能闲置
-const mainJs = readFileSync(new URL('src/main.js', root), 'utf8');
-const indexHtml = readFileSync(new URL('index.html', root), 'utf8');
+const files = readdirSync(new URL('src/', root), { recursive: true })
+  .map((name) => name.replaceAll('\\', '/'))
+  .filter((name) => !name.startsWith('data/') && /\.(?:m?js|html|css)$/.test(name))
+  .map((name) => `src/${name}`);
+const sources = [...files, 'index.html'].map((file) => [file, readFileSync(new URL(file, root), 'utf8')]);
 const used = new Map();
 const use = (where, src) => src && used.set(src, where);
 PLACES.forEach((p) => {
@@ -68,7 +71,9 @@ PLACES.forEach((p) => {
 });
 GALLERY_ITEMS.forEach((g) => use(`gallery[${g.id}]`, g.image));
 ANCHORS.forEach((a) => use(`anchors[${a.id}]`, a.image));
-for (const [src] of (mainJs + indexHtml).matchAll(/\/images\/[\w-]+\.\w+/g)) use('src/main.js 或 index.html', src);
+for (const [file, code] of sources) {
+  for (const [src] of code.matchAll(/\/images\/[\w-]+\.\w+/g)) use(file, src);
+}
 
 for (const [src, where] of used) if (!IMAGES[src]) fail(where, `图片 ${src} 没有在 images.js 登记`);
 for (const [src, meta] of Object.entries(IMAGES)) {
@@ -96,7 +101,11 @@ for (const lang of LANGS) {
     else if (placeholders(dict[key]) !== placeholders(reference[key])) fail(`i18n.${lang}`, `${key} 的占位符与 zh-CN 不同`);
   }
 }
-for (const [, key] of mainJs.matchAll(/\bt\('(\w+)'/g)) if (!(key in reference)) fail('src/main.js', `用到了不存在的文字 ${key}`);
+for (const [file, code] of sources) {
+  for (const [, key] of code.matchAll(/\bt\(['"](\w+)['"]/g)) {
+    if (!(key in reference)) fail(file, `用到了不存在的文字 ${key}`);
+  }
+}
 for (const c of CATEGORY_META) if (!(c.labelKey in reference)) fail(`CATEGORY_META[${c.id}]`, `用到了不存在的文字 ${c.labelKey}`);
 
 if (problems.length) {
