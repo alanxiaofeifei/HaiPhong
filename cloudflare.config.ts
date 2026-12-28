@@ -1,8 +1,8 @@
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 import * as entrypoint from './worker/index.mjs' with { type: 'cf-worker' };
 
 // 静态文件目录不在这里设置：它就是 Vite 的构建结果（含 public/）。
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   worker: {
     name: 'haiphong-guide',
     entrypoint,
@@ -13,17 +13,28 @@ export default defineConfig({
     assets: {
       htmlHandling: 'auto-trailing-slash',
       notFoundHandling: '404-page',
+      runWorkerFirst: ['/api/*', '/admin', '/admin/*'],
     },
     env: {
       ASSETS: bindings.assets(),
+      // 预览是公开的。只给正式构建声明数据库和运行时密钥。
+      ...(!isPreview && {
+        DB: bindings.d1({ name: 'haiphong-guide-db' }),
+        TURNSTILE_SITE_KEY: bindings.secret(),
+        TURNSTILE_SECRET: bindings.secret(),
+        RATE_LIMIT_SECRET: bindings.secret(),
+      }),
     },
+    // 越南时间 00:00 清理前一天的限流记录。
+    triggers: isPreview ? [] : [triggers.scheduled({ schedule: '0 17 * * *' })],
     observability: {
       enabled: true,
       headSamplingRate: 1,
       logs: {
         enabled: true,
         persist: true,
-        invocationLogs: true,
+        // 逐次请求日志可能包含 CF-Connecting-IP。保留错误日志和性能追踪。
+        invocationLogs: false,
       },
       traces: {
         enabled: true,
@@ -32,4 +43,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

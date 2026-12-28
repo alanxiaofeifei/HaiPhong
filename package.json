@@ -9,12 +9,13 @@
     "validate": "node scripts/validate-data.mjs",
     "build": "cf build",
     "size": "node scripts/check-size.mjs",
-    "test": "playwright test",
+    "test": "node --test tests/worker/*.check.mjs && playwright test",
     "check": "npm run validate && npm run build && npm run size && npm test",
     "preview": "vite preview",
     "deploy": "npm run check && cf deploy --prebuilt"
   },
   "dependencies": {
+    "jose": "6.3.1",
     "leaflet": "^1.9.4",
     "preact": "11.3.0"
   },
