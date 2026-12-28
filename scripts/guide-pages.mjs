@@ -45,6 +45,15 @@ export function guidePages() {
           this.emitFile(asset);
         });
         const index = bundle['index.html'];
+        // 入口加载失败时才请求。与当前发布的 HTML 一起生成，不写入离线副本。
+        const entry = {};
+        for (const ext of ['css', 'js']) {
+          const file = Object.keys(bundle).find((name) => name.startsWith('assets/index-') &&
+            name.endsWith('.' + ext) && index.source.includes('"/' + name + '"'));
+          if (!file) throw new Error('没有找到入口文件 ' + ext);
+          entry[ext] = '/' + file;
+        }
+        this.emitFile({ type: 'asset', fileName: 'guide-entry.json', source: JSON.stringify(entry) });
         const { documents, fonts } = await renderSite(index.source, sources);
         for await (const pack of offlinePackages({ documents, fonts, thumbnails, bundle })) {
           this.emitFile(pack);
