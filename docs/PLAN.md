@@ -5,21 +5,23 @@
 | 阶段 | 内容 | 前提 |
 | --- | --- | --- |
 | 0 | 基础修复、数据检查、自动检查、图片清理 | 已完成，见 `docs/STATUS.md` |
-| [先修](https://github.com/alanxiaofeifei/HaiPhong/issues/10) | Google 地图显示店名，不显示经纬度 | 无 |
-| [1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) | 迁到 Astro | 阶段 0 已合并 |
+| [先修](https://github.com/alanxiaofeifei/HaiPhong/issues/10) | Google 地图显示店名，不显示经纬度 | 已合并并上线，见 [PR 12](https://github.com/alanxiaofeifei/HaiPhong/pull/12) |
+| [1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) | 用 Vite 生成四语首页和独立店铺页 | 地图修复已上线 |
 | [2](https://github.com/alanxiaofeifei/HaiPhong/issues/2) | 风格和动效与 alanzhu.dev 统一 | 阶段 1 |
 | [3](https://github.com/alanxiaofeifei/HaiPhong/issues/3) | 便签与路线 | 阶段 2 |
-| [4](https://github.com/alanxiaofeifei/HaiPhong/issues/4) | 留言板 | 阶段 1；Alan 建好 D1 和 Access |
+| [4](https://github.com/alanxiaofeifei/HaiPhong/issues/4) | 留言板 | 阶段 1，已准备 D1、Turnstile 和 Access 后再接入 |
 | [5](https://github.com/alanxiaofeifei/HaiPhong/issues/5) | AI 问答 | 阶段 1；Alan 填好 OpenAI 密钥 |
-| 之后 | 离线查看（只缓存页面和看过的店） | 阶段 1–5 |
+| 之后 | 离线查看 | 阶段 1–5 后先开 Issue，范围和验收经确认再开发 |
+| 单独排期 | [店铺多图](https://github.com/alanxiaofeifei/HaiPhong/issues/15) 和 [四语短评](https://github.com/alanxiaofeifei/HaiPhong/issues/16) | 网站保持公开，优先选获准转载的官网图和实拍 |
+| 最后 | [路线图片遮挡文字](https://github.com/alanxiaofeifei/HaiPhong/issues/14) | 手机和平板已复现 |
 
-## 阶段 1：迁到 Astro
+## 阶段 1　四语独立网址
 
 - 网址沿用 alanzhu.dev 的习惯：`/` 简体、`/zh-tw/`、`/vi/`、`/en/`；每家店 `/p/<id>/`，其他语言加前缀。
 - 筛选条件写进网址参数，发到 Zalo、微信或 LINE 后打开是同样的结果。
-- 数据文件和 CSS 直接搬，区块逐个迁移，每一步都能运行。
-- 图片用 Astro 生成多种尺寸。
-- 接入 Cloudflare 的做法已经试通，要避开的坑写在 [Issue 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1)。
+- Astra 指开发模型。沿用 Vite、原生 JavaScript、CSS、原数据路径和 Cloudflare Worker。分别维护静态页面模板和浏览器交互。
+- 构建时生成多种图片尺寸。放大时使用原图，继续保留说明、菜单、价目表和图片署名。
+- 每个页面有当前语言的正文、分享信息和其他语言链接。不存在的地址返回 404。压缩后首屏 JS 上限为 30 KB。
 - 旧访客保存的收藏（`hp-guide-favorites`）和语言（`guide-lang`）要继续有效。
 
 ## 阶段 2：风格与动效

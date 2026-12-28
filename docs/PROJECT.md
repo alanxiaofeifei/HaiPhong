@@ -2,19 +2,23 @@
 
 ## 现在的结构
 
-- 纯静态网站：Vite + 原生 JavaScript + 原生 CSS，地图用 Leaflet 和 OpenStreetMap。
-- `src/data/` 是全部内容，`src/data/schema.js` 是数据规则，`src/main.js` 负责界面。
+- Vite 生成静态 HTML，交互使用原生 JavaScript 和 CSS。地图用 Leaflet 和 OpenStreetMap。
+- `src/data/` 保存内容，`src/data/schema.js` 定义检查规则。`src/render/` 负责构建时渲染，`src/client/` 负责浏览器交互，`src/lib/` 放两边共用的函数。`src/main.js` 只负责启动和绑定事件。
+- `scripts/guide-pages.mjs` 根据 `index.html` 生成每种语言的首页、店铺页和 404 页。分享卡片和搜索引擎直接读取静态 HTML。目录里点击店铺时，只请求该店对应语言的页面，用同一份正文打开详情。
+- `scripts/images.mjs` 用 sharp 从 `public/images/` 生成不同宽度的 WebP。原图保留在原路径，署名与授权仍以 `src/data/images.js` 为准。
 - 部署在 Cloudflare Workers（名称 `haiphong-guide`），配置见 `cloudflare.config.ts`，用官方命令行 `cf`。
-- `worker/index.mjs` 现在只转发静态文件。迁到 Astro 时删掉，不要把接口加在这里，原因见 [阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1)。
+- `worker/index.mjs` 保留为现有 Worker 入口，目前只转发静态资源。
+
+[阶段 1](https://github.com/alanxiaofeifei/HaiPhong/issues/1) 已更正语音转写。Astra 指开发时选择的模型，网站沿用 Vite。
 
 ## 目标结构
 
 | 部分 | 选择 | 原因 |
 | --- | --- | --- |
-| 页面 | Astro，全部预先生成 | 每种语言、每家店都有独立网址；只下载当前语言；自带数据检查和多尺寸图片 |
+| 页面 | Vite 构建时预先生成 | 每种语言和每家店独立寻址，只加载当前语言，图片按屏幕宽度选择 |
 | 便签、AI 面板 | Preact，点开才加载 | 这两处状态多，用原生 JavaScript 难维护；Preact 体积小 |
-| 筛选、地图、轮播 | 保留现有原生 JavaScript | 已经能用，拆成小文件搬过去即可 |
-| 留言和 AI 的接口 | Astro 端点，放在 `src/pages/api/` | 和页面一起构建、部署，不用另外维护一个 Worker |
+| 筛选、地图、轮播 | 原生 JavaScript | 按功能拆分，滚动到地图附近才加载 Leaflet |
+| 留言和 AI 的接口 | 分模块接入现有 Worker | 与页面一起构建和部署，共用一个 Worker |
 | 数据规则 | Zod，沿用 `src/data/schema.js` | 不用写两遍 |
 | 留言和次数统计 | Cloudflare D1 | 和网站在同一平台，免费额度够用 |
 | 管理后台登录 | Cloudflare Access | 不用自己写登录 |
@@ -22,7 +26,7 @@
 
 不选 React 整站或 Svelte：这是内容站，用不上那么多，换框架后维护成本更高。
 
-不继续在 `main.js` 上加功能：它有近 1,800 行，切换语言会重建整个页面。便签和 AI 对话加在上面，迁移时要重写一遍。
+交互按区块维护。筛选使用 `anchor`、`radius`、`category`、`q` 和 `saved=1`。仅看收藏时按接收者自己的收藏筛选。收藏的店铺列表和外卖输入不进入链接。
 
 ## 已经定下的事
 
