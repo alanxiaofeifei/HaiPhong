@@ -211,3 +211,28 @@ html:has(#plan-panel[open]) { overflow: hidden; }
 .plan-tool:disabled { cursor: default; opacity: 0.35; }
 .plan-estimate { color: var(--accent); font-size: 0.85rem; }
 .plan-route .btn { white-space: normal; text-align: center; }
+
+.plan-export { margin-inline-start: auto; }
+.plan-export .btn { min-height: 2.45rem; }
+.plan-export [role="alert"] { font-size: 0.82rem; }
+.plan-image {
+  width: min(95vw, 33rem);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0 1rem 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overscroll-behavior: contain;
+}
+.plan-image::backdrop { background: #0b1511b3; }
+.plan-image .plan-line {
+  position: sticky;
+  top: 0;
+  padding-block: 0.85rem;
+  font-size: 1rem;
+  background: var(--surface);
+}
+.plan-image img { width: 100%; height: auto; -webkit-touch-callout: default; }
+.plan-image .btn { margin-block: 0.6rem; }

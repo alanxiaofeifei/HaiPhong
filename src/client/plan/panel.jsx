@@ -7,6 +7,7 @@ import { bindDialogBackdropFallback } from '../ui.js';
 import { translator } from '../../lib/format.js';
 import { download, loadPlans, parseBackup, periods, persist } from './storage.js';
 import { Route } from './route.jsx';
+import { SaveImage } from './save-image.jsx';
 import './panel.css';
 
 const say = translator(labels[state.lang]);
@@ -88,6 +89,7 @@ function Planner({ initial, notice }) {
   return <div class="plan-shell">
     <header class="plan-line">
       <strong>{say('planHeading')}</strong>
+      <SaveImage note={note} period={periodLabel(active)} say={say} />
       <button class="icon-btn" type="button" onClick={() => panel.close()} aria-label={t('dialogClose')}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="m4 4 10 10M14 4 4 14" />
