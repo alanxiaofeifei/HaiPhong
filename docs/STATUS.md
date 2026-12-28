@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。阶段 4 和 5 等待正式环境准备。当前处理 [关闭店铺后回到原阅读位置](https://github.com/alanxiaofeifei/HaiPhong/issues/33)。
+阶段 0、地图修复、四语独立网址、风格与动效、便签与路线、离线查看已上线。当前处理 [留言板与管理后台](https://github.com/alanxiaofeifei/HaiPhong/issues/4)，之后是 [站内 AI 问答](https://github.com/alanxiaofeifei/HaiPhong/issues/5)。
+
+## 关闭详情保留阅读位置（[PR 34](https://github.com/alanxiaofeifei/HaiPhong/pull/34)）
+
+- 已提交 `9ca3e19`、`3d57335`。从路线和列表打开店铺后关闭，页面回到原来的阅读位置。用户随后自己滚动时不会被拉回。
+- 本地 172 项通过，另用 Firefox 复查。预览在 390、768、959、960 和 1280 像素下逐个打开并关闭 15 个路线站点。未测实体手机或 Safari。
+- 已于 2026-12-28 合并到 `main`（`3efd249`）。GitHub 检查和 Cloudflare 正式部署均通过。
+- 正式站已验证。五种宽度下的 75 次路线往返均保留阅读位置，从目录打开店铺后返回也正常。
 
 ## 周末路线配图（[PR 32](https://github.com/alanxiaofeifei/HaiPhong/pull/32)）
 
