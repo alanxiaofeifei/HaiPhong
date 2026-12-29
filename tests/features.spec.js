@@ -58,6 +58,37 @@ test('随机推荐符合口味和距离，详情、外卖复制各自地址', as
   await expect(pick).toBeFocused();
 });
 
+for (const [lang, home] of Object.entries({ 'zh-CN': '/', 'zh-TW': '/zh-tw/', vi: '/vi/', en: '/en/' })) {
+  test(`${lang} 随机推荐的长店名、星级、说明和按钮完整留在卡片内`, async ({ page, isMobile }) => {
+    // 豪福步行 10 分钟内的越南菜当前只有香莲餐厅，直接通过筛选复现长标题。
+    const place = PLACES.find((p) => p.id === 'huong-sen-vsip');
+    await page.goto(home + '?anchor=haophuc#weekend-picker');
+    await page.locator('#picker-mood').selectOption('viet');
+    await page.locator('#picker-range').selectOption('walk10');
+    const card = page.locator('.picker-result');
+    await expect(card.locator('.picker-result-title')).toHaveText(place.displayName[lang]);
+    await expect(card.locator('.tier-pill')).toHaveText('★'.repeat(place.tier));
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of isMobile ? [320, 360, 390] : [1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const parts = card.locator('.picker-result-title, .tier-pill, .picker-result-meta, .picker-result-actions .btn');
+      await expect(parts).toHaveCount(5);
+      const clipped = await parts.evaluateAll((nodes) => {
+        const bounds = nodes[0].closest('.picker-result').getBoundingClientRect();
+        return nodes.filter((node) => {
+          const box = node.getBoundingClientRect();
+          return !box.width || !box.height || box.left < bounds.left || box.right > bounds.right ||
+            box.top < bounds.top || box.bottom > bounds.bottom ||
+            node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
+        }).map((node) => node.className);
+      });
+      expect(clipped, `${width}px`).toEqual([]);
+    }
+    await card.locator('[data-locate-place]').click();
+    await expect(page.locator('.leaflet-popup .map-popup-title')).toHaveText(place.displayName[lang]);
+  });
+}
+
 test('切换银行卡和汇率换算，银行与周末路线指向正确店铺', async ({ page, isMobile }) => {
   await page.goto('/zh-tw/');
   await page.locator('[data-card-type="visa"]').click();

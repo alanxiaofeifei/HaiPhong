@@ -1018,13 +1018,15 @@
   display: grid;
   gap: 0.28rem;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .picker-result-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.15rem 0.5rem;
 }
 
 .picker-result-title {
@@ -1032,9 +1034,6 @@
   font-size: 1rem;
   font-weight: 600;
   color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .picker-result-meta {
