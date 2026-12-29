@@ -6,7 +6,8 @@ import { esc, imageCredit } from '../lib/format.js';
 
 function setDistance(root, place) {
   const anchor = anchorById.get(state.anchor).shortLabel;
-  root.querySelector('[data-distance]').textContent = `${t('fromAnchor', { anchor })} ${travel(place).label}`;
+  const { minutes, label } = travel(place);
+  root.querySelector('[data-distance]').textContent = minutes ? `${t('fromAnchor', { anchor })} ${label}` : label;
 }
 
 // 直接访问展示独立页面。列表打开同一页面的正文，沿用原生对话框。

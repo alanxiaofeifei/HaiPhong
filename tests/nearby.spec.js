@@ -51,6 +51,10 @@ test('玉凤以第 4 居民组估算步行，切换出发地和直达链接都�
   await expect(page.locator('[data-place-card="banh-mi-sai-gon"]')).toHaveCount(0);
   const card = page.locator('[data-place-card="kfc-thuy-nguyen"]');
   await expect(card.locator('.media-distance')).toHaveText('步行 6 分');
+  const store = page.locator('[data-place-card="lan-chi-dt359"]');
+  await expect(store.locator('.card-title')).not.toContainText('18 分');
+  await expect(store.locator('.media-distance')).toHaveText('步行 6 分');
+  await expect(store.locator('.tag-row')).toContainText('从俊鲜步行 18 分');
   const pick = await page.locator('#picker-result-slot [data-open-place]').getAttribute('data-open-place');
   await expect(page.locator(`[data-place-card="${pick}"]`)).toHaveCount(1);
   await page.locator('#map-section').scrollIntoViewIfNeeded();
@@ -91,6 +95,8 @@ test('豪福餐厅和酒店共用导航图钉，独立展示早餐信息，不�
   const detail = page.locator('#place-dialog[open]');
   await expect(detail).toContainText('07:00–10:00');
   await expect(detail).toContainText('成人早餐 140,000₫/位');
+  await expect(detail.locator('[data-distance]')).toHaveText('酒店内');
+  await expect(detail.locator('.inspector-box')).toContainText('到店提示');
   await expect(detail.locator('a[href*="vn.trip.com"]')).toHaveCount(1);
   await expect(detail.locator('.place-reviews')).toHaveCount(0);
   const hotel = ANCHOR_BY_ID.haophuc.googlePlaceId;
@@ -102,4 +108,36 @@ test('豪福餐厅和酒店共用导航图钉，独立展示早餐信息，不�
   await plan.locator('select').selectOption('dorm');
   const route = new URL(await plan.locator('.plan-route a').getAttribute('href'));
   expect(route.searchParams.get('destination_place_id')).toBe(hotel);
+});
+
+test('三处住宿各有四个周边链接，切换和详情返回后保留出发地，公司的入口独立', async ({ page }) => {
+  await page.goto('/?radius=walk10');
+  const group = page.locator('[data-nearby]:visible');
+  for (const [id, sample] of [['dorm', 'banh-mi-sai-gon'], ['ngocphuong', 'hien-minh-68'], ['haophuc', 'hao-phuc-restaurant']]) {
+    await page.locator(`[data-anchor="${id}"]`).click();
+    await expect(group).toHaveAttribute('data-nearby', id);
+    await expect(group.locator('a')).toHaveCount(4);
+    const link = group.locator(`[data-open-place="${sample}"]`);
+    const url = page.url();
+    await link.click();
+    await expect(page.locator('#place-dialog')).toBeVisible();
+    const params = (href) => [...new URL(href).searchParams].sort();
+    expect(params(page.url())).toEqual(params(url));
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(url);
+    await expect(link).toBeFocused();
+  }
+  await page.locator('[data-anchor="vsip"]').click();
+  await expect(group).toHaveCount(0);
+  await page.goto('/en/?anchor=ngocphuong&radius=walk10&category=cafe');
+  await expect(page.locator('[data-place-card="18-coffee"]')).toBeVisible();
+  await page.locator('[data-lang="vi"]').click();
+  await expect(group).toHaveAttribute('aria-label', UI.vi.nearbyPicks);
+  await group.locator('[data-open-place="18-coffee"]').click();
+  const detail = page.locator('#place-dialog[open]');
+  await expect(detail.locator('[data-distance]')).toContainText(guesthouse.shortLabel.vi);
+  await expect(detail.locator('a[href*="tripmap.vn"]')).toHaveCount(1);
+  const map = new URL(await detail.locator('.dialog-footer a').getAttribute('href'));
+  expect(map.searchParams.get('query')).toBe('20.908945,106.6729227');
+  expect(map.searchParams.has('query_place_id')).toBe(false);
 });

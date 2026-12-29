@@ -54,7 +54,7 @@ test('键盘筛选、打开详情、Esc 和前进后退保留链接及触发按�
   await page.keyboard.press('Tab');
   await expect(page.locator('[data-category="cafe"]')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.place-card')).toHaveCount(5);
+  await expect(page.locator('.place-card')).toHaveCount(6);
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
   await expect(page.locator('#directory-search')).toBeFocused();
   await page.keyboard.type('house of luck');
@@ -186,7 +186,7 @@ test('旧访客的语言和收藏仍有效，分享链接不泄露收藏和外�
   await expect(page).toHaveURL('/');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-  await expect(page.locator('.place-card')).toHaveCount(46);
+  await expect(page.locator('.place-card')).toHaveCount(48);
   await expect(page.locator('#saved-count')).toHaveText('0');
   await page.goto(`/vi/p/${gym}/`);
   await page.locator('[data-toggle-fav]').click();
@@ -197,7 +197,7 @@ test('旧访客的语言和收藏仍有效，分享链接不泄露收藏和外�
 test('无效条件回到默认值，中文页仍能按英文标签查店', async ({ page }) => {
   await page.goto('/?anchor=invalid&category=missing&radius=unknown&saved=0');
   await expect(page.locator('[data-anchor="dorm"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.place-card')).toHaveCount(46);
+  await expect(page.locator('.place-card')).toHaveCount(48);
   await page.locator('#directory-search').fill('Laptop OK');
   await expect(page.locator(`[data-place-card="${cafe}"]`)).toBeVisible();
   await page.locator('#directory-search').fill('Cơm & café + #');

@@ -83,6 +83,7 @@ export const UI = {
 
     anchorEyebrow: '切换出发地（自动重算距离与 2 km 步行圈）',
     anchorHeading: '选择你的出发地',
+    nearbyPicks: '住处周边推荐',
     radiusLabel: '活动半径',
     radiusAll: '全部',
     radiusWalk10: '步行 ≤10 分钟',
@@ -228,6 +229,7 @@ export const UI = {
     dialogPayment: '支付方式',
     dialogMustTry: '推荐必点 / 重点项目',
     dialogInspector: '实测点评与提示',
+    visitNote: '到店提示',
     dialogReviews: '{r}★（{c} 条评价）',
 
     payCash: '现金',
@@ -350,6 +352,7 @@ export const UI = {
 
     anchorEyebrow: '切換出發地（自動重算距離與 2 km 步行圈）',
     anchorHeading: '選擇你的出發地',
+    nearbyPicks: '住宿地點周邊推薦',
     radiusLabel: '移動半徑',
     radiusAll: '全部',
     radiusWalk10: '步行 ≤10 分鐘',
@@ -495,6 +498,7 @@ export const UI = {
     dialogPayment: '付款方式',
     dialogMustTry: '必點推薦 / 主打項目',
     dialogInspector: '實測筆記與提醒',
+    visitNote: '到店提醒',
     dialogReviews: '{r}★（{c} 則評價）',
 
     payCash: '現金',
@@ -617,6 +621,7 @@ export const UI = {
 
     anchorEyebrow: 'Điểm xuất phát (tự tính lại khoảng cách & vòng 2 km)',
     anchorHeading: 'Chọn điểm xuất phát',
+    nearbyPicks: 'Gợi ý gần chỗ ở',
     radiusLabel: 'Bán kính',
     radiusAll: 'Tất cả',
     radiusWalk10: 'Đi bộ ≤10 phút',
@@ -762,6 +767,7 @@ export const UI = {
     dialogPayment: 'Thanh toán',
     dialogMustTry: 'Nên thử / Dịch vụ chính',
     dialogInspector: 'Ghi chú thực tế',
+    visitNote: 'Lưu ý khi ghé quán',
     dialogReviews: '{r}★ ({c} đánh giá)',
 
     payCash: 'Tiền mặt',
@@ -884,6 +890,7 @@ export const UI = {
 
     anchorEyebrow: 'Active Origin (recalculates distances & 2 km walk ring)',
     anchorHeading: 'Choose your starting point',
+    nearbyPicks: 'Near your stay',
     radiusLabel: 'Radius',
     radiusAll: 'All',
     radiusWalk10: '≤10 min walk',
@@ -1029,6 +1036,7 @@ export const UI = {
     dialogPayment: 'Payment',
     dialogMustTry: 'Must-Try / Highlights',
     dialogInspector: 'Field Notes & Tips',
+    visitNote: 'Before you go',
     dialogReviews: '{r}★ ({c} reviews)',
 
     payCash: 'Cash',

@@ -1,6 +1,17 @@
+// 链接用短标题说明用途，避免把从俊鲜出发的旧步行时间带到其他住宿点。
+function pick(placeId, cn, tw, vi, en) {
+  return { placeId, title: { 'zh-CN': cn, 'zh-TW': tw, vi, en } };
+}
+
 export const ANCHORS = [
   {
     id: 'dorm',
+    nearby: [
+      pick('banh-mi-sai-gon', '早餐 · 西贡法棍', '早餐 · 西貢法國麵包', 'Ăn sáng · Bánh Mì Sài Gòn', 'Breakfast · Bánh Mì Sài Gòn'),
+      pick('nguyen-coffee', '咖啡 · Nguyên', '咖啡 · Nguyên', 'Cà phê · Nguyên', 'Coffee · Nguyên'),
+      pick('fpt-long-chau-58', '买药 · FPT Long Châu', '買藥 · FPT Long Châu', 'Nhà thuốc · FPT Long Châu', 'Pharmacy · FPT Long Châu'),
+      pick('bidv-bach-dang', '取现 · BIDV', '提款 · BIDV', 'Rút tiền · BIDV', 'ATM · BIDV'),
+    ],
     googlePlaceId: 'ChIJk59ejep7SjERmljpVnZJcBQ',
     lat: 20.9201102,
     lng: 106.6773051,
@@ -37,6 +48,12 @@ export const ANCHORS = [
   },
   {
     id: 'ngocphuong',
+    nearby: [
+      pick('hien-minh-68', '越餐聚会 · Hiển Minh 68', '越式聚餐 · Hiển Minh 68', 'Món Việt · Hiển Minh 68', 'Group meals · Hiển Minh 68'),
+      pick('18-coffee', '早咖啡 · 18 Coffee', '早晨咖啡 · 18 Coffee', 'Cà phê sáng · 18 Coffee', 'Early coffee · 18 Coffee'),
+      pick('lan-chi-dt359', '日用品 · 兰芝超市', '日用品 · 蘭芝超市', 'Mua sắm · Siêu thị Lan Chi', 'Groceries · Lan Chi'),
+      pick('vpbank-dt359', '取现 · VPBank', '提款 · VPBank', 'Rút tiền · VPBank', 'ATM · VPBank'),
+    ],
     googlePlaceId: null,
     // 坐标和短码仅代表第 4 居民组。外部导航使用维护者确认的相邻商店。
     lat: 20.9111777,
@@ -82,6 +99,12 @@ export const ANCHORS = [
   },
   {
     id: 'haophuc',
+    nearby: [
+      pick('hao-phuc-restaurant', '自助早餐 · 豪福酒店餐厅', '自助早餐 · 豪福飯店餐廳', 'Buffet sáng · Hào Phúc', 'Breakfast buffet · Hào Phúc'),
+      pick('huong-sen-vsip', '夜宵 · 香莲餐厅', '宵夜 · 香蓮餐廳', 'Ăn khuya · Hương Sen', 'Late meal · Hương Sen'),
+      pick('bun-ca-cay-thang-bom', '辣鱼粉 · Thằng Bờm', '辣魚米線 · Thằng Bờm', 'Bún cá cay · Thằng Bờm', 'Fish noodles · Thằng Bờm'),
+      pick('happy-beer-garden', '小聚 · Happy Beer Garden', '小聚 · Happy Beer Garden', 'Gặp bạn · Happy Beer Garden', 'Drinks · Happy Beer Garden'),
+    ],
     googlePlaceId: 'ChIJE4M4DNF7SjERHCb74ir2Bl4',
     lat: 20.9031883,
     lng: 106.6834714,

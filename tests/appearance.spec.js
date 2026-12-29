@@ -57,7 +57,7 @@ for (const colorScheme of ['light', 'dark']) {
     await page.route(/tile\.openstreetmap\.org/, (r) => r.fulfill({ status: 204 }));
     await page.goto('/');
     await page.locator('#map-section').scrollIntoViewIfNeeded();
-    await expect(page.locator('.hp-marker')).toHaveCount(49);
+    await expect(page.locator('.hp-marker')).toHaveCount(51);
     const categories = CATEGORY_META.filter((c) => c.id !== 'all');
     expect(new Set(categories.map((c) => c.color)).size).toBe(categories.length);
     expect(await page.locator('body').evaluate(contrastProblems)).toEqual([]);

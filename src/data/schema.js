@@ -136,6 +136,7 @@ export const gallerySchema = z.strictObject({
 
 export const anchorSchema = z.strictObject({
   id,
+  nearby: z.array(z.strictObject({ placeId: id, title: loc })).min(1).optional(),
   googlePlaceId,
   landmark: z.strictObject({
     name: text,

@@ -90,6 +90,14 @@ for (const lang of ['zh-CN', 'zh-TW', 'vi', 'en']) {
     await expect(page.locator('#plan-title')).toHaveValue('OnlyOnDevice_594');
     await expect(page.locator('[data-stop]')).toHaveAttribute('data-stop', id);
     await page.keyboard.press('Escape');
+    await offline(page, home + '?anchor=ngocphuong');
+    await page.locator('[data-nearby="ngocphuong"] [data-open-place="18-coffee"]').click();
+    await expect(page.locator('#place-dialog[open]')).toContainText('06:00–23:00');
+    await expect(page.locator('#place-dialog [data-distance]')).toContainText('4');
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(home + '?anchor=ngocphuong');
+    await offline(page, pathFor(lang, 'hao-phuc-restaurant') + '?anchor=haophuc');
+    await expect(page.locator('[data-distance]')).toContainText(UI[lang].onSite);
     const absent = await page.goto(lang === 'en' ? '/' : '/en/');
     expect(absent.status()).toBe(503);
     await expect(page.locator('main')).toContainText(UI[lang].offlineMissing);
