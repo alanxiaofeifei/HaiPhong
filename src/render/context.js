@@ -49,7 +49,8 @@ export function pageData({ lang, home, loc }, place) {
     id: a.id, lat: a.lat, lng: a.lng, shortLabel: loc(a.shortLabel),
     ...(!place && {
       label: loc(a.label), roleNote: loc(a.roleNote), mapNote: loc(a.mapNote), color: a.color,
-      shortCode: a.shortCode, baseDeliveryAddress: a.baseDeliveryAddress, mapHref: getMapsUrl(a),
+      shortCode: a.shortCode, baseDeliveryAddress: a.baseDeliveryAddress,
+      mapHref: a.landmark?.url ?? getMapsUrl(a), usesLandmark: Boolean(a.landmark),
     }),
   }));
   const places = (place ? [place] : PLACES).map((p) => ({

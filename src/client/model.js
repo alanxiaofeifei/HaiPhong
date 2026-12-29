@@ -42,16 +42,16 @@ export function travel(place) {
   return distance(place, anchorById.get(state.anchor), t);
 }
 
-function inRadius(place) {
-  if (state.radius === 'all') return true;
-  if (state.radius === 'walk10' || state.radius === 'walk30') {
+export function inRadius(place, radius = state.radius) {
+  if (radius === 'all' || radius === 'any') return true;
+  if (radius === 'walk10' || radius === 'walk30') {
     if (state.anchor === 'dorm') {
-      return place.zone === 'walk10' || (state.radius === 'walk30' && place.zone === 'walk30');
+      return place.zone === 'walk10' || (radius === 'walk30' && place.zone === 'walk30');
     }
     const dist = travel(place);
-    return dist.mode === 'walk' && dist.minutes <= (state.radius === 'walk10' ? 10 : 30);
+    return dist.mode === 'walk' && dist.minutes <= (radius === 'walk10' ? 10 : 30);
   }
-  return place.zone === state.radius;
+  return place.zone === radius;
 }
 
 export function getFilteredPlaces() {

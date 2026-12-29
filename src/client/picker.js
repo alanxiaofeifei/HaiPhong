@@ -1,5 +1,5 @@
 import { esc, rating, tierInfo } from '../lib/format.js';
-import { places, placeById, state, t, travel } from './model.js';
+import { inRadius, places, placeById, state, t, travel } from './model.js';
 import { placeLink } from './filters.js';
 import { prefersReducedMotion } from './ui.js';
 
@@ -14,15 +14,7 @@ function getPickerCandidates() {
     } else if (!place.moods?.includes(state.pickerMood)) {
       return false;
     }
-    if (state.pickerRange === 'walk10' && place.zone !== 'walk10') return false;
-    if (
-      state.pickerRange === 'walk30' &&
-      place.zone !== 'walk10' &&
-      place.zone !== 'walk30'
-    ) {
-      return false;
-    }
-    return true;
+    return inRadius(place, state.pickerRange);
   });
 }
 
@@ -72,7 +64,8 @@ function spinPickerWithAnimation() {
 export function renderPickerResult(shuffling = false) {
   const slot = document.getElementById('picker-result-slot');
   if (!slot) return;
-  if (!state.pickedPlaceId) {
+  if (!state.pickedPlaceId || !inRadius(placeById.get(state.pickedPlaceId), state.pickerRange)) {
+    clearInterval(shuffleTimer);
     pickRandomPlace();
   }
   const place = placeById.get(state.pickedPlaceId);

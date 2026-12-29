@@ -1,4 +1,4 @@
-import { ANCHOR_BY_ID } from '../data/anchors.js';
+import { ANCHOR_BY_ID, LODGINGS } from '../data/anchors.js';
 import { BANKS } from '../data/banks.js';
 import { GALLERY_ITEMS } from '../data/gallery.js';
 import { PLACES } from '../data/places.js';
@@ -60,8 +60,7 @@ export function hero({ t, loc, placeUrl, image }) {
             <div class="field">
               <label for="delivery-anchor">${esc(t('deliveryPlaceLabel'))}</label>
               <select id="delivery-anchor">
-                <option value="dorm" selected>${esc(loc(ANCHOR_BY_ID.dorm.label))}</option>
-                <option value="haophuc">${esc(loc(ANCHOR_BY_ID.haophuc.label))}</option>
+                ${LODGINGS.map((a) => `<option value="${a.id}">${esc(loc(a.label))}</option>`).join('')}
               </select>
             </div>
             <div class="field">
@@ -73,6 +72,7 @@ export function hero({ t, loc, placeUrl, image }) {
               <input id="delivery-name" type="text" maxlength="32" placeholder="${esc(t('deliveryNamePlaceholder'))}" />
             </div>
           </div>
+          <p class="anchor-alert" id="delivery-map-note" role="status" hidden></p>
           <div class="delivery-output-row">
             <span class="delivery-address" id="delivery-preview">${esc(deliveryAddress(ANCHOR_BY_ID.dorm))}</span>
             <div class="delivery-actions">

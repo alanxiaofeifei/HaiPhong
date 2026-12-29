@@ -36,12 +36,57 @@ export const ANCHORS = [
     },
   },
   {
+    id: 'ngocphuong',
+    googlePlaceId: null,
+    // 坐标和短码仅代表第 4 居民组。外部导航使用维护者确认的相邻商店。
+    lat: 20.9111777,
+    lng: 106.6701056,
+    plusCode: 'WM6C+F2',
+    landmark: {
+      name: 'Shop For Teen',
+      // 分享链接 ftid 0x314a7b8933fcfd97:0xf824008fbaf7f843 对应的商店编号。
+      googlePlaceId: 'ChIJl_38M4l7SjERQ_j3uo8AJPg',
+      url: 'https://maps.app.goo.gl/Ps4mXHoc1PprtDbb6',
+      areaSource: 'https://www.openstreetmap.org/node/12330714897',
+      verifiedAt: '2026-12-29',
+    },
+    color: '#814025',
+    shortCode: 'A2',
+    phone: '',
+    address: 'Nhà nghỉ Ngọc Phượng, Tổ dân phố 4, Thuỷ Sơn, Thuỷ Nguyên, Hải Phòng',
+    baseDeliveryAddress: 'Nhà nghỉ Ngọc Phượng, Tổ dân phố 4, Thuỷ Sơn, Thuỷ Nguyên, Hải Phòng (cạnh Shop For Teen)',
+    label: {
+      'zh-CN': '玉凤旅馆（Nhà nghỉ Ngọc Phượng）',
+      'zh-TW': '玉鳳旅館（Nhà nghỉ Ngọc Phượng）',
+      vi: 'Nhà nghỉ Ngọc Phượng',
+      en: 'Ngọc Phượng Guesthouse',
+    },
+    shortLabel: {
+      'zh-CN': '玉凤旅馆（按第 4 居民组估算）',
+      'zh-TW': '玉鳳旅館（以第 4 居民組估算）',
+      vi: 'Ngọc Phượng (ước tính từ TDP 4)',
+      en: 'Ngọc Phượng (est. from TDP 4)',
+    },
+    roleNote: {
+      'zh-CN': '站内按第 4 居民组估算，导航至旅馆旁的 Shop For Teen。',
+      'zh-TW': '站內以第 4 居民組估算，導航到旅館旁的 Shop For Teen。',
+      vi: 'Ước tính từ tổ dân phố 4. Chỉ đường đến Shop For Teen cạnh nhà nghỉ.',
+      en: 'Estimates use residential group 4. Directions lead to Shop For Teen next door.',
+    },
+    mapNote: {
+      'zh-CN': '站内地图和距离按第 4 居民组估算。Google 地图指向隔壁的 Shop For Teen，旅馆入口和上车点请现场核对。',
+      'zh-TW': '站內地圖和距離以第 4 居民組估算。Google 地圖會導到隔壁的 Shop For Teen，請在現場確認旅館入口和上車地點。',
+      vi: 'Bản đồ và khoảng cách trên trang lấy tổ dân phố 4 làm mốc. Google Maps dẫn đến Shop For Teen bên cạnh. Hãy kiểm tra lối vào nhà nghỉ và điểm đón.',
+      en: 'The map and distances here use residential group 4 (TDP 4). Google Maps leads to Shop For Teen next door. Check the guesthouse entrance and pickup point.',
+    },
+  },
+  {
     id: 'haophuc',
     googlePlaceId: 'ChIJE4M4DNF7SjERHCb74ir2Bl4',
     lat: 20.9031883,
     lng: 106.6834714,
     color: '#2e5056',
-    shortCode: 'A2',
+    shortCode: 'A3',
     plusCode: 'WM3M+79',
     phone: '+84 928 089 333',
     address: 'Hào Phúc Hotel, Lô 103–104 Thôn Bấc Vang, Dương Quan, Phường Thủy Nguyên, Hải Phòng',
@@ -77,7 +122,7 @@ export const ANCHORS = [
     lat: 20.9099854,
     lng: 106.7226552,
     color: '#414963',
-    shortCode: 'A3',
+    shortCode: 'A4',
     image: '/images/photo_yageo_chilisin.webp',
     plusCode: 'WP5F+X3',
     phone: '',
@@ -111,10 +156,12 @@ export const ANCHORS = [
 ];
 
 export const ANCHOR_BY_ID = Object.fromEntries(ANCHORS.map((a) => [a.id, a]));
+export const LODGINGS = ANCHORS.filter((a) => a.id !== 'vsip');
 
-// 酒店内的餐厅没有独立图钉。详情和本机路线都导航至酒店，保留餐厅自己的条目。
+// 收件地址、站内距离的参照点和外部导航的目的地可以不同。
 export function mapTarget(place) {
-  return place.atAnchor ? ANCHOR_BY_ID[place.atAnchor] : place;
+  const point = place.atAnchor ? ANCHOR_BY_ID[place.atAnchor] : place;
+  return point.landmark ?? point;
 }
 
 export const INDUSTRIAL_PARK_WEST_GATE = {

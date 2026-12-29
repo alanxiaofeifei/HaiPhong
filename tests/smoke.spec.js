@@ -49,7 +49,7 @@ test('切换语言后，页头仍跟随滚动变化', async ({ page }) => {
 test('地图滚到附近才加载，并与分类筛选一致', async ({ page }) => {
   const seen = await open(page);
   await page.locator('#map-section').scrollIntoViewIfNeeded();
-  const anchors = 3;
+  const anchors = 4;
   const markers = page.locator('.leaflet-marker-icon');
   await expect(markers).toHaveCount(46 + anchors - 1); // 豪福酒店和店内餐厅共用图钉
   await page.locator('[data-category="cafe"]').click();

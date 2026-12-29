@@ -30,6 +30,7 @@ export function guidePages() {
           const target = mapTarget(p);
           return [p.id, {
             id: p.id, name: target.name ?? target.label.vi, labels: p.shortLabel ?? p.displayName,
+            landmarkNote: p.landmark && p.mapNote,
             origin: Boolean(p.shortLabel), lat: p.lat, lng: p.lng, googlePlaceId: target.googlePlaceId,
           }];
         }));

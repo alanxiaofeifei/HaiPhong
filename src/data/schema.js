@@ -137,6 +137,13 @@ export const gallerySchema = z.strictObject({
 export const anchorSchema = z.strictObject({
   id,
   googlePlaceId,
+  landmark: z.strictObject({
+    name: text,
+    googlePlaceId: googlePlaceId.unwrap(),
+    url: z.url({ protocol: /^https$/, hostname: /^maps\.app\.goo\.gl$/ }),
+    areaSource: httpsUrl,
+    verifiedAt: date,
+  }).optional(),
   lat,
   lng,
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
@@ -150,4 +157,6 @@ export const anchorSchema = z.strictObject({
   shortLabel: loc,
   roleNote: loc,
   mapNote: loc,
+}).refine((a) => !a.landmark || a.googlePlaceId === null, {
+  message: '使用相邻地标时须将住宿点本身的编号设为 null',
 });
