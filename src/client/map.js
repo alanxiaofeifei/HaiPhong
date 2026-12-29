@@ -83,7 +83,10 @@ export function updateMap() {
     fillOpacity: 0.05,
   }).addTo(mapLayerGroup);
 
+  const visible = getFilteredPlaces();
   for (const a of anchors) {
+    // 同址的店从出发地气泡进入，避免两枚图钉相互遮挡。筛掉后仍可导航到出发地。
+    const inside = visible.filter((p) => p.atAnchor === a.id);
     const isCurrent = a.id === activeAnchor.id;
     const size = isCurrent ? 32 : 24;
     const icon = L.divIcon({
@@ -95,16 +98,18 @@ export function updateMap() {
     const m = L.marker([a.lat, a.lng], { icon, zIndexOffset: isCurrent ? 1000 : 400 }).addTo(
       mapLayerGroup,
     );
+    for (const p of inside) mapMarkersById.set(p.id, m);
     m.bindPopup(`
       <div class="map-popup">
         <span class="map-popup-title">${esc(a.label)}</span>
         <span class="map-popup-meta">${esc(a.roleNote)}</span>
+        ${inside.map((p) => `<a class="map-popup-link" href="${esc(placeLink(p.id))}" data-open-place="${esc(p.id)}">${esc(p.displayName)} →</a>`).join('')}
         <a class="map-popup-link" href="${esc(a.mapHref)}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
       </div>`);
   }
 
-  const visible = getFilteredPlaces();
   for (const p of visible) {
+    if (p.atAnchor) continue;
     const color = categoryColorById[p.category] || '#34614c';
     const size = p.tier === 3 ? 22 : 18;
     const label = p.tier === 3 ? '3' : p.tier === 2 ? '2' : '1';

@@ -29,6 +29,7 @@ export const imageSchema = z
 
 export const placeSchema = z.strictObject({
   id,
+  atAnchor: id.optional(),
   googlePlaceId,
   name: text,
   category: z.enum(['dining', 'chinese_intl', 'cafe', 'grocery_mall', 'bank', 'leisure_health']),

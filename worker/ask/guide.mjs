@@ -33,7 +33,7 @@ export function guide(lang) {
       hours: t('dialogHours') + ' · ' + p.hours,
       price: t('dialogPrice') + ' · ' + loc(p.priceRangeVnd),
       ...(payment && { payment: t('dialogPayment') + ' · ' + payment }),
-      address: p.address,
+      ...(!p.atAnchor && { address: p.address }),
       ...(p.phone && { phone: t('dialogPhone') + ' · ' + p.phone }),
       travel: ANCHORS.map(anchor => t('fromAnchor', { anchor: loc(anchor.shortLabel) }) + ' ' +
         distance(p, anchor, t).label).join(' · '),

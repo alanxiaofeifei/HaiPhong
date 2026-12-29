@@ -1,4 +1,4 @@
-import { ANCHORS } from '../data/anchors.js';
+import { ANCHORS, mapTarget } from '../data/anchors.js';
 import { IMAGES } from '../data/images.js';
 import { distance } from '../lib/distance.js';
 import { reviews } from './reviews.js';
@@ -94,6 +94,7 @@ export function detail(ctx, place) {
     <div class="dialog-body">
       ${imageCredit(IMAGES[place.image].credit, t)}
       <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
+      ${place.atAnchor ? `<a class="step-btn" href="${esc(place.sources[0])}" target="_blank" rel="noopener noreferrer">${esc(t('reviewSourceLink'))} ↗</a>` : ''}
       ${menuPhoto(place, t, loc, image)}
       ${reviews(ctx, place)}
 
@@ -134,6 +135,6 @@ export function detail(ctx, place) {
     <div class="dialog-footer">
       <button type="button" class="btn btn-secondary btn-sm" data-copy-addr="${esc(place.address)}">${esc(t('btnCopyAddr'))}</button>
       <button type="button" class="btn btn-secondary btn-sm" data-plan="${esc(place.id)}" aria-haspopup="dialog">${esc(t('planAdd'))}</button>
-      <a class="btn btn-primary btn-sm" href="${esc(getMapsUrl(place))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
+      <a class="btn btn-primary btn-sm" href="${esc(getMapsUrl(mapTarget(place)))}" target="_blank" rel="noopener noreferrer">${esc(t('btnDirections'))} ↗</a>
     </div>`;
 }

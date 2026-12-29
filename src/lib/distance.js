@@ -7,6 +7,7 @@ export function haversineMeters(a, b) {
 }
 
 export function distance(place, anchor, t) {
+  if (place.atAnchor === anchor.id) return { mode: 'walk', minutes: 0, label: t('onSite') };
   const walk = (minutes) => ({ mode: 'walk', minutes, label: t('walkLabel', { m: minutes }) });
   const drive = (minutes) => ({ mode: 'drive', minutes, label: t('driveLabel', { m: minutes }) });
   if (anchor.id === 'dorm') {

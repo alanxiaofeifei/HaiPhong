@@ -1,3 +1,5 @@
+import { ANCHOR_BY_ID } from './anchors.js';
+
 export const CATEGORY_META = [
   {
     "id": "all",
@@ -2976,6 +2978,66 @@ export const PLACES = [
       ]
     },
     "image": "/images/banking_lifestyle_guide.webp"
+  },
+  {
+    "id": "hao-phuc-restaurant",
+    "atAnchor": "haophuc",
+    "googlePlaceId": null,
+    "name": "Nhà hàng tại Hào Phúc Hotel",
+    "category": "dining",
+    "zone": "haophuc_vsip",
+    "tier": 1,
+    "rating": null,
+    "reviews": null,
+    "lat": ANCHOR_BY_ID.haophuc.lat,
+    "lng": ANCHOR_BY_ID.haophuc.lng,
+    "address": "Hào Phúc Hotel, Lô 103 + 104 Thôn Bấc Vang, Dương Quan, Hải Phòng",
+    "hours": "07:00–10:00",
+    "phone": "",
+    "priceRangeVnd": {
+      "zh-CN": "成人早餐 140,000₫/位",
+      "zh-TW": "成人早餐每人 140,000₫",
+      "vi": "Bữa sáng 140.000₫/người lớn",
+      "en": "Breakfast 140,000₫ per adult"
+    },
+    "payment": [],
+    "moods": [],
+    "displayName": {
+      "zh-CN": "豪福酒店餐厅 · 自助早餐",
+      "zh-TW": "豪福飯店餐廳 · 自助早餐",
+      "vi": "Nhà hàng tại Hào Phúc Hotel · Buffet sáng",
+      "en": "Hào Phúc Hotel restaurant · Breakfast buffet"
+    },
+    "summary": {
+      "zh-CN": "住在豪福，早上可以先在酒店吃自助餐。Trip.com 列出的每日 07:00–10:00 和成人价仅适用于早餐。",
+      "zh-TW": "住在豪福，早上可以先在飯店吃自助餐。Trip.com 列出的每日 07:00–10:00 和成人費用僅適用於早餐。",
+      "vi": "Khách lưu trú tại Hào Phúc có thể ăn sáng ngay tại khách sạn. Khung giờ 07:00–10:00 hằng ngày và giá người lớn trên Trip.com chỉ áp dụng cho buffet sáng.",
+      "en": "Staying at Hào Phúc? You can have breakfast at the hotel. Trip.com lists daily hours of 07:00–10:00 and an adult price for the breakfast buffet only."
+    },
+    "mustTry": {
+      "zh-CN": "自助早餐有中式、西式和当地风味可选。",
+      "zh-TW": "自助早餐有中式、西式和在地風味可選。",
+      "vi": "Buffet sáng gồm món Trung Hoa, món Tây và món địa phương.",
+      "en": "Choose from Chinese, Western and local dishes at breakfast."
+    },
+    "inspectorNote": {
+      "zh-CN": "地图导航到豪福酒店。请向前台确认餐厅入口、房费是否含早。非住客或想吃午晚餐，先问能否用餐和当天价格。",
+      "zh-TW": "地圖會導到豪福飯店。請先向櫃檯確認餐廳入口和房價是否含早餐。沒住宿或想吃午、晚餐，建議先問能否用餐及當天費用。",
+      "vi": "Bản đồ dẫn đến khách sạn Hào Phúc. Hỏi lễ tân lối vào nhà hàng và giá phòng có bao gồm bữa sáng không. Nếu không lưu trú hoặc muốn ăn trưa, tối, hãy hỏi trước về phục vụ và giá trong ngày.",
+      "en": "Directions lead to Hào Phúc Hotel. Ask reception where to enter and whether your room includes breakfast. For visitors, lunch or dinner, check availability and prices first."
+    },
+    "tags": {
+      "zh-CN": ["豪福酒店", "自助早餐"],
+      "zh-TW": ["豪福飯店", "自助早餐"],
+      "vi": ["Khách sạn Hào Phúc", "Buffet sáng"],
+      "en": ["Hào Phúc Hotel", "Breakfast buffet"]
+    },
+    "image": "/images/dining_michelin_spread.webp",
+    "verifiedAt": "2026-12-29",
+    "sources": [
+      "https://vn.trip.com/hotels/haiphong-hotel-detail-130863526/hao-phuc-hotel/",
+      "https://www.trivago.sg/en-SG/oar/serviced-apartment-h%C3%A0o-ph%C3%BAc-hotel-h%E1%BA%A3i-ph%C3%B2ng?search=100-47642204"
+    ]
   },
   {
     "id": "huong-sen-vsip",

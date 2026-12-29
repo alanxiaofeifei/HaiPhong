@@ -28,7 +28,8 @@ export function translator(labels) {
 }
 
 export function rating(place, t) {
-  return typeof place.rating === 'number' ? `${place.rating.toFixed(1)}★ (${place.reviews})` : t('colleaguePickTag');
+  if (typeof place.rating === 'number') return `${place.rating.toFixed(1)}★ (${place.reviews})`;
+  return place.atAnchor ? t('noRating') : t('colleaguePickTag');
 }
 
 export function tierInfo(tier) {

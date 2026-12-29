@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { PLACES } from '../src/data/places.js';
-import { ANCHORS } from '../src/data/anchors.js';
+import { ANCHORS, mapTarget } from '../src/data/anchors.js';
 import { navigationLegs } from '../src/client/plan/directions.js';
 
 test('长路线的地图链接没有漏站或跳站，按平台和 URL 长度分段', async ({ isMobile }) => {
   const origin = { ...ANCHORS[0], name: ANCHORS[0].label.vi };
-  const legs = navigationLegs(origin, PLACES, isMobile);
+  const stops = PLACES.map((p) => {
+    const target = mapTarget(p);
+    return { ...p, name: target.name ?? target.label.vi, googlePlaceId: target.googlePlaceId };
+  });
+  const legs = navigationLegs(origin, stops, isMobile);
   const visits = [];
   for (const { href, from, to } of legs) {
     expect(href.length).toBeLessThanOrEqual(2048);
@@ -18,11 +22,11 @@ test('长路线的地图链接没有漏站或跳站，按平台和 URL 长度分
     expect(from).toBe(visits.length + 1);
     const via = query.get('waypoint_place_ids')?.split('|') ?? [];
     expect(via.length).toBeLessThanOrEqual(isMobile ? 3 : 9);
-    expect(query.get('waypoints')?.split('|') ?? []).toEqual(PLACES.slice(from - 1, to - 1).map((p) => p.name));
+    expect(query.get('waypoints')?.split('|') ?? []).toEqual(stops.slice(from - 1, to - 1).map((p) => p.name));
     visits.push(...via, query.get('destination_place_id'));
     expect(to).toBe(visits.length);
   }
-  expect(visits).toEqual(PLACES.map((p) => p.googlePlaceId));
+  expect(visits).toEqual(PLACES.map((p) => p.id === 'hao-phuc-restaurant' ? 'ChIJE4M4DNF7SjERHCb74ir2Bl4' : p.googlePlaceId));
 });
 
 test('从卡片和两种详情加入同一条路线，键盘和拖动排序保持出发地与顺序', async ({ page }) => {

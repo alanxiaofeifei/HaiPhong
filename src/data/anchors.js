@@ -112,6 +112,11 @@ export const ANCHORS = [
 
 export const ANCHOR_BY_ID = Object.fromEntries(ANCHORS.map((a) => [a.id, a]));
 
+// 酒店内的餐厅没有独立图钉。详情和本机路线都导航至酒店，保留餐厅自己的条目。
+export function mapTarget(place) {
+  return place.atAnchor ? ANCHOR_BY_ID[place.atAnchor] : place;
+}
+
 export const INDUSTRIAL_PARK_WEST_GATE = {
   lat: 20.9054714,
   lng: 106.6731406,

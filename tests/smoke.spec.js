@@ -18,7 +18,7 @@ async function open(page, lang) {
   await page.route(/tile\.openstreetmap\.org/, (r) => r.fulfill({ contentType: 'image/png', body: PIXEL }));
   if (lang) await page.addInitScript((l) => localStorage.setItem('guide-lang', l), lang);
   await page.goto('/');
-  await expect(page.locator('.place-card')).toHaveCount(45);
+  await expect(page.locator('.place-card')).toHaveCount(46);
   return seen;
 }
 
@@ -51,7 +51,7 @@ test('地图滚到附近才加载，并与分类筛选一致', async ({ page }) 
   await page.locator('#map-section').scrollIntoViewIfNeeded();
   const anchors = 3;
   const markers = page.locator('.leaflet-marker-icon');
-  await expect(markers).toHaveCount(45 + anchors);
+  await expect(markers).toHaveCount(46 + anchors - 1); // 豪福酒店和店内餐厅共用图钉
   await page.locator('[data-category="cafe"]').click();
   await expect(page.locator('.place-card')).toHaveCount(5);
   await expect(markers).toHaveCount(5 + anchors);

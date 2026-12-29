@@ -54,6 +54,12 @@ const needPlace = (where, id) => {
   if (id != null && !placeIds.has(id)) fail(where, `找不到店铺 ${id}`);
 };
 BANKS.forEach((b) => needPlace(`banks[${b.id}]`, b.placeId));
+for (const p of PLACES.filter((place) => place.atAnchor)) {
+  const host = ANCHORS.find((a) => a.id === p.atAnchor);
+  if (!host || p.googlePlaceId !== null || p.lat !== host.lat || p.lng !== host.lng || !p.verifiedAt || !p.sources) {
+    fail(`places[${p.id}]`, '共用图钉的店铺必须引用同一坐标的出发地，独立编号填 null，并记录核实日期和来源');
+  }
+}
 for (const [id, name] of Object.entries(REVIEW_TARGETS)) {
   const place = PLACES.find((p) => p.id === id);
   if (!place?.googlePlaceId || !name || !place.name.includes(name)) {
