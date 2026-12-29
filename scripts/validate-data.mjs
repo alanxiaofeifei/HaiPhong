@@ -2,7 +2,7 @@
 // 发现问题会逐条列出并以非零状态退出，GitHub Actions 会因此失败。
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { ANCHORS } from '../src/data/anchors.js';
+import { ANCHORS, LODGINGS } from '../src/data/anchors.js';
 import { BANKS } from '../src/data/banks.js';
 import { GALLERY_ITEMS } from '../src/data/gallery.js';
 import { UI } from '../src/data/i18n.js';
@@ -54,6 +54,18 @@ const needPlace = (where, id) => {
   if (id != null && !placeIds.has(id)) fail(where, `找不到店铺 ${id}`);
 };
 BANKS.forEach((b) => needPlace(`banks[${b.id}]`, b.placeId));
+for (const a of LODGINGS) {
+  const ids = (a.nearby ?? []).map((pick) => pick.placeId);
+  const where = `anchors[${a.id}].nearby`;
+  if (!ids.length || new Set(ids).size !== ids.length) fail(where, '住宿周边推荐不能为空或重复');
+  ids.forEach((id) => needPlace(where, id));
+}
+for (const p of PLACES.filter((place) => place.atAnchor)) {
+  const host = ANCHORS.find((a) => a.id === p.atAnchor);
+  if (!host || p.googlePlaceId !== null || p.lat !== host.lat || p.lng !== host.lng || !p.verifiedAt || !p.sources) {
+    fail(`places[${p.id}]`, '共用图钉的店铺必须引用同一坐标的出发地，独立编号填 null，并记录核实日期和来源');
+  }
+}
 for (const [id, name] of Object.entries(REVIEW_TARGETS)) {
   const place = PLACES.find((p) => p.id === id);
   if (!place?.googlePlaceId || !name || !place.name.includes(name)) {

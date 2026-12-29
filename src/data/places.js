@@ -1,3 +1,5 @@
+import { ANCHOR_BY_ID } from './anchors.js';
+
 export const CATEGORY_META = [
   {
     "id": "all",
@@ -1914,8 +1916,8 @@ export const PLACES = [
     ],
     "moods": [],
     "displayName": {
-      "zh-CN": "兰芝超市（ĐT359 · 步行 18 分）",
-      "zh-TW": "蘭芝超市（ĐT359 · 步行 18 分）",
+      "zh-CN": "兰芝超市（ĐT359）",
+      "zh-TW": "蘭芝超市（ĐT359）",
       "vi": "Siêu Thị Lan Chi (ĐT359)",
       "en": "Lan Chi Supermarket (ĐT359)"
     },
@@ -1940,26 +1942,31 @@ export const PLACES = [
     "tags": {
       "zh-CN": [
         "中型超市",
-        "步行 18 分",
+        "从俊鲜步行 18 分",
         "紧挨 KFC"
       ],
       "zh-TW": [
         "中型量販",
-        "步行18分",
+        "從俊鮮走 18 分鐘",
         "鄰近KFC"
       ],
       "vi": [
         "Siêu thị",
-        "18 phút",
+        "Đi bộ 18 phút từ Tuân Tươi",
         "Gần KFC"
       ],
       "en": [
         "Supermarket",
-        "18-Min Walk",
+        "18 min walk from Tuân Tươi",
         "Next to KFC"
       ]
     },
-    "image": "/images/photo_lanchi_mart.webp"
+    "image": "/images/photo_lanchi_mart.webp",
+    "verifiedAt": "2026-12-29",
+    "sources": [
+      "https://haiphong.alanzhu.dev/images/photo_lanchi_mart.webp",
+      "https://github.com/alanxiaofeifei/HaiPhong/blob/f7cc3975d452f0a6db3870ba27d88496fccdb753/src/data/places.js#L1897-L1908"
+    ]
   },
   {
     "id": "dien-may-hc",
@@ -2978,6 +2985,66 @@ export const PLACES = [
     "image": "/images/banking_lifestyle_guide.webp"
   },
   {
+    "id": "hao-phuc-restaurant",
+    "atAnchor": "haophuc",
+    "googlePlaceId": null,
+    "name": "Nhà hàng tại Hào Phúc Hotel",
+    "category": "dining",
+    "zone": "haophuc_vsip",
+    "tier": 1,
+    "rating": null,
+    "reviews": null,
+    "lat": ANCHOR_BY_ID.haophuc.lat,
+    "lng": ANCHOR_BY_ID.haophuc.lng,
+    "address": "Hào Phúc Hotel, Lô 103 + 104 Thôn Bấc Vang, Dương Quan, Hải Phòng",
+    "hours": "07:00–10:00",
+    "phone": "",
+    "priceRangeVnd": {
+      "zh-CN": "成人早餐 140,000₫/位",
+      "zh-TW": "成人早餐每人 140,000₫",
+      "vi": "Bữa sáng 140.000₫/người lớn",
+      "en": "Breakfast 140,000₫ per adult"
+    },
+    "payment": [],
+    "moods": [],
+    "displayName": {
+      "zh-CN": "豪福酒店餐厅 · 自助早餐",
+      "zh-TW": "豪福飯店餐廳 · 自助早餐",
+      "vi": "Nhà hàng tại Hào Phúc Hotel · Buffet sáng",
+      "en": "Hào Phúc Hotel restaurant · Breakfast buffet"
+    },
+    "summary": {
+      "zh-CN": "住在豪福，早上可以先在酒店吃自助餐。Trip.com 列出的每日 07:00–10:00 和成人价仅适用于早餐。",
+      "zh-TW": "住在豪福，早上可以先在飯店吃自助餐。Trip.com 列出的每日 07:00–10:00 和成人費用僅適用於早餐。",
+      "vi": "Khách lưu trú tại Hào Phúc có thể ăn sáng ngay tại khách sạn. Khung giờ 07:00–10:00 hằng ngày và giá người lớn trên Trip.com chỉ áp dụng cho buffet sáng.",
+      "en": "Staying at Hào Phúc? You can have breakfast at the hotel. Trip.com lists daily hours of 07:00–10:00 and an adult price for the breakfast buffet only."
+    },
+    "mustTry": {
+      "zh-CN": "自助早餐有中式、西式和当地风味可选。",
+      "zh-TW": "自助早餐有中式、西式和在地風味可選。",
+      "vi": "Buffet sáng gồm món Trung Hoa, món Tây và món địa phương.",
+      "en": "Choose from Chinese, Western and local dishes at breakfast."
+    },
+    "inspectorNote": {
+      "zh-CN": "地图导航到豪福酒店。请向前台确认餐厅入口、房费是否含早。非住客或想吃午晚餐，先问能否用餐和当天价格。",
+      "zh-TW": "地圖會導到豪福飯店。請先向櫃檯確認餐廳入口和房價是否含早餐。沒住宿或想吃午、晚餐，建議先問能否用餐及當天費用。",
+      "vi": "Bản đồ dẫn đến khách sạn Hào Phúc. Hỏi lễ tân lối vào nhà hàng và giá phòng có bao gồm bữa sáng không. Nếu không lưu trú hoặc muốn ăn trưa, tối, hãy hỏi trước về phục vụ và giá trong ngày.",
+      "en": "Directions lead to Hào Phúc Hotel. Ask reception where to enter and whether your room includes breakfast. For visitors, lunch or dinner, check availability and prices first."
+    },
+    "tags": {
+      "zh-CN": ["豪福酒店", "自助早餐"],
+      "zh-TW": ["豪福飯店", "自助早餐"],
+      "vi": ["Khách sạn Hào Phúc", "Buffet sáng"],
+      "en": ["Hào Phúc Hotel", "Breakfast buffet"]
+    },
+    "image": "/images/dining_michelin_spread.webp",
+    "verifiedAt": "2026-12-29",
+    "sources": [
+      "https://vn.trip.com/hotels/haiphong-hotel-detail-130863526/hao-phuc-hotel/",
+      "https://www.trivago.sg/en-SG/oar/serviced-apartment-h%C3%A0o-ph%C3%BAc-hotel-h%E1%BA%A3i-ph%C3%B2ng?search=100-47642204"
+    ]
+  },
+  {
     "id": "huong-sen-vsip",
     "googlePlaceId": "ChIJ1T9ALeB7SjERtBZBOBnJaF8",
     "name": "Nhà hàng Hương Sen",
@@ -3268,5 +3335,157 @@ export const PLACES = [
       ]
     },
     "image": "/images/stock_hoang_van_thu_bridge.webp"
+  },
+  {
+    "id": "hien-minh-68",
+    "googlePlaceId": null,
+    "name": "Nhà Hàng Hiển Minh 68",
+    "category": "dining",
+    "zone": "walk30",
+    "tier": 1,
+    "rating": 4.1,
+    "reviews": 214,
+    "lat": 20.9097254,
+    "lng": 106.6727073,
+    "address": "Đường 25 tháng 10, Tổ dân phố 1, Phường Thủy Nguyên, Thành phố Hải Phòng",
+    "hours": "08:30–22:00",
+    "phone": "",
+    "priceRangeVnd": {
+      "zh-CN": "以店内菜单为准",
+      "zh-TW": "請看店內菜單",
+      "vi": "Xem thực đơn tại quán",
+      "en": "See menu at the venue"
+    },
+    "payment": [],
+    "moods": [
+      "viet"
+    ],
+    "displayName": {
+      "zh-CN": "Hiển Minh 68 越南餐厅",
+      "zh-TW": "Hiển Minh 68 越南餐廳",
+      "vi": "Nhà hàng Hiển Minh 68",
+      "en": "Hiển Minh 68 Vietnamese restaurant"
+    },
+    "summary": {
+      "zh-CN": "想约几个人吃越南菜，可以来兰芝超市附近的 Hiển Minh 68。店里有包间，也能坐在户外。",
+      "zh-TW": "想約朋友吃越南菜，可以到蘭芝超市附近的 Hiển Minh 68。店裡有包廂，也有戶外座位。",
+      "vi": "Gần siêu thị Lan Chi, Hiển Minh 68 phục vụ món Việt, có phòng ăn riêng và chỗ ngồi ngoài trời.",
+      "en": "Near Lan Chi supermarket, Hiển Minh 68 serves Vietnamese food and offers private rooms and outdoor seating."
+    },
+    "mustTry": {
+      "zh-CN": "多人聚餐可以先问包间，赶时间也能打包。",
+      "zh-TW": "聚餐可以先問包廂，趕時間也能外帶。",
+      "vi": "Đi theo nhóm có thể hỏi phòng riêng. Quán cũng có bán mang đi.",
+      "en": "Ask about a private room for a group meal. Takeaway is available too."
+    },
+    "inspectorNote": {
+      "zh-CN": "饭后想找地方聊天，18 Coffee 就在约 100 米外。",
+      "zh-TW": "飯後想找地方聊天，18 Coffee 就在約 100 公尺外。",
+      "vi": "Sau bữa ăn có thể ghé 18 Coffee, cách quán khoảng 100 m.",
+      "en": "For coffee after your meal, 18 Coffee is about 100 m away."
+    },
+    "tags": {
+      "zh-CN": [
+        "越南菜",
+        "包间",
+        "外带"
+      ],
+      "zh-TW": [
+        "越南菜",
+        "包廂",
+        "外帶"
+      ],
+      "vi": [
+        "Món Việt",
+        "Phòng riêng",
+        "Mang đi"
+      ],
+      "en": [
+        "Vietnamese",
+        "Private rooms",
+        "Takeaway"
+      ]
+    },
+    "image": "/images/dining_michelin_spread.webp",
+    "verifiedAt": "2026-12-29",
+    "sources": [
+      "https://tripmap.vn/restaurant-nha_hang_hien_minh_68-41fbb531-phuong_thuy_nguyen.html"
+    ]
+  },
+  {
+    "id": "18-coffee",
+    "googlePlaceId": null,
+    "name": "18 Coffee",
+    "category": "cafe",
+    "zone": "walk30",
+    "tier": 1,
+    "rating": 4.3,
+    "reviews": 197,
+    "lat": 20.908945,
+    "lng": 106.6729227,
+    "address": "Đường 25 tháng 10, Tổ dân phố 1, Phường Thủy Nguyên, Thành phố Hải Phòng",
+    "hours": "06:00–23:00",
+    "phone": "",
+    "priceRangeVnd": {
+      "zh-CN": "以店内菜单为准",
+      "zh-TW": "請看店內菜單",
+      "vi": "Xem thực đơn tại quán",
+      "en": "See menu at the venue"
+    },
+    "payment": [],
+    "moods": [
+      "cafe"
+    ],
+    "displayName": {
+      "zh-CN": "18 Coffee 咖啡和茶",
+      "zh-TW": "18 Coffee 咖啡與茶",
+      "vi": "18 Coffee",
+      "en": "18 Coffee"
+    },
+    "summary": {
+      "zh-CN": "在兰芝超市附近，早上 6 点就能喝咖啡。也有茶和甜点，可以坐在户外。",
+      "zh-TW": "在蘭芝超市附近，早上 6 點就能喝咖啡。也有茶和甜點，可以坐在戶外。",
+      "vi": "Quán gần siêu thị Lan Chi, mở từ 6 giờ sáng. Ngoài cà phê còn có trà, món tráng miệng và chỗ ngồi ngoài trời.",
+      "en": "This café near Lan Chi supermarket opens at 6 am. It serves coffee, tea and desserts, with seats outside."
+    },
+    "mustTry": {
+      "zh-CN": "坐下来喝杯咖啡配甜点，赶着出门也能外带。",
+      "zh-TW": "坐下來喝杯咖啡配甜點，趕時間也可以外帶。",
+      "vi": "Dùng cà phê với món tráng miệng tại quán hoặc mua mang đi.",
+      "en": "Pair coffee with dessert or pick up a drink to go."
+    },
+    "inspectorNote": {
+      "zh-CN": "和 KFC 水原店相距约 100 米，适合买完东西在这里碰面。",
+      "zh-TW": "離 KFC 水原店約 100 公尺，採買完可以約在這裡碰面。",
+      "vi": "Cách KFC Thủy Nguyên khoảng 100 m, tiện hẹn gặp sau khi mua sắm.",
+      "en": "About 100 m from KFC Thủy Nguyên, it’s an easy meeting point after shopping."
+    },
+    "tags": {
+      "zh-CN": [
+        "咖啡",
+        "茶和甜点",
+        "户外座位"
+      ],
+      "zh-TW": [
+        "咖啡",
+        "茶與甜點",
+        "戶外座位"
+      ],
+      "vi": [
+        "Cà phê",
+        "Trà và món ngọt",
+        "Ngoài trời"
+      ],
+      "en": [
+        "Coffee",
+        "Tea and desserts",
+        "Outdoor seating"
+      ]
+    },
+    "image": "/images/cat_cafe_vietnam.webp",
+    "verifiedAt": "2026-12-29",
+    "sources": [
+      "https://tripmap.vn/cafe-18_coffee-53e39994-phuong_thuy_nguyen.html"
+    ]
   }
 ];

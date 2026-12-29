@@ -1,9 +1,9 @@
-import { ANCHORS } from '../data/anchors.js';
+import { ANCHORS, LODGINGS } from '../data/anchors.js';
 import { ITINERARIES } from '../data/itineraries.js';
 import { CATEGORY_META, PLACES } from '../data/places.js';
 import { esc } from '../lib/format.js';
 
-export function picker({ t, loc }) {
+export function picker({ t, loc, placeUrl }) {
   return `
     <section class="control-band reveal" id="weekend-picker">
       <div class="container control-grid">
@@ -32,6 +32,15 @@ export function picker({ t, loc }) {
           </div>
 
           <p class="anchor-alert" id="anchor-alert">${esc(loc(ANCHORS[0].mapNote))}</p>
+
+          ${LODGINGS.map((a) => `
+            <nav data-nearby="${a.id}" aria-label="${esc(t('nearbyPicks'))}"${a.id === 'dorm' ? '' : ' hidden'}>
+              <div class="radius-row">
+                <span class="radius-label">${esc(t('nearbyPicks'))}</span>
+                ${a.nearby.map(({ placeId, title }) => `
+                  <a class="btn btn-secondary btn-sm" href="${placeUrl(placeId)}" data-open-place="${placeId}">${esc(loc(title))} →</a>`).join('')}
+              </div>
+            </nav>`).join('')}
 
           <div class="radius-row" role="group" aria-label="${esc(t('radiusLabel'))}">
             <span class="radius-label">${esc(t('radiusLabel'))}:</span>

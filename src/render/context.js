@@ -32,6 +32,7 @@ export function context(lang, sources) {
 // 仅传交互所需的当前语言数据。详情正文留在对应店铺页。
 export function pageData({ lang, home, loc }, place) {
   const keys = [
+    'noRating', 'onSite',
     'switchToLight', 'switchToDark', 'savedToast', 'unsavedToast', 'savePlace', 'unsavePlace',
     'copiedToast', 'dialogClose', 'imageCredit', 'fromAnchor', 'walkLabel', 'driveLabel', 'colleaguePickTag', 'planLoadFailed',
     'offlineMenu', 'offlineReady', 'offlineEmpty', 'offlineFetch', 'offlineUpdate', 'offlineError', 'offlineQuota',
@@ -48,11 +49,12 @@ export function pageData({ lang, home, loc }, place) {
     id: a.id, lat: a.lat, lng: a.lng, shortLabel: loc(a.shortLabel),
     ...(!place && {
       label: loc(a.label), roleNote: loc(a.roleNote), mapNote: loc(a.mapNote), color: a.color,
-      shortCode: a.shortCode, baseDeliveryAddress: a.baseDeliveryAddress, mapHref: getMapsUrl(a),
+      shortCode: a.shortCode, baseDeliveryAddress: a.baseDeliveryAddress,
+      mapHref: a.landmark?.url ?? getMapsUrl(a), usesLandmark: Boolean(a.landmark),
     }),
   }));
   const places = (place ? [place] : PLACES).map((p) => ({
-    id: p.id, lat: p.lat, lng: p.lng, displayName: loc(p.displayName),
+    id: p.id, atAnchor: p.atAnchor, lat: p.lat, lng: p.lng, displayName: loc(p.displayName),
     verifiedWalkMinFromDorm: p.verifiedWalkMinFromDorm, driveMinFromDorm: p.driveMinFromDorm,
     ...(!place && {
       category: p.category, tier: p.tier, zone: p.zone, moods: p.moods, rating: p.rating, reviews: p.reviews,

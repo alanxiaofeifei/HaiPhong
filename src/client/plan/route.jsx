@@ -74,6 +74,7 @@ export function Route({ note, onEdit, say, notice }) {
         {anchors.map((a) => <option key={a.id} value={a.id}>{a.shortLabel}</option>)}
       </select>
     </label>
+    {start.landmarkNote && <small>{start.landmarkNote[state.lang]}</small>}
     {ids.length > 1 && <small>{say('planDrag')}</small>}
     <ol class="plan-list" ref={list}>
       {stops.map((stop, i) => {

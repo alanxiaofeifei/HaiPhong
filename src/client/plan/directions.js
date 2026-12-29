@@ -4,7 +4,7 @@ import { haversineMeters } from '../../lib/distance.js';
 export function estimate(start, stops, lang, say) {
   const meters = stops.reduce((sum, stop, i) => sum + haversineMeters(stops[i - 1] ?? start, stop), 0);
   const km = (meters / 1000).toLocaleString(lang, { maximumFractionDigits: 2 });
-  return say('planTotal', { km, min: Math.max(1, Math.round(meters / 78)) });
+  return say('planTotal', { km, min: meters === 0 ? 0 : Math.max(1, Math.round(meters / 78)) });
 }
 
 function directions(start, stops) {

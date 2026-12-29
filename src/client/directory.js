@@ -39,6 +39,9 @@ export function renderDirectory() {
   document.getElementById('empty-results').hidden = list.length !== 0;
   document.getElementById('result-count').textContent = t('resultCount', { n: list.length });
   document.getElementById('anchor-alert').textContent = anchorById.get(state.anchor).mapNote;
+  for (const group of document.querySelectorAll('[data-nearby]')) {
+    group.hidden = group.dataset.nearby !== state.anchor;
+  }
   document.getElementById('saved-only-btn').setAttribute('aria-pressed', String(state.savedOnly));
   for (const key of ['anchor', 'radius', 'category']) {
     for (const button of document.querySelectorAll(`[data-${key}]`)) {
