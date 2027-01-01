@@ -1,10 +1,17 @@
 # 当前状态
 
-更新时间：2027-01-01
+更新时间：2027-01-02
 
 ## 当前目标
 
-周末食堂的报名、点菜、分工和分摊已上线。当前开发[食堂三期](https://github.com/alanxiaofeifei/HaiPhong/issues/47)，增加宣传图与实拍、按日期回顾和餐后评价。预览继续隔离正式数据库与密钥。
+俊鲜宿舍周末食堂三期均已上线。先修复[食堂测试收尾](https://github.com/alanxiaofeifei/HaiPhong/issues/50)偶发的临时库提前关闭，再继续[健身搭子](https://github.com/alanxiaofeifei/HaiPhong/issues/49)。
+
+## 周末食堂照片、回顾和评价（[PR 48](https://github.com/alanxiaofeifei/HaiPhong/pull/48)）
+
+- 已提交 `dbcd83c`、`e18bb5b`、`a45400d`。每餐一图，手机压缩、逐图确认，实拍替换宣传图。可按越南日期分享实际菜名和照片，点名后点赞或给组织者写建议。见[手机操作说明](CANTEEN.md)。
+- 本机 `npm run check` 通过 34 项 Worker 与构建检查、250 项浏览器测试。[预览](https://b8dcb54c.haiphong.alanzhu.dev/canteen/) 实测四语及五种宽度。隔离演练了同日上传、部分失败重试、移除和替换、跨语言日期链接、评价与点名更正。本地 Miniflare 复核打包后的 Worker、模拟登录及 D1 图片读写。
+- 已合并至 `main`（`617dfe6`）。GitHub 检查和 Cloudflare 正式部署通过。正式 D1 仅新增 `0004_canteen_memories.sql` 中的两张表，复核时为空。
+- 正式站已验证四语手机与电脑的公开页面、空日期回顾、返回和语言切换、目录与直达详情、收藏、便签和离线。后台和图片管理接口要求 Access。未用实体手机或 Safari，未用真实账号登录或上传正式照片。
 
 ## 周末食堂报名、分工和分摊（[PR 46](https://github.com/alanxiaofeifei/HaiPhong/pull/46)）
 

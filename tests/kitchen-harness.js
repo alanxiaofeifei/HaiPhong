@@ -8,10 +8,12 @@ import { canteen } from '../worker/canteen/handler.mjs';
 // 私有流程只在测试进程中跑。拦截指定测试域的页面和接口，绝不把模拟报名发到线上。
 export function kitchenHarness() {
   const teardown = [];
+  const contexts = new Set();
   const data = fixture({ after(fn) { teardown.push(fn); } });
   async function attach(context, baseURL, manage = false) {
     const site = new URL(baseURL).origin;
     if (site === origin) throw Error('禁止在正式站模拟报名');
+    contexts.add(context);
     await context.route(url => url.origin === site && (url.pathname === '/api/canteen' ||
       url.pathname.startsWith('/api/canteen/photo/') || url.pathname.startsWith('/admin/')), async route => {
       const input = route.request();
@@ -51,5 +53,11 @@ export function kitchenHarness() {
       });
     });
   }
-  return { ...data, attach, close: () => teardown.forEach(fn => fn()) };
+  async function close() {
+    // 图片可能仍在等请求头。先停止这些测试上下文的路由并等在途处理结束，再关共享内存库。
+    await Promise.all([...contexts].filter(context => !context.isClosed())
+      .map(context => context.unrouteAll({ behavior: 'wait' })));
+    teardown.forEach(fn => fn());
+  }
+  return { ...data, attach, close };
 }

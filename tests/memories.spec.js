@@ -50,7 +50,7 @@ test('逐图确认后才可公开，撤下误传照片，来源和压缩结果�
     await page.locator(panel(0) + ' .unpublish').click();
     await expect(photo).toHaveCount(0);
     expect((await kit.view()).meals[0].photo).toBeUndefined();
-  } finally { kit.close(); }
+  } finally { await kit.close(); }
 });
 
 test('同日几餐一起上传，实拍取代宣传，过期图片不进历史，点击可放大', async ({ page, context, baseURL }) => {
@@ -92,7 +92,7 @@ test('同日几餐一起上传，实拍取代宣传，过期图片不进历史�
     await expect(page).toHaveURL('/vi/canteen/?date=' + kit.week);
     await expect(page.locator('.live-meal')).toHaveCount(2);
     await expect(page.locator('.meal-photo').first()).toContainText('Ảnh thực tế');
-  } finally { kit.close(); }
+  } finally { await kit.close(); }
 });
 
 test('点名成员可给零花费餐点赞，修改或清空建议。历史链接不暴露意见', async ({ page, context, baseURL }) => {
@@ -133,5 +133,5 @@ test('点名成员可给零花费餐点赞，修改或清空建议。历史链�
     await page.locator('.thumb').click();
     await expect(page.locator('.thumb')).toHaveAttribute('aria-pressed', 'false');
     expect((await kit.manage()).meals[0].likes).toBe(0);
-  } finally { kit.close(); }
+  } finally { await kit.close(); }
 });
