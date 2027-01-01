@@ -1,3 +1,4 @@
+import { coachTitle } from '../src/data/gym.js';
 import { manager } from '../src/data/participation.js';
 
 const labels = {
@@ -55,7 +56,10 @@ export function adminPage(language) {
     </style>
   </head><body>
     <nav><a href="?lang=zh-CN">简体</a><a href="?lang=zh-TW">繁體</a><a href="?lang=vi">VN</a><a href="?lang=en">EN</a></nav>
-    <a href="/admin/canteen/?lang=${lang}">${manager.title[lang]} →</a>
+    <nav>
+      <a href="/admin/canteen/?lang=${lang}">${manager.title[lang]} →</a>
+      <a href="/admin/gym/?lang=${lang}">${coachTitle[lang]} →</a>
+    </nav>
     <h1>${t.title}</h1>
     <button id="copy">${t.copy}</button>
     <p>${t.help}</p>

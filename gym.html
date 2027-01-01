@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="guide-page" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'dark' || saved === 'light') document.querySelector('meta[name="color-scheme"]').content = saved;
+      } catch {}
+    </script>
+    <script type="module" src="/src/client/gym/index.jsx"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

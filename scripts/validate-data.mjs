@@ -8,6 +8,8 @@ import { courses, dayNames, mealNames, mealTimes, sampleMenu } from '../src/data
 import { ingredients } from '../src/data/ingredients.js';
 import { recipes } from '../src/data/recipes.js';
 import { guides, lessons } from '../src/data/lessons.js';
+import { gymId, openHours } from '../src/lib/gym.js';
+import { gymStops } from '../src/data/gym.js';
 import { GALLERY_ITEMS } from '../src/data/gallery.js';
 import { UI } from '../src/data/i18n.js';
 import { IMAGES } from '../src/data/images.js';
@@ -54,6 +56,16 @@ checkList('gallery', GALLERY_ITEMS, gallerySchema);
 checkList('reviews', REVIEWS, reviewSchema);
 
 const recipeText = z.strictObject(Object.fromEntries(LANGS.map((lang) => [lang, z.string().trim().min(1)])));
+const venue = PLACES.find(({ id }) => id === gymId);
+if (venue?.hours !== `Mon–Sat ${openHours.map(pair => pair.join('–')).join(', ')} (Sun closed)` ||
+    !venue?.googlePlaceId || !venue?.verifiedWalkMinFromDorm || !venue?.menuImage) {
+  fail('健身搭子', '请同步检查场馆开放时间、地点编号、步行分钟和价目表');
+}
+checkList('gymStops', gymStops, z.strictObject({
+  id: z.string().refine(id => placeIds.has(id) && id !== gymId),
+  icon: z.enum(['bag', 'cup', 'bowl']), reason: recipeText,
+}));
+
 const recipeLink = z.url({ protocol: /^https$/, hostname: /^(www\.bilibili\.com|github\.com|www\.lxjchina\.com\.cn)$/ });
 const dishIds = checkList('recipes', recipes, z.strictObject({
   id: z.string().regex(/^[a-z]+(-[a-z]+)*$/),

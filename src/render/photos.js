@@ -1,6 +1,7 @@
 import { ANCHOR_BY_ID, LODGINGS } from '../data/anchors.js';
 import { BANKS } from '../data/banks.js';
 import { GALLERY_ITEMS } from '../data/gallery.js';
+import { gymTitle } from '../data/gym.js';
 import { canteenTitle } from '../data/canteen.js';
 import { PLACES } from '../data/places.js';
 import { deliveryAddress, esc, getMapsUrl } from '../lib/format.js';
@@ -18,6 +19,7 @@ export function hero({ t, loc, home, placeUrl, image }) {
               <a class="btn btn-primary" href="#directory">${esc(t('heroCtaExplore'))}</a>
               <a class="btn btn-secondary" href="#weekend-picker">${esc(t('heroCtaDecide'))}</a>
               <a class="btn btn-secondary" href="${home}canteen/" data-canteen data-online-only style="white-space:normal">${esc(loc(canteenTitle))} <span aria-hidden="true">↗</span></a>
+              <a class="btn btn-secondary" href="${home}gym/" data-gym data-online-only style="white-space:normal">${esc(loc(gymTitle))} <span aria-hidden="true">↗</span></a>
             </div>
             <div class="hero-stats">
               <div class="stat-item">

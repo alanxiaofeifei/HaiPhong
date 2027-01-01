@@ -1,0 +1,187 @@
+.gym-hero {
+  display: flow-root;
+  background: var(--accent-soft);
+  border-radius: 1.5rem;
+  padding: clamp(1.15rem, 3vw, 2.5rem) clamp(1.1rem, 4vw, 3.5rem);
+  margin-top: .25rem;
+  margin-bottom: 1.15rem;
+}
+.gym-art { float: right; width: min(34%, 19rem); margin: .2rem 0 .5rem .75rem; }
+.eyebrow {
+  color: var(--teal);
+  font-size: .9rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  margin-bottom: .38rem;
+}
+.gym-hero h1 { color: var(--accent-hover); }
+.gym-hero .slogan {
+  font-size: clamp(1.12rem, 2.25vw, 1.5rem);
+  font-weight: 650;
+  margin-block: .55rem .2rem;
+  color: var(--accent);
+}
+.training, .shop-list, .workout-panel, .entry, .publish, .session { display: grid; gap: .8rem; }
+.training { gap: 1rem; align-items: start; }
+.venue, #workouts {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1rem, 2.6vw, 1.8rem);
+  min-width: 0;
+  box-shadow: var(--shadow-sm);
+}
+.muted, .team { font-size: .935rem; color: var(--text-muted); }
+.zone { font-size: .84rem; color: var(--text-muted); }
+.street, .meeting, .venue .muted, .nearby > .muted { margin-top: .35rem; }
+.hours { margin: .65rem 0; color: var(--accent); }
+.hours bdi, .session bdi { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.line, .club-links, .buttons {
+  display: flex;
+  align-items: center;
+  gap: .38rem .7rem;
+  flex-wrap: wrap;
+}
+.line { justify-content: space-between; }
+.club-links { margin-top: .95rem; gap: .2rem 1rem; }
+.club-links a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  min-height: 44px;
+}
+button.primary, .club-links a.action {
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: .58rem 1.1rem;
+}
+#gym-app { margin-top: .8rem; }
+.workout-panel > button { justify-self: start; }
+.workout-panel [role="alert"] {
+  padding: .55rem .75rem;
+  border-radius: var(--radius-sm);
+  background: var(--lamp-soft);
+}
+.workout-panel .preview {
+  background: var(--accent-soft);
+  padding: .7rem .9rem;
+  border-radius: var(--radius-sm);
+}
+.workout-panel [role="status"], .nickname { color: var(--accent); font-weight: 650; }
+.session {
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  padding: .9rem;
+  gap: .45rem;
+}
+.session[data-state="cancelled"] { color: var(--text-muted); }
+.session .badge {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-radius: var(--radius-pill);
+  padding: .12rem .6rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.session[data-state="cancelled"] .badge { background: var(--lamp-soft); color: var(--text); }
+.session strong { font-size: 1.18rem; color: var(--accent); margin-right: .25rem; }
+.entry small { margin-top: -.5rem; }
+label { font-weight: 600; min-width: 0; }
+input {
+  display: block;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+  font-size: 1rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: .45rem .55rem;
+  margin-top: .25rem;
+}
+.gym-admin { max-width: 48rem; margin: 1rem auto 3rem; }
+.gym-admin #workouts { margin-top: .8rem; }
+.publish {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+.publish label:first-child, .publish button { grid-column: 1 / -1; }
+.nearby { margin-block: clamp(1.6rem, 4vw, 3rem) 0; }
+.shop-list { margin-top: 1rem; gap: .65rem; }
+.shop-list a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .16rem .75rem;
+  color: var(--text);
+  padding: .9rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+.shop-list b, .shop-list small { display: block; }
+.shop-list b { line-height: 1.45; }
+.shop-list small { color: var(--text-muted); font-size: .9rem; margin-top: .15rem; }
+.shop-icon {
+  color: var(--teal);
+  background: var(--teal-soft);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.shop-list a:first-child .shop-icon { color: var(--text); background: var(--lamp-soft); }
+.walk { font-weight: 600; color: var(--accent); font-size: .9rem; }
+.motto { margin-block: 2.2rem; text-align: center; font-weight: 600; color: var(--accent); }
+@media (max-width: 38rem) {
+  .gym-hero .slogan { clear: right; }
+  .gym-art { margin: 0 -.35rem .1rem .25rem; }
+  .gym-hero { font-size: .96rem; }
+  .gym-hero .eyebrow { font-size: .78rem; }
+  .venue .club-links { gap: .25rem .7rem; }
+  .shop-list a { padding: .8rem; gap: .12rem .6rem; }
+  .walk { grid-column: 2; }
+  .shop-icon { grid-row: 1 / 3; }
+}
+@media (max-width: 26rem) {
+  .gym-header { gap: .25rem; }
+  .gym-header nav { gap: 0; }
+}
+@media (max-width: 24rem) {
+  .gym-header .guide {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 44px;
+    gap: 0;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 23rem) {
+  .buttons { gap: .35rem; }
+  .buttons button { padding-inline: .7rem; }
+  .publish { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 48rem) {
+  .training { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .publish { grid-template-columns: 1.3fr 1fr 1fr auto; }
+  .publish label:first-child, .publish button { grid-column: auto; }
+  .shop-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-list a { grid-template-columns: auto minmax(0, 1fr); align-content: start; }
+  .walk { grid-column: 2; }
+  .shop-icon { grid-row: 1 / 3; align-self: start; }
+}
+@media (hover: hover) {
+  a:hover { text-decoration: underline; }
+  button:not(:disabled):hover, .shop-list a:hover { border-color: var(--accent); }
+  button.primary:not(:disabled):hover, .club-links a.action:hover { background: var(--accent-hover); }
+}

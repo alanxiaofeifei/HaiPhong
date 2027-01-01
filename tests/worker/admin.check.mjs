@@ -87,7 +87,7 @@ test('食堂管理接口沿用 Access，留言只读凭据不能取食堂数据'
   assert.equal((await admin('api/canteen', 'POST', { Origin: 'https://other.invalid' })).status, 403);
 });
 
-test('登录后只提供选定语言的食堂后台，不转发访问令牌，不允许缓存或嵌套页面', async t => {
+test('登录后只提供选定语言的食堂和约练后台，不转发访问令牌，不允许缓存或嵌套页面', async t => {
   const { admin, env } = await adminFixture(t);
   env.ASSETS = {
     async fetch(request) {
@@ -96,17 +96,23 @@ test('登录后只提供选定语言的食堂后台，不转发访问令牌，�
     },
   };
   const start = await admin('');
-  assert.match(await start.text(), /href="\/admin\/canteen\/\?lang=zh-CN"/);
+  const html = await start.text();
+  assert.match(html, /href="\/admin\/canteen\/\?lang=zh-CN"/);
+  assert.match(html, /href="\/admin\/gym\/\?lang=zh-CN"/);
   for (const [lang, expected] of [['zh-TW', 'zh-tw'], ['vi', 'vi'], ['en', 'en'], ['other', 'zh-cn']]) {
-    const r = await admin('canteen/?lang=' + lang);
-    assert.equal(r.status, 200);
-    assert.match(r.headers.get('cache-control'), /no-store/);
-    assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-    assert.equal(await r.text(), '/admin/canteen/' + expected + '/');
+    for (const section of ['canteen', 'gym']) {
+      const r = await admin(section + '/?lang=' + lang);
+      assert.equal(r.status, 200);
+      assert.match(r.headers.get('cache-control'), /no-store/);
+      assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+      assert.equal(await r.text(), '/admin/' + section + '/' + expected + '/');
+    }
   }
   assert.equal((await admin('canteen/en/')).status, 404);
+  assert.equal((await admin('gym/en/')).status, 404);
   env.ASSETS = { fetch: () => new Response('', { status: 404 }) };
   assert.equal((await admin('canteen')).status, 503);
+  assert.equal((await admin('gym')).status, 503);
 });
 
 test('只接受独立只读凭据。只返回未处理的留言，邮箱和电话打码', async t => {

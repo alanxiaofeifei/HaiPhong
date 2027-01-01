@@ -1,0 +1,65 @@
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { scrollbar-gutter: stable; scroll-padding-top: 1rem; }
+html:has(dialog[open]) { overflow: hidden; }
+body {
+  margin: auto;
+  padding-inline: var(--gutter);
+  max-width: 68rem;
+  color: var(--text);
+  background: var(--bg);
+  font: 1rem/1.65 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, h4, p, ul, ol, form { margin: 0; }
+h1, h2, h3 { font: 600 1.3rem/1.35 var(--font-serif); text-wrap: balance; }
+h1 { font-size: clamp(1.65rem, 4.7vw, 3.4rem); letter-spacing: -.02em; }
+h2 { font-size: clamp(1.38rem, 2.8vw, 1.9rem); }
+h2 small { font: 500 .95rem var(--font-mono); color: var(--accent); }
+a { color: var(--accent); text-underline-offset: .23em; }
+button, input, select, textarea { font: inherit; color: inherit; accent-color: var(--accent); }
+button, select, summary { cursor: pointer; }
+button, select {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  padding: .4rem .9rem;
+}
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+:is(header, footer, nav, .section-head, .intro-actions, .guide, .filters, .portions, .dialog-header) {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+header { min-height: 4.6rem; gap: clamp(.15rem, 1vw, .75rem); }
+.skip { position: absolute; left: -200vw; top: .25rem; background: var(--surface); padding: .5rem; }
+.skip:focus { left: 1rem; }
+.guide, nav a, .intro-actions a, .dish {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  min-height: 44px;
+  font-weight: 600;
+}
+.guide { gap: .3rem; }
+.guide span { font-size: 1.25em; }
+nav { gap: 0; margin-left: auto; background: var(--surface-alt); border-radius: var(--radius-pill); }
+nav a { white-space: nowrap; font-size: .875rem; min-width: 42px; padding-inline: .38rem; color: var(--text-muted); justify-content: center; }
+nav [aria-current="page"], [aria-pressed="true"], .intro-actions a:first-child {
+  border-radius: var(--radius-pill);
+  color: var(--accent-ink);
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+#theme-toggle, .dialog-header button { padding: 0; font-size: 1.45rem; min-width: 44px; }
+footer { padding-block: 1.5rem; border-top: 1px solid var(--border); }
+@media (max-width: 23rem) {
+  :root { --gutter: .75rem; }
+  header .guide { font-size: .87rem; gap: .1rem; }
+  h1 { font-size: 1.38rem; }
+  nav a { padding-inline: .18rem; min-width: 37px; }
+}
