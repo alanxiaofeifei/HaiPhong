@@ -3,6 +3,7 @@ import { admin, pending } from './admin.mjs';
 import { clearUsage } from './quota.mjs';
 import { ask } from './ask/handler.mjs';
 import { error } from './http.mjs';
+import { readPhoto } from './canteen/photo.mjs';
 import { canteen } from './canteen/handler.mjs';
 
 export default {
@@ -11,6 +12,7 @@ export default {
     const { pathname } = url;
     if (pathname.startsWith('/api/') || pathname === '/admin' || pathname.startsWith('/admin/')) {
       try {
+        if (pathname.startsWith('/api/canteen/photo/')) return await readPhoto(request, env, url);
         if (pathname === '/api/canteen') return await canteen(request, env, url);
         if (pathname === '/api/ask') return await ask(request, env);
         if (pathname === '/admin' || pathname.startsWith('/admin/')) return await admin(request, env, url);

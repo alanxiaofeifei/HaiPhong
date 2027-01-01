@@ -56,6 +56,7 @@ test('后台页面、脚本、列表、复制与操作逐一核实 Access，未�
     ].map(token => ({ 'Cf-Access-Jwt-Assertion': token })),
   ];
   for (const [path, method] of [
+    ['/admin/api/canteen/photo', 'POST'], ['/admin/api/canteen/photo/test'],
     ['/admin/canteen/'], ['/admin/api/canteen'], ['/admin/api/canteen', 'POST'],
     ['/admin'], ['/admin/'], ['/admin/client.js'], ['/admin/api/feedback'], ['/admin/api/week'],
     ['/admin/api/feedback/' + id, 'PATCH'], ['/admin/api/feedback/' + id, 'DELETE'],
