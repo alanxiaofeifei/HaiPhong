@@ -7,6 +7,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
   },
+  environments: {
+    client: { build: { rolldownOptions: { input: ['index.html', 'canteen.html'] } } },
+  },
   // 测试会分别用正式网址和预览网址访问本地构建结果
   preview: {
     allowedHosts: ['.haiphong.alanzhu.dev'],
