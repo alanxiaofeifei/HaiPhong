@@ -1,5 +1,6 @@
 // 使用越南当地日历日期，避免访客所在时区改变周末或报名截止时间。
 export const roles = ['shop', 'prep', 'cook', 'clean', 'flex'];
+export const mealTimes = ['07:00–08:00', '12:00–13:00', '17:00–18:00'];
 export const dayMs = 86_400_000;
 
 export function isDate(day) {
@@ -26,8 +27,8 @@ export function mealDate(week, slot) {
 }
 
 export function finished(week, slot, now) {
-  const end = ['08', '13', '18'][slot % 3];
-  return now >= Date.parse(`${mealDate(week, slot)}T${end}:00:00+07:00`);
+  const end = mealTimes[slot % 3].slice(-5);
+  return now >= Date.parse(`${mealDate(week, slot)}T${end}:00+07:00`);
 }
 
 // 以越南盾为单位，不取小数。余数按稳定顺序每人多分摊一盾。
