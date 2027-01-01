@@ -56,6 +56,7 @@ test('后台页面、脚本、列表、复制与操作逐一核实 Access，未�
     ].map(token => ({ 'Cf-Access-Jwt-Assertion': token })),
   ];
   for (const [path, method] of [
+    ['/admin/canteen/'], ['/admin/api/canteen'], ['/admin/api/canteen', 'POST'],
     ['/admin'], ['/admin/'], ['/admin/client.js'], ['/admin/api/feedback'], ['/admin/api/week'],
     ['/admin/api/feedback/' + id, 'PATCH'], ['/admin/api/feedback/' + id, 'DELETE'],
   ]) {
@@ -68,6 +69,17 @@ test('后台页面、脚本、列表、复制与操作逐一核实 Access，未�
     assert.equal(r.status, 401);
   }
   assert.equal(env.DB.sql.prepare('SELECT handled_at FROM feedback').get().handled_at, null);
+});
+
+test('食堂管理接口沿用 Access，留言只读凭据不能取食堂数据', async t => {
+  const { env, reader, admin, fetchAs } = await adminFixture(t);
+  env.RATE_LIMIT_SECRET = crypto.randomUUID();
+  assert.equal((await fetchAs('/admin/api/canteen', 'GET', reader)).status, 401);
+  const response = await admin('api/canteen');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.deepEqual((await response.json()).members, []);
+  assert.equal((await admin('api/canteen', 'POST', { Origin: 'https://other.invalid' })).status, 403);
 });
 
 test('只接受独立只读凭据。只返回未处理的留言，邮箱和电话打码', async t => {

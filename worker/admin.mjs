@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { error, json, origin } from './http.mjs';
+import { canteen } from './canteen/handler.mjs';
 import { adminPage } from './admin-page.mjs';
 
 // 只信任本应用的配置。公钥从已配置的团队获取，不使用令牌自带的网址。
@@ -60,6 +61,7 @@ export async function pending(request, env, url) {
 export async function admin(request, env, url) {
   if (url.origin !== origin || !await signedIn(request, env)) return error('unauthorized', 401);
   const { pathname } = url;
+  if (pathname === '/admin/api/canteen') return canteen(request, env, url, true);
   if (request.method === 'GET') {
     if (pathname === '/admin' || pathname === '/admin/') return adminPage(url.searchParams.get('lang'));
     if (pathname === '/admin/client.js') {
