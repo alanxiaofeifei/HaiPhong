@@ -13,7 +13,7 @@ export const mealNames = [
   four('晚餐|晚餐|Bữa tối|Dinner'),
 ];
 
-export const mealTimes = ['07:00–08:00', '12:00–13:00', '17:00–18:00'];
+export { mealTimes } from '../lib/canteen.js';
 export const dayNames = [four('周六|週六|Thứ Bảy|Saturday'), four('周日|週日|Chủ nhật|Sunday')];
 
 // 按越南时间从周六早上到周日晚上。示范菜单不代表当周有报名或已经开火。

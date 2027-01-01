@@ -6,6 +6,7 @@ import { kitchen } from '../data/kitchen.js';
 import { recipes } from '../data/recipes.js';
 import { esc } from '../lib/format.js';
 import { context, pathFor } from './context.js';
+import { management, portal } from './participation.js';
 import { bowl } from './kitchen-art.js';
 
 const site = 'https://haiphong.alanzhu.dev';
@@ -124,6 +125,7 @@ function body(ctx) {
         <a href="#learn">${loc(kitchen.learn)} ↓</a>
       </div>
     </div>
+    ${portal(ctx)}
     ${sample(ctx)}
     ${cookbook(ctx)}
     ${learn(ctx)}
@@ -134,6 +136,7 @@ function body(ctx) {
 export function* canteenPages(template) {
   for (const { code, htmlLang } of LANGUAGES) {
     const ctx = context(code);
+    yield [`admin/canteen/${code.toLowerCase()}/index.html`, management(ctx, template)];
     yield [path(code).slice(1) + 'index.html', template
       .replace('<html lang="zh-CN">', `<html lang="${htmlLang}">`)
       .replace(/<meta name="guide-page"\s*\/?>/, () => head(ctx))

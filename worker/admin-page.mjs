@@ -1,3 +1,5 @@
+import { manager } from '../src/data/participation.js';
+
 const labels = {
   'zh-CN': {
     title: '管理留言', copy: '复制本周留言', help: '复制最近 7 天未处理的留言。省略昵称，电话和邮箱已打码。分享前请再检查个人信息。',
@@ -53,6 +55,7 @@ export function adminPage(language) {
     </style>
   </head><body>
     <nav><a href="?lang=zh-CN">简体</a><a href="?lang=zh-TW">繁體</a><a href="?lang=vi">VN</a><a href="?lang=en">EN</a></nav>
+    <a href="/admin/canteen/?lang=${lang}">${manager.title[lang]} →</a>
     <h1>${t.title}</h1>
     <button id="copy">${t.copy}</button>
     <p>${t.help}</p>

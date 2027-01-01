@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { error, json, origin } from './http.mjs';
+import { canteen } from './canteen/handler.mjs';
 import { adminPage } from './admin-page.mjs';
 
 // 只信任本应用的配置。公钥从已配置的团队获取，不使用令牌自带的网址。
@@ -57,11 +58,30 @@ export async function pending(request, env, url) {
   return list(env.DB, url, 'pending');
 }
 
+// 路由调用前验证 Access。只用受支持的语言选择静态外壳，页面数据另走受保护的 API。
+export async function canteenPage(env, url) {
+  const raw = url.searchParams.get('lang');
+  const lang = ['zh-TW', 'vi', 'en'].includes(raw) ? raw.toLowerCase() : 'zh-cn';
+  const page = await env.ASSETS.fetch(new Request(origin + '/admin/canteen/' + lang + '/'));
+  if (!page.ok) return error('unavailable', 503);
+  return new Response(page.body, { headers: {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'private, no-store',
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer',
+  } });
+}
+
 export async function admin(request, env, url) {
   if (url.origin !== origin || !await signedIn(request, env)) return error('unauthorized', 401);
   const { pathname } = url;
+  if (pathname === '/admin/api/canteen') return canteen(request, env, url, true);
   if (request.method === 'GET') {
     if (pathname === '/admin' || pathname === '/admin/') return adminPage(url.searchParams.get('lang'));
+    if (pathname === '/admin/canteen/' || pathname === '/admin/canteen') {
+      return canteenPage(env, url);
+    }
     if (pathname === '/admin/client.js') {
       const script = await env.ASSETS.fetch(request);
       return new Response(script.body, {

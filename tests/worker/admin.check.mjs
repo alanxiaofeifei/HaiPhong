@@ -56,6 +56,7 @@ test('后台页面、脚本、列表、复制与操作逐一核实 Access，未�
     ].map(token => ({ 'Cf-Access-Jwt-Assertion': token })),
   ];
   for (const [path, method] of [
+    ['/admin/canteen/'], ['/admin/api/canteen'], ['/admin/api/canteen', 'POST'],
     ['/admin'], ['/admin/'], ['/admin/client.js'], ['/admin/api/feedback'], ['/admin/api/week'],
     ['/admin/api/feedback/' + id, 'PATCH'], ['/admin/api/feedback/' + id, 'DELETE'],
   ]) {
@@ -68,6 +69,39 @@ test('后台页面、脚本、列表、复制与操作逐一核实 Access，未�
     assert.equal(r.status, 401);
   }
   assert.equal(env.DB.sql.prepare('SELECT handled_at FROM feedback').get().handled_at, null);
+});
+
+test('食堂管理接口沿用 Access，留言只读凭据不能取食堂数据', async t => {
+  const { env, reader, admin, fetchAs } = await adminFixture(t);
+  env.RATE_LIMIT_SECRET = crypto.randomUUID();
+  assert.equal((await fetchAs('/admin/api/canteen', 'GET', reader)).status, 401);
+  const response = await admin('api/canteen');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.deepEqual((await response.json()).members, []);
+  assert.equal((await admin('api/canteen', 'POST', { Origin: 'https://other.invalid' })).status, 403);
+});
+
+test('登录后只提供选定语言的食堂后台，不转发访问令牌，不允许缓存或嵌套页面', async t => {
+  const { admin, env } = await adminFixture(t);
+  env.ASSETS = {
+    async fetch(request) {
+      assert.equal(request.headers.has('Cf-Access-Jwt-Assertion'), false);
+      return new Response(new URL(request.url).pathname);
+    },
+  };
+  const start = await admin('');
+  assert.match(await start.text(), /href="\/admin\/canteen\/\?lang=zh-CN"/);
+  for (const [lang, expected] of [['zh-TW', 'zh-tw'], ['vi', 'vi'], ['en', 'en'], ['other', 'zh-cn']]) {
+    const r = await admin('canteen/?lang=' + lang);
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('cache-control'), /no-store/);
+    assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+    assert.equal(await r.text(), '/admin/canteen/' + expected + '/');
+  }
+  assert.equal((await admin('canteen/en/')).status, 404);
+  env.ASSETS = { fetch: () => new Response('', { status: 404 }) };
+  assert.equal((await admin('canteen')).status, 503);
 });
 
 test('只接受独立只读凭据。只返回未处理的留言，邮箱和电话打码', async t => {
