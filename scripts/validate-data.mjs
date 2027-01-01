@@ -4,6 +4,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { ANCHORS, LODGINGS } from '../src/data/anchors.js';
 import { BANKS } from '../src/data/banks.js';
+import { courses, dayNames, mealNames, mealTimes, sampleMenu } from '../src/data/canteen.js';
+import { ingredients } from '../src/data/ingredients.js';
+import { recipes } from '../src/data/recipes.js';
+import { guides, lessons } from '../src/data/lessons.js';
 import { GALLERY_ITEMS } from '../src/data/gallery.js';
 import { UI } from '../src/data/i18n.js';
 import { IMAGES } from '../src/data/images.js';
@@ -48,6 +52,30 @@ checkList('banks', BANKS, bankSchema);
 checkList('itineraries', ITINERARIES, itinerarySchema);
 checkList('gallery', GALLERY_ITEMS, gallerySchema);
 checkList('reviews', REVIEWS, reviewSchema);
+
+const recipeText = z.strictObject(Object.fromEntries(LANGS.map((lang) => [lang, z.string().trim().min(1)])));
+const recipeLink = z.url({ protocol: /^https$/, hostname: /^(www\.bilibili\.com|github\.com|www\.lxjchina\.com\.cn)$/ });
+const dishIds = checkList('recipes', recipes, z.strictObject({
+  id: z.string().regex(/^[a-z]+(-[a-z]+)*$/),
+  name: recipeText, course: z.enum(Object.keys(courses)), minutes: z.int().positive(),
+  amounts: z.partialRecord(z.enum(Object.keys(ingredients)), z.int().positive()).refine((obj) => Object.keys(obj).length > 0),
+  source: z.object({ href: recipeLink, name: recipeText }).nullable(),
+  lesson: z.enum(Object.keys(lessons)).optional(),
+  steps: z.array(recipeText).min(2).max(4),
+}).refine((item) => item.source || item.lesson, '至少提供一个参考出处'));
+for (const link of [...guides, ...Object.values(lessons)]) {
+  if (!recipeLink.safeParse(link.href).success || !recipeText.safeParse(link.caption).success ||
+    (link.archive && (!z.iso.date().safeParse(link.archive.date).success ||
+      !z.int().positive().safeParse(link.archive.views).success || !recipeLink.safeParse(link.archive.href).success))) {
+    fail('食堂参考资料', link.href);
+  }
+}
+if (mealTimes.join() !== '07:00–08:00,12:00–13:00,17:00–18:00' ||
+    mealNames.length !== 3 || dayNames.length !== 2 || sampleMenu.length !== 6 ||
+    sampleMenu.some((meal) => !meal.length || new Set(meal).size !== meal.length || meal.some((id) => !dishIds.has(id)))) {
+  fail('食堂示范菜单', '请检查六餐、时段和对应的菜谱编号');
+}
+console.log(`食堂数据：${sampleMenu.length} 餐、${recipes.length} 道家常菜。`);
 
 // 引用的店铺和地点必须存在
 const needPlace = (where, id) => {

@@ -8,6 +8,8 @@ const browser = process.env.CHROMIUM_PATH
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
+  // 资源紧张的本地浏览器可逐个运行。CI 保持默认并发，测试和超时不变。
+  workers: !process.env.CI && process.env.GUIDE_TEST_SERIAL === '1' ? 1 : undefined,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:4173', ...browser },
