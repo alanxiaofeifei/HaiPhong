@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { firstDay, sessionError } from '../../lib/gym.js';
 import '../community-theme.js';
 import '../../styles/community.css';
@@ -28,10 +28,15 @@ function SignIn({ busy, update, alert }) {
   const [open, show] = useState(false);
   const entry = useRef(null);
   const name = useRef(null);
+  const interacted = useRef(false);
+  // 初次加载不抢焦点。切换表单时，下一次按键可能先于下一帧到达。
+  useLayoutEffect(() => {
+    if (interacted.current) (open ? name : entry).current?.focus();
+  }, [open]);
   function toggle(on) {
     alert('');
+    interacted.current = true;
     show(on);
-    requestAnimationFrame(() => (on ? name : entry).current?.focus());
   }
   function enter(event) {
     event.preventDefault();

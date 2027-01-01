@@ -128,6 +128,24 @@ test('后台发布约练、拒绝周日和午休、拦下时间重叠，取消�
   } finally { await kit.close(); }
 });
 
+test('打开入群框再按 Esc，即使两次按键之间没有新画面也能返回原按钮', async ({ page, context, baseURL }) => {
+  const kit = kitchenHarness();
+  try {
+    await kit.attach(context, baseURL);
+    await page.clock.install({ time: new Date(when('06:00')) });
+    await page.goto('/gym/');
+    const enter = page.locator('[data-enter]');
+    await expect(enter).toBeVisible();
+    await expect(enter).not.toBeFocused();
+    await page.clock.pauseAt(new Date(when('06:01')));
+    await enter.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[name=nickname]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(enter).toBeFocused();
+  } finally { await kit.close(); }
+});
+
 test('独立浏览器进群前看不到时间，同场才有昵称，可自行退出，两边共用身份', async ({ browser, context, page, baseURL }) => {
   const kit = kitchenHarness();
   kit.setTime(when('04:55'));
