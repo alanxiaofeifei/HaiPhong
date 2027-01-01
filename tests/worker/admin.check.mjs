@@ -56,6 +56,7 @@ test('后台页面、脚本、列表、复制与操作逐一核实 Access，未�
     ].map(token => ({ 'Cf-Access-Jwt-Assertion': token })),
   ];
   for (const [path, method] of [
+    ['/admin/gym/'], ['/admin/api/gym'], ['/admin/api/gym', 'POST'],
     ['/admin/api/canteen/photo', 'POST'], ['/admin/api/canteen/photo/test'],
     ['/admin/canteen/'], ['/admin/api/canteen'], ['/admin/api/canteen', 'POST'],
     ['/admin'], ['/admin/'], ['/admin/client.js'], ['/admin/api/feedback'], ['/admin/api/week'],
@@ -76,6 +77,9 @@ test('食堂管理接口沿用 Access，留言只读凭据不能取食堂数据'
   const { env, reader, admin, fetchAs } = await adminFixture(t);
   env.RATE_LIMIT_SECRET = crypto.randomUUID();
   assert.equal((await fetchAs('/admin/api/canteen', 'GET', reader)).status, 401);
+  assert.equal((await fetchAs('/admin/api/gym', 'GET', reader)).status, 401);
+  assert.deepEqual((await (await admin('api/gym')).json()).sessions, []);
+  assert.equal((await admin('api/gym', 'POST', { Origin: 'https://other.invalid' })).status, 403);
   const response = await admin('api/canteen');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('cache-control'), /no-store/);
