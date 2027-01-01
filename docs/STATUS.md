@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-周末食堂公开菜单和菜谱已上线。当前开发[周末食堂二期](https://github.com/alanxiaofeifei/HaiPhong/issues/45)，按餐报名、点菜、分工和费用分摊。照片与餐后评价另开下一期。预览继续与正式 D1 和密钥隔离。
+周末食堂的报名、点菜、分工和分摊已上线。当前开发[食堂三期](https://github.com/alanxiaofeifei/HaiPhong/issues/47)，增加宣传图与实拍、按日期回顾和餐后评价。预览继续隔离正式数据库与密钥。
+
+## 周末食堂报名、分工和分摊（[PR 46](https://github.com/alanxiaofeifei/HaiPhong/pull/46)）
+
+- 已提交 `1ba4aae`、`af26cd5`、`9afa765`。群码与浏览器身份、按餐报名与点菜、分工、后台发布、点名及按实际到场分摊。见[手机操作说明](CANTEEN.md)。
+- 本地 `npm run check` 的 30 项 Worker 与构建检查、244 项浏览器测试通过。曾发现页面中重复记录用餐时段，统一时段定义后复测通过。四语五种宽度的[预览](https://b70f93df.haiphong.alanzhu.dev/canteen/)和隔离测试均通过。私有流程在测试进程使用同版本后台、Worker 与内存 SQLite，不连正式库。
+- 已合并到 `main`（`d144840`）。GitHub 检查和 Cloudflare 正式部署均通过。正式 D1 已执行 `0003_canteen.sql`，复核五张新表为空及一个新增索引。
+- 正式站已验证四语手机、电脑的公开菜单、入群入口、菜谱与原指南流程。后台与后台接口均转到 Access。未测实体手机或 Safari，未以真实账号登录、生成群码、代发菜单、报名或结算。
 
 ## 周末食堂菜单和菜谱（[PR 44](https://github.com/alanxiaofeifei/HaiPhong/pull/44)）
 
