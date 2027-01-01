@@ -3,17 +3,19 @@ import { withTitleFonts } from './fonts.mjs';
 import { buildImages } from './images.mjs';
 import { offlinePackages } from './offline.mjs';
 import { pages } from '../src/render/page.js';
+import { canteenPages } from '../src/render/canteen.js';
 import { PLACES } from '../src/data/places.js';
 import { UI } from '../src/data/i18n.js';
 import { ANCHORS, mapTarget } from '../src/data/anchors.js';
 
-async function renderSite(template, sources) {
+async function renderSite(template, kitchen, sources) {
   const documents = new Map();
   for (const [file, render] of pages(sources)) documents.set(file, render(template));
+  for (const [file, html] of canteenPages(kitchen)) documents.set(file, html);
   return { documents, fonts: await withTitleFonts(documents) };
 }
 
-// Vite 负责打包和带哈希的资源路径。只替换最终模板，所有页面共用一份 JS 和 CSS。
+// 指南和食堂分别打包，避免在首页加载菜谱和食堂交互。共用各语言标题字体。
 export function guidePages() {
   return {
     name: 'guide-pages',
@@ -58,7 +60,8 @@ export function guidePages() {
           entry[ext] = '/' + file;
         }
         this.emitFile({ type: 'asset', fileName: 'guide-entry.json', source: JSON.stringify(entry) });
-        const { documents, fonts } = await renderSite(index.source, sources);
+        const { documents, fonts } = await renderSite(index.source, bundle['canteen.html'].source, sources);
+        delete bundle['canteen.html'];
         for await (const pack of offlinePackages({ documents, fonts, thumbnails, bundle })) {
           this.emitFile(pack);
         }
@@ -72,7 +75,9 @@ export function guidePages() {
       let site;
       async function prepare() {
         const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-        return renderSite(await server.transformIndexHtml('/index.html', source));
+        const kitchen = await readFile(new URL('../canteen.html', import.meta.url), 'utf8');
+        return renderSite(await server.transformIndexHtml('/index.html', source),
+          await server.transformIndexHtml('/canteen.html', kitchen));
       }
       server.middlewares.use(async (req, res, next) => {
         const { pathname, search } = new URL(req.url, 'http://localhost');
