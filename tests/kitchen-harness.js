@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fixture } from './worker/community.mjs';
 import { canteenPage } from '../worker/admin.mjs';
 import { origin } from '../worker/http.mjs';
+import { readPhoto, writePhoto } from '../worker/canteen/photo.mjs';
 import { canteen } from '../worker/canteen/handler.mjs';
 
 // 私有流程只在测试进程中跑。拦截指定测试域的页面和接口，绝不把模拟报名发到线上。
@@ -12,7 +13,7 @@ export function kitchenHarness() {
     const site = new URL(baseURL).origin;
     if (site === origin) throw Error('禁止在正式站模拟报名');
     await context.route(url => url.origin === site && (url.pathname === '/api/canteen' ||
-      url.pathname.startsWith('/admin/')), async route => {
+      url.pathname.startsWith('/api/canteen/photo/') || url.pathname.startsWith('/admin/')), async route => {
       const input = route.request();
       const url = new URL(input.url());
       if (url.pathname.startsWith('/admin/') && !manage) return route.fulfill({ status: 401 });
@@ -26,7 +27,9 @@ export function kitchenHarness() {
         const page = await canteenPage({ ASSETS }, url);
         return route.fulfill({ headers: Object.fromEntries(page.headers), body: await page.text() });
       }
-      if (!['/api/canteen', '/admin/api/canteen'].includes(url.pathname)) return route.fulfill({ status: 404 });
+      const getImage = /^\/(?:admin\/)?api\/canteen\/photo\//.test(url.pathname);
+      const upload = url.pathname === '/admin/api/canteen/photo';
+      if (!getImage && !upload && !['/api/canteen', '/admin/api/canteen'].includes(url.pathname)) return route.fulfill({ status: 404 });
       const headers = await input.allHeaders();
       const request = new Request(origin + url.pathname + url.search, {
         method: input.method(),
@@ -37,7 +40,11 @@ export function kitchenHarness() {
         },
         body: input.postDataBuffer() ?? undefined,
       });
-      const response = await canteen(request, data.env, new URL(request.url), url.pathname.startsWith('/admin/'));
+      const realURL = new URL(request.url);
+      const admin = url.pathname.startsWith('/admin/');
+      const response = upload ? await writePhoto(request, data.env, realURL, data.now())
+        : getImage ? await readPhoto(request, data.env, realURL, admin, data.now())
+        : await canteen(request, data.env, realURL, admin, data.now());
       return route.fulfill({
         status: response.status, headers: Object.fromEntries(response.headers),
         body: Buffer.from(await response.arrayBuffer()),
