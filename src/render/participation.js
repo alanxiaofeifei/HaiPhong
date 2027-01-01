@@ -1,3 +1,4 @@
+import { memories, archiveLabels, photoLabels } from '../data/memories.js';
 import { common, manager, participant } from '../data/participation.js';
 import { canteenTitle, dayNames, mealNames, sampleMenu } from '../data/canteen.js';
 import { recipes } from '../data/recipes.js';
@@ -5,7 +6,7 @@ import { LANGUAGES } from '../data/i18n.js';
 import { esc } from '../lib/format.js';
 
 export function portal({ loc, t }, admin = false) {
-  const labels = { ...common, ...(admin ? manager : participant) };
+  const labels = { ...common, ...memories, ...(admin ? manager : participant), ...(admin ? photoLabels : archiveLabels) };
   const data = {
     admin,
     labels: { ...Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, loc(value)])), close: t('dialogClose') },

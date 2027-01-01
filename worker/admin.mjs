@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { error, json, origin } from './http.mjs';
+import { readPhoto, writePhoto } from './canteen/photo.mjs';
 import { canteen } from './canteen/handler.mjs';
 import { adminPage } from './admin-page.mjs';
 
@@ -76,6 +77,8 @@ export async function canteenPage(env, url) {
 export async function admin(request, env, url) {
   if (url.origin !== origin || !await signedIn(request, env)) return error('unauthorized', 401);
   const { pathname } = url;
+  if (pathname === '/admin/api/canteen/photo') return writePhoto(request, env, url);
+  if (pathname.startsWith('/admin/api/canteen/photo/')) return readPhoto(request, env, url, true);
   if (pathname === '/admin/api/canteen') return canteen(request, env, url, true);
   if (request.method === 'GET') {
     if (pathname === '/admin' || pathname === '/admin/') return adminPage(url.searchParams.get('lang'));

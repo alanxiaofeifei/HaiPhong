@@ -5,7 +5,7 @@ import { error, json, vietnamDay } from '../http.mjs';
 
 const catalog = new Set(recipes.map(recipe => recipe.id));
 const uniqueList = (items, max) => Array.isArray(items) && items.length <= max && new Set(items).size === items.length;
-const id = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value);
+export const id = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value);
 const stale = () => error('stale', 409);
 const success = (statement) => statement.meta.changes ? json({ ok: true }) : stale();
 
@@ -85,8 +85,41 @@ export async function editMeal(db, data) {
   // 只允许截止后的点名。补录有群身份的临时来客也能看到自己的分摊，未使用手机的来客仅记人数。
   const ordered = [...attendees].sort();
   const settlement = JSON.stringify({ total, attendees: ordered, extra });
-  return success(await db.prepare(`UPDATE canteen_meals SET menu = ?, settlement = ?, state = 'settled', revision = ?
-    WHERE week = ? AND slot = ? AND revision = ? AND state IN ('closed', 'settled')
-    AND NOT EXISTS (SELECT 1 FROM json_each(?) a LEFT JOIN community_members m ON m.id = a.value WHERE m.id IS NULL)`)
-    .bind(JSON.stringify(menu), settlement, next, week, slot, revision, JSON.stringify(ordered)).run());
+  const present = JSON.stringify(ordered);
+  const [saved] = await db.batch([
+    db.prepare(`UPDATE canteen_meals SET menu = ?, settlement = ?, state = 'settled', revision = ?
+      WHERE week = ? AND slot = ? AND revision = ? AND state IN ('closed', 'settled')
+      AND NOT EXISTS (SELECT 1 FROM json_each(?) a LEFT JOIN community_members m ON m.id = a.value WHERE m.id IS NULL)`)
+      .bind(JSON.stringify(menu), settlement, next, week, slot, revision, present),
+    // 点名更正与评价资格同时生效。前一条版本不匹配时，不触及任何评价。
+    db.prepare(`DELETE FROM canteen_reviews WHERE week = ? AND slot = ?
+      AND EXISTS (SELECT 1 FROM canteen_meals WHERE week = ? AND slot = ? AND revision = ?)
+      AND member NOT IN (SELECT value FROM json_each(?))`).bind(week, slot, week, slot, next, present),
+  ]);
+  return success(saved);
+}
+
+export async function editReview(db, member, data, now) {
+  const { week, slot, revision, own, liked, note } = data;
+  if (!validSlot(data) || !id(revision) || !(own === '' || id(own)) ||
+      typeof liked !== 'boolean' || !textField(note, 300)) return error('invalid');
+  if (!finished(week, slot, now)) return error('closed', 409);
+  const condition = `EXISTS (SELECT 1 FROM canteen_meals m, json_each(m.settlement, '$.attendees') a
+      WHERE m.week = ? AND m.slot = ? AND m.state = 'settled' AND m.revision = ? AND a.value = ?)
+    AND ${activeMember}`;
+  const keys = [week, slot, member.id];
+  const guard = [week, slot, revision, member.id, member.id, member.device_tag, now];
+  const values = [crypto.randomUUID(), Number(liked), note.trim()];
+  if (!own) {
+    if (!liked && !note.trim()) return error('invalid');
+    return success(await db.prepare(`INSERT OR IGNORE INTO canteen_reviews
+      (week, slot, member, revision, liked, note) SELECT ?, ?, ?, ?, ?, ? WHERE ${condition}`)
+      .bind(...keys, ...values, ...guard).run());
+  }
+  const where = `week = ? AND slot = ? AND member = ? AND revision = ? AND ${condition}`;
+  if (!liked && !note.trim()) {
+    return success(await db.prepare('DELETE FROM canteen_reviews WHERE ' + where).bind(...keys, own, ...guard).run());
+  }
+  return success(await db.prepare('UPDATE canteen_reviews SET revision = ?, liked = ?, note = ? WHERE ' + where)
+    .bind(...values, ...keys, own, ...guard).run());
 }

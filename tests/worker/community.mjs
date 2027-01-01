@@ -14,11 +14,15 @@ export function fixture(t) {
   const env = { DB: db, RATE_LIMIT_SECRET: crypto.randomUUID() };
   const week = weekend(vietnamDay(Date.now() + 7 * 86_400_000));
 
+  // 仅测试进程可调时钟，服务端的路由始终使用真实越南日期。
+  let instant;
+  const now = () => instant ?? Date.now();
+  const setTime = value => { instant = value; };
   function send(data, cookie = '', admin = false, headers = {}, search = '') {
     const path = (admin ? '/admin/api/canteen' : '/api/canteen') + search;
     const req = data ? post(path, data, { Cookie: cookie, ...headers })
       : new Request(origin + path, { headers: { Cookie: cookie, ...headers } });
-    return canteen(req, env, new URL(req.url), admin);
+    return canteen(req, env, new URL(req.url), admin, now());
   }
   const admin = data => send(data, '', true);
   const view = async (cookie = '', date = week) => (await send(null, cookie, false, {}, '?week=' + date)).json();
@@ -30,7 +34,7 @@ export function fixture(t) {
     if (!result.ok) throw Error('报名测试入群失败 ' + result.status);
     return result.headers.get('Set-Cookie').split(';')[0];
   };
-  return { db, env, week, send, admin, view, manage, invite, login, enter };
+  return { db, env, week, now, setTime, send, admin, view, manage, invite, login, enter };
 }
 
 export function signup(state, slot = 0, extra = {}) {
