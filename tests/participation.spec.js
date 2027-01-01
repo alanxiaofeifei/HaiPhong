@@ -54,8 +54,7 @@ test('邀请验证、按餐报名、改偏好和取消。新浏览器只能看�
     await expect(page.locator(meal + ' button.primary')).toBeVisible();
     expect((await kit.manage()).meals[0].registrations).toHaveLength(0);
   } finally {
-    await stranger.close();
-    kit.close();
+    try { await kit.close(); } finally { await stranger.close(); }
   }
 });
 
@@ -99,7 +98,7 @@ test('组织者编辑草稿、发布、采纳建议、截止报名与实到分�
     await expect(page.locator('.invitation output')).toHaveCount(0);
     await expect(page.locator(meal + ' .own')).toContainText('33,334');
   } finally {
-    kit.close();
+    await kit.close();
   }
 });
 
@@ -121,6 +120,6 @@ test('四语后台切换保留周末，320 像素的长文字可换行', async (
       await page.keyboard.press('Escape');
     }
   } finally {
-    kit.close();
+    await kit.close();
   }
 });
