@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-指南、三处住宿周边推荐和随机推荐卡片修复已上线。当前开发[俊鲜宿舍周末食堂一期](https://github.com/alanxiaofeifei/HaiPhong/issues/43)。先做四语六餐菜单和菜谱，再分别做参与及分摊、照片及评价。预览继续与正式 D1 和密钥隔离。
+周末食堂公开菜单和菜谱已上线。当前开发[周末食堂二期](https://github.com/alanxiaofeifei/HaiPhong/issues/45)，按餐报名、点菜、分工和费用分摊。照片与餐后评价另开下一期。预览继续与正式 D1 和密钥隔离。
+
+## 周末食堂菜单和菜谱（[PR 44](https://github.com/alanxiaofeifei/HaiPhong/pull/44)）
+
+- 已提交 `91ed009`、`0d89119`、`c3167be`。四语首页可进入 `/canteen/` 及相应语言子页。示范六餐、24 道家常菜、1–12 人用量换算。食堂保持在线，断网时留在指南内提示。
+- 本机并行跑浏览器时，原有离线回归曾超过 30 秒。可用 `GUIDE_TEST_SERIAL=1 npm run check` 在本地逐个执行。未改断言、时限和 CI 并发。22 项 Worker 与构建检查、238 项浏览器测试通过。预览通过四语、五种宽度、96 个做法、目录与直达、键盘、触控、离线与便签。
+- 已合并到 `main`（`1d01383`）。GitHub 检查和 Cloudflare 正式部署通过。
+- 正式站已验证四语手机和电脑的菜单、菜谱换算、筛选、收藏、详情与返回。简中手机与越南语电脑断网访问、便签和联网提示通过。未测实体手机和 Safari，未直接播放视频或实地试做。
 
 ## 随机推荐卡片（[PR 42](https://github.com/alanxiaofeifei/HaiPhong/pull/42)）
 
