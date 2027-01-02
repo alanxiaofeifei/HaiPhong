@@ -138,7 +138,8 @@ const files = readdirSync(new URL('src/', root), { recursive: true })
   .map((name) => name.replaceAll('\\', '/'))
   .filter((name) => !name.startsWith('data/') && /\.(?:m?js|html|css)$/.test(name))
   .map((name) => `src/${name}`);
-const sources = [...files, 'index.html'].map((file) => [file, readFileSync(new URL(file, root), 'utf8')]);
+// 群聊海报只从分享说明链接，和站内图片一样校验原图及登记。
+const sources = [...files, 'index.html', 'docs/POSTER.md'].map((file) => [file, readFileSync(new URL(file, root), 'utf8')]);
 const used = new Map();
 const use = (where, src) => src && used.set(src, where);
 PLACES.forEach((p) => {
