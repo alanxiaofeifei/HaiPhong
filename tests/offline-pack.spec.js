@@ -19,6 +19,7 @@ test('每份离线包包含一个语言的全部地点，使用本地小图和�
     expect(version).toMatch(/^[0-9a-f]{16}$/);
     const paths = Object.keys(files);
     expect(paths.some(path => path.startsWith('/assets/ask-') || path.startsWith('/assets/canteen-') || path.startsWith('/api/'))).toBe(false);
+    expect(paths.some(path => path.startsWith('/assets/gym-') || path.startsWith('/admin/') || path.endsWith('/gym/'))).toBe(false);
     const plan = files[paths.find(path => /^\/assets\/panel-.*\.js$/.test(path))];
     for (const [, name] of plan.matchAll(/from\s*["']\.\/([^"']+\.js)["']/g)) {
       expect(files['/assets/' + name], name).toBeTruthy();

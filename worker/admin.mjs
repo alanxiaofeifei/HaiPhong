@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { error, json, origin } from './http.mjs';
 import { readPhoto, writePhoto } from './canteen/photo.mjs';
+import { gym } from './gym.mjs';
 import { canteen } from './canteen/handler.mjs';
 import { adminPage } from './admin-page.mjs';
 
@@ -60,10 +61,13 @@ export async function pending(request, env, url) {
 }
 
 // 路由调用前验证 Access。只用受支持的语言选择静态外壳，页面数据另走受保护的 API。
-export async function canteenPage(env, url) {
+export const canteenPage = (env, url) => communityPage(env, url, 'canteen');
+export const gymPage = (env, url) => communityPage(env, url, 'gym');
+
+async function communityPage(env, url, section) {
   const raw = url.searchParams.get('lang');
   const lang = ['zh-TW', 'vi', 'en'].includes(raw) ? raw.toLowerCase() : 'zh-cn';
-  const page = await env.ASSETS.fetch(new Request(origin + '/admin/canteen/' + lang + '/'));
+  const page = await env.ASSETS.fetch(new Request(origin + '/admin/' + section + '/' + lang + '/'));
   if (!page.ok) return error('unavailable', 503);
   return new Response(page.body, { headers: {
     'Content-Type': 'text/html; charset=utf-8',
@@ -79,9 +83,11 @@ export async function admin(request, env, url) {
   const { pathname } = url;
   if (pathname === '/admin/api/canteen/photo') return writePhoto(request, env, url);
   if (pathname.startsWith('/admin/api/canteen/photo/')) return readPhoto(request, env, url, true);
+  if (pathname === '/admin/api/gym') return gym(request, env, url, true);
   if (pathname === '/admin/api/canteen') return canteen(request, env, url, true);
   if (request.method === 'GET') {
     if (pathname === '/admin' || pathname === '/admin/') return adminPage(url.searchParams.get('lang'));
+    if (pathname === '/admin/gym/' || pathname === '/admin/gym') return gymPage(env, url);
     if (pathname === '/admin/canteen/' || pathname === '/admin/canteen') {
       return canteenPage(env, url);
     }

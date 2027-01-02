@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-俊鲜宿舍周末食堂三期均已上线。先修复[食堂测试收尾](https://github.com/alanxiaofeifei/HaiPhong/issues/50)偶发的临时库提前关闭，再继续[健身搭子](https://github.com/alanxiaofeifei/HaiPhong/issues/49)。
+[健身搭子](https://github.com/alanxiaofeifei/HaiPhong/issues/49) 开发中，以 Gym Anh Tú CS2 和周边去处为入口，复用周末食堂的群内身份与 Access。约练时间和名单不公开。
+
+## 食堂测试收尾（[PR 51](https://github.com/alanxiaofeifei/HaiPhong/pull/51)）
+
+- 已提交 `cfd9bd9`、`e493c6e`。浏览器测试先等在途读图完成，再关临时库。补充延迟查询和跨语言实拍解码检查，不修改正式业务代码或数据库。
+- 本机 `npm run check` 通过 34 项 Worker 与构建检查、252 项浏览器测试。读图相关用例在两种宽度各重复三轮，共 12 项通过。[预览](https://28ee1f1b.haiphong.alanzhu.dev/canteen/) 复查手机和电脑页面，隔离演练上传、替换与按日期读图。
+- 已合并至 `main`（`da8447f`）。GitHub 检查、Cloudflare 正式部署通过。
+- 线上已核对简体中文、越南语的菜单、配料、语言、主题和日期链接，目录、筛选、收藏、详情、键盘返回和后台登录保护。没有登录正式账号或写数据，未使用实体手机或 Safari。
 
 ## 周末食堂照片、回顾和评价（[PR 48](https://github.com/alanxiaofeifei/HaiPhong/pull/48)）
 

@@ -1,4 +1,6 @@
 import { ANCHORS, mapTarget } from '../data/anchors.js';
+import { gymTitle } from '../data/gym.js';
+import { gymId } from '../lib/gym.js';
 import { IMAGES } from '../data/images.js';
 import { distance } from '../lib/distance.js';
 import { reviews } from './reviews.js';
@@ -96,6 +98,7 @@ export function detail(ctx, place) {
       ${imageCredit(IMAGES[place.image].credit, t)}
       <p style="color:var(--text-muted);font-size:.92rem">${esc(loc(place.summary))}</p>
       ${publicListing ? `<a class="step-btn" href="${esc(publicListing)}" target="_blank" rel="noopener noreferrer">${esc(t('reviewSourceLink'))} · ${esc(new URL(publicListing).hostname)} ↗</a>` : ''}
+      ${place.id === gymId ? `<a class="step-btn" href="${home}gym/" data-gym data-online-only>${esc(loc(gymTitle))} ↗</a>` : ''}
       ${menuPhoto(place, t, loc, image)}
       ${reviews(ctx, place)}
 

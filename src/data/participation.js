@@ -51,7 +51,7 @@ export const participant = {
   taken: four('昵称已使用。请换一个，或回原浏览器查看。|暱稱已有人使用。請換一個，或回原瀏覽器查看。|Biệt danh đã dùng. Chọn tên khác hoặc quay lại trình duyệt cũ.|Nickname in use. Choose another or use your original browser.'),
   device: four('请用这台设备之前的昵称验证。|請用這台裝置原本的暱稱驗證。|Dùng biệt danh trước đây trên thiết bị này.|Use your previous nickname on this device.'),
   exit: four('退出本机|登出此裝置|Đăng xuất máy này|Sign out'),
-  warnExit: four('退出会清除本机身份，无法再编辑原报名。报名不会自动取消。确定退出？|登出會清除此裝置的身分，無法再編輯原報名。報名不會自動取消。確定登出？|Đăng xuất sẽ xóa nhận dạng trên máy. Bạn không thể sửa đăng ký cũ và đăng ký không tự hủy. Tiếp tục?|Signing out removes this device identity. You cannot edit previous signups and they will not be cancelled. Continue?'),
+  warnExit: four('退出会清除本机的食堂和健身搭子身份，无法再编辑原报名。报名不会自动取消。确定退出？|登出會清除此裝置的食堂和運動夥伴身分，無法再編輯原報名。報名不會自動取消。確定登出？|Đăng xuất sẽ xóa nhận dạng của cả bếp và nhóm tập trên máy. Bạn không thể sửa đăng ký cũ và đăng ký không tự hủy. Tiếp tục?|Signing out removes your identity for both the kitchen and gym on this device. You cannot edit previous signups and they will not be cancelled. Continue?'),
   join: four('报名这餐|報名這餐|Đăng ký bữa này|Join this meal'),
   joined: four('已报名|已報名|Đã đăng ký|Joined'),
   change: four('修改报名|修改報名|Sửa đăng ký|Edit signup'),
