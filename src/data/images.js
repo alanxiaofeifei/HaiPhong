@@ -49,6 +49,7 @@ export const IMAGES = {
     },
   },
 
+  '/images/share_zh_cn.jpg': { kind: 'illustration' },
   '/images/hero_haiphong_thuynguyen.webp': { kind: 'illustration' },
   '/images/dining_michelin_spread.webp': { kind: 'illustration' },
   '/images/banking_lifestyle_guide.webp': { kind: 'illustration' },

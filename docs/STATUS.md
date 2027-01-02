@@ -4,7 +4,14 @@
 
 ## 当前目标
 
-[健身搭子](https://github.com/alanxiaofeifei/HaiPhong/issues/49) 开发中，以 Gym Anh Tú CS2 和周边去处为入口，复用周末食堂的群内身份与 Access。约练时间和名单不公开。
+[中文群聊海报](https://github.com/alanxiaofeifei/HaiPhong/issues/53) 制作中。用一张图和一句话分享指南、周末食堂、健身搭子三个公开入口。
+
+## 健身搭子（[PR 52](https://github.com/alanxiaofeifei/HaiPhong/pull/52)）
+
+- 已提交 `60e587e`、`f94d11b`、`32ff577`、`e2ea5ca`。四语首页和 Gym Anh Tú CS2 详情可进入[健身搭子](https://haiphong.alanzhu.dev/gym/)。公开导航、价目表和练后去处，群内报名，沿用食堂群码和 Access。见[操作说明](GYM.md)。
+- 首次 GitHub 界面检查发现刚打开表单就按 Esc 可能无法关闭。修复后本机 `npm run check` 通过 39 项 Worker 与构建检查、266 项浏览器测试。[预览](https://4b7360f2.haiphong.alanzhu.dev/gym/) 四语五种宽度通过，另在三种宽度隔离演练发布、入群、报名、退出和取消。手机与电脑合计 20 次连续按键都能返回原按钮。
+- 已合并至 `main`（`c351f8d`）。GitHub 检查和 Cloudflare 正式部署通过。经确认执行 `0005_gym.sql`，比对正式 D1 新增的两张表和一个索引，两表首次核对均为空。
+- 线上已验证四语 390 和 1280 像素下的目录、独立入口、价目表、周边、食堂、收藏、离线提示和后台保护。部署切换时新地址曾返回 404，部署结束后页面和引用的资源均为 200。访客接口只返回未登录状态。未测实体手机和 Safari，未登录正式后台或代发约练、报名。
 
 ## 食堂测试收尾（[PR 51](https://github.com/alanxiaofeifei/HaiPhong/pull/51)）
 
